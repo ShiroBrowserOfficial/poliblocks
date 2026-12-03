@@ -1,0 +1,39 @@
+name: Build Unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare web directory and Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm install
+          npx cap init "PoliBlox" "com.shirobrowser.poliblox" --web-dir www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build unsigned .ipa with Xcode
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/App.app Payload/
+          zip -r PoliBlox-unsigned.ipa Payload
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PoliBlox-ipa
+          path: ios/App/PoliBlox-unsigned.ipa
