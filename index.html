@@ -1,5 +1,5 @@
-<!-- © 2026 ShiroBrowserOfficial (PoliBlox). All Rights Reserved. -->
 <!DOCTYPE html>
+<!-- PoliBlox — original indie browser game. ※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -183,19 +183,15 @@ body.home #bar,body.home #chat,body.home #plist,body.home #hotbar,body.home #hel
 body.home #st2,body.home #dev,body.home #stopb,body.home #msg,body.home .nm,body.home .bub{display:none!important}
 body.pl #stbtn{display:none!important}
 
-/* chat: bottom-left above the hotbar, rounded translucent */
-#chat{top:auto!important;left:10px!important;bottom:calc(54px + env(safe-area-inset-bottom,0px))!important;right:auto!important;
-  width:min(420px,calc(100vw - 20px));border-radius:14px;overflow:hidden;background:rgba(18,22,32,.42);border:1px solid rgba(255,255,255,.22);
-  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,.25)}
-#log{height:min(170px,26vh)!important;background:transparent!important;border-radius:0;padding:8px 12px}
-#cin{background:rgba(255,255,255,.16)!important;border:0!important;border-top:1px solid rgba(255,255,255,.2)!important;border-radius:0 0 14px 14px;color:#fff;padding:8px 12px}
-#cin::placeholder{color:rgba(255,255,255,.65)}
-
-/* help text must not overlap the hotbar; shift-lock/jump moved clear of chat */
+/* help text must not overlap the hotbar */
 #help{left:auto!important;top:auto!important;right:10px!important;bottom:calc(54px + env(safe-area-inset-bottom,0px))!important;
   max-width:min(300px,30vw);font-size:11px!important;line-height:1.45;text-align:right}
-#slock{left:auto!important;right:10px!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
 #jump{left:auto!important;right:16px!important;bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+/* online: clickable names (mute) */
+#log .cn{pointer-events:auto;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.55)}
+#plist>div[data-mp]{pointer-events:auto;cursor:pointer}
+#plist>div[data-mp]:hover{background:rgba(90,90,90,.9)}
+#plist .ph{font-size:12px}
 </style>
 </head>
 <body>
@@ -252,6 +248,7 @@ body.pl #stbtn{display:none!important}
       <div class="hcard">
         <h2>🌍 公式ワールド / Official Worlds</h2>
         <div id="hworlds"></div>
+        <div class="hsub">🌐 Playすると同じワールドの他のプレイヤーと自動で繋がります（ニックネーム・座標・チャットが共有されます）。</div>
       </div>
       <div class="hcard hcta">
         <button id="hstudio" type="button">🛠 Studioで新しく作る</button>
@@ -262,6 +259,7 @@ body.pl #stbtn{display:none!important}
   <div id="hfoot">※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -305,7 +303,7 @@ function addBox(x,y,z,w,h,d,color){
 }
 const cols=['#c4281c','#0d69ac','#287f47','#f5cd30','#da8541','#6b327c','#0097b3'];
 // ---- PoliBlox world system ----
-let appMode='home';              // 'home' | 'play' (player-only) | 'studio'
+let appMode='home',remoteCount=0;              // 'home' | 'play' (player-only) | 'studio'
 const coins=[],extras=[];
 let coinDefs=[],goal=null,hintCD=0,msgT=null,botArea={x0:-17,x1:17,z0:-4,z1:22};
 const lastBox=()=>boxes[boxes.length-1];
@@ -563,13 +561,18 @@ function send(t){
   if(t==='/help'||t==='/?'){sys('コマンド: /help /? — ヘルプ表示、/respawn — スタートへ戻る');return}
   if(t==='/respawn'){respawn();return}
   if(t[0]==='/'){sys('不明なコマンドです。/? でヘルプを表示します。');return}
-  addChat(meName,t);
+  const nowT=performance.now();
+  if(nowT<chatCD){sys('⏳ 連投はできません。あと '+((chatCD-nowT)/1000).toFixed(1)+' 秒');return false}
+  const fr=CF.check(t,myHist);
+  if(fr.bad){sys('⚠ 連絡先・URL・外部SNS名・長い数字を含むメッセージは送信できません。');return false}
+  chatCD=nowT+CHAT_COOLDOWN_MS;CF.rec(myHist,fr.st);
+  addChat(meName,t);mpSendChat(t);
   const vb=bots.filter(x=>!x.off),b=vb[Math.random()*vb.length|0];
   const r=/こんにちは|hello|hi\b/i.test(t)?'こんにちは、'+meName+'さん！':REPLY[Math.random()*REPLY.length|0];
   if(b&&Math.random()<.85)setTimeout(()=>addChat(b.name,r),1000+Math.random()*1800);
 }
 function openChat(){document.getElementById('chat').style.display='block';inp.focus();for(const k in keys)keys[k]=false}
-inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){send(inp.value.trim());inp.value='';inp.blur()}else if(e.key==='Escape'){inp.value='';inp.blur()}});
+inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const ok=send(inp.value.trim());if(ok!==false){inp.value='';inp.blur()}}else if(e.key==='Escape'){inp.value='';inp.blur()}});
 inp.addEventListener('keyup',e=>e.stopPropagation());
 document.getElementById('cbtn').addEventListener('click',()=>{const c=document.getElementById('chat');c.style.display=c.style.display==='none'?'block':'none';document.getElementById('cbtn').classList.toggle('on')});
 sys("PoliBloxへようこそ！ '/?' でコマンド一覧を表示します。");
@@ -823,7 +826,7 @@ function runScripts(){clearTimers();const er0=(s,er)=>{lastErr=er;out(s.n+': '+(
 function killCheck(){for(const b of boxes)if(b.kill&&p.x+R>b.a&&p.x-R<b.b&&p.z+R>b.e&&p.z-R<b.f&&p.y<b.d+.2&&p.y+H>b.c){sfx.oof();respawn();break}}
 function animFx(){const t=performance.now()/1000;for(const b of boxes)if(b.fx){const f=b.fx==='Fire'?.7+.3*Math.sin(t*20+b.x):.5+.5*Math.sin(t*35+b.z),c=b.fx==='Fire'?[f,f*.35,0]:[f,f,f];[].concat(b.m.material).forEach(m=>m.emissive&&m.emissive.setRGB(c[0],c[1],c[2]))}}
 function updStats(){const ln=['FPS: '+(1000/ftAvg).toFixed(0)],a=statSel.sum;if(statSel.net||a)ln.push('Network: 0 KB/s (local)');if(statSel.render||a){const i=renderer.info.render;ln.push('Render: '+i.calls+' calls, '+i.triangles+' tris')}if(statSel.phys||a)ln.push('Physics: '+boxes.length+' parts, '+boxes.filter(b=>!b.anch).length+' dynamic');$('st2').textContent=ln.join('\n')}
-function setPlayers(n){nPl=n;bots.forEach((b,i)=>{const v=srv&&i<n-1;b.off=!v;b.g.visible=v;b.bl.visible=v;const o=people[b.name];if(o)o.hid=!v});rebuildPlist()}
+function setPlayers(n){nPl=n;bots.forEach((b,i)=>{const v=srv&&i<n-1&&remoteCount===0;b.off=!v;b.g.visible=v;b.bl.visible=v;const o=people[b.name];if(o)o.hid=!v});rebuildPlist()}
 function shot(){renderer.render(scene,camera);const u=renderer.domElement.toDataURL('image/png');modal('Screenshot','<img src="'+u+'" style="max-width:100%"><p>画像を右クリックで保存できます</p>')}
 function vrec(){if(recOn){recOn.stop();return}try{const ch=[],mr=new MediaRecorder(renderer.domElement.captureStream(30));mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{const u=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));recOn=null;modal('Video','<video src="'+u+'" controls style="max-width:100%"></video><p>動画を右クリックで保存できます</p>')};mr.start();recOn=mr;out('Recording... press F12 / Video Record again to stop')}catch(e){out('Recording is not supported here',1)}}
 function exportObj(){let t='# PoliBlox Studio export\n',v=0,n=0;for(const b of boxes.slice(1)){t+='o '+b.nm.replace(/\s/g,'_')+'\n';for(const z of[b.e,b.f])for(const y of[b.c,b.d])for(const x of[b.a,b.b])t+='v '+x+' '+y+' '+z+'\n';[[1,2,6,5],[3,4,8,7],[1,2,4,3],[5,6,8,7],[1,3,7,5],[2,4,8,6]].forEach(f=>t+='f '+f.map(i=>i+v).join(' ')+'\n');v+=8;n++}
@@ -1024,10 +1027,236 @@ function loop(now){
   if(camera.position.y<0.5)camera.position.y=0.5;
   camera.lookAt(tx,ty,tz);
   if(studio)flyCam(dt);
-  updateBots(dt);updateBubbles();if(!studio){stepParts(dt);killCheck()}animFx();if(fpsOn)updStats();
+  updateBots(dt);mpUpdate(dt);updateBubbles();if(!studio){stepParts(dt);killCheck()}animFx();if(fpsOn)updStats();
   document.getElementById('time').textContent=time.toFixed(1);
   renderer.render(scene,camera);
 }
+// ================= PoliBlox Online: Supabase Realtime (Broadcast + Presence) =================
+// No database tables are used. Rooms are per-world Realtime channels.
+const SUPABASE_URL='https://mmxarexmvxwbydhuouvh.supabase.co';
+const SUPABASE_KEY='sb_publishable_8gDF1gkolaJWcrykWRrmvg_97IUWHmW';   // public (publishable) key
+const WORLD_CH={meadow:'poliblox-world-grass',athletic:'poliblox-world-athletic',police:'poliblox-world-police'};
+const MP_SEND_MS=100,MP_HEARTBEAT_MS=5000,MP_MAX_REMOTE=30,CHAT_COOLDOWN_MS=1500;
+let sbClient=null;
+try{
+  if(window.supabase&&window.supabase.createClient)
+    sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+      realtime:{params:{eventsPerSecond:20}},
+      auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+}catch(e){sbClient=null}
+
+// ---------------- safe chat filter ----------------
+// Allows normal role-play talk ("会おう", "遊ぼう" ...). Blocks contact exchange / personal-info patterns.
+const CF=(()=>{
+  const ZW=/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]/g;
+  const norm=s=>{s=String(s==null?'':s);try{s=s.normalize('NFKC')}catch(e){}return s.replace(ZW,'').toLowerCase()};
+  const strip=s=>norm(s).replace(/\u30fb/g,'').replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff@]/g,'');
+  // names that are safe to match as plain substrings
+  const UNAMB=['discord','でぃすこーど','ディスコード','instagram','いんすたぐらむ','インスタグラム','twitter','ついったー','ツイッター',
+    'kakao','かかお','カカオ','skype','すかいぷ','スカイプ','telegram','てれぐらむ','テレグラム','whatsapp','wechat','うぃーちゃっと','ウィーチャット',
+    'tiktok','てぃっくとっく','ティックトック','snapchat','すなちゃ','スナチャ','facebook','ふぇいすぶっく','フェイスブック','(?:^|[^ふぷぐくぶ])らいん'];
+  const UNAMB_SRC=UNAMB.join('|');
+  const KNUM='[〇零一二三四五六七八九]{5,}';
+  // per-message patterns (applied to normalised text, word-boundary aware for short/ambiguous words)
+  const D=[
+    /\S*@\S*/, /アットマーク|あっとまーく/,
+    /(?:https?|ftp):\/\/\S*|www\./,
+    /[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|jp|net|org|io|gg|ly|tv|xyz|info|biz|link|kr|cn|ru|uk)(?![a-z0-9])/,
+    /\.(?:com|jp)(?![a-z0-9])/, /ドットコム|どっとこむ|dotcom|dot\s?com|ドットジェーピー|どっとじぇーぴー/,
+    /\d{5,}/, new RegExp(KNUM),
+    /(^|[^a-z])line(?![a-z])/, /(^|[^a-z0-9])x(?![a-z0-9])/, /(^|[^a-z])insta(?![a-z])/,
+    /(^|[^ァ-ヶー])ライン(?![ァ-ヶー])/, /インスタ(?!ント)/, /エックス(?![ァ-ヶー])/,
+    new RegExp(UNAMB_SRC)
+  ];
+  const UNAMB_RX=new RegExp(UNAMB_SRC);
+  const CROSS=[new RegExp(UNAMB_SRC,'g'),/\d{5,}/g,new RegExp(KNUM,'g')];
+  const AMB_EXACT=['line','insta','ライン','インスタ','エックス'];
+  function check(text,hist){
+    const n=norm(text);if(!n.trim())return {bad:false,st:''};
+    for(const rx of D)if(rx.test(n))return {bad:true,k:'direct'};
+    const st=strip(text);
+    if(UNAMB_RX.test(st)||/\d{5,}/.test(st)||new RegExp(KNUM).test(st))return {bad:true,k:'stripped'};
+    // spaced-out letters: "l i n e" / "ラ イ ン" / "0 9 0 1 2 ..."
+    const toks=n.split(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff]+/).filter(Boolean);let run='';
+    const flush=()=>{const r=run;run='';return r.length>=2&&D.some(rx=>rx.test(r))};
+    for(const t of toks){if([...t].length===1)run+=t;else if(flush())return {bad:true,k:'spaced'}}
+    if(flush())return {bad:true,k:'spaced'};
+    // split across the sender's last 5 messages (whitespace/symbols removed, concatenated)
+    const prev=(hist||[]).slice(-4);
+    if(prev.length){
+      const J=prev.join('')+st,b=J.length-st.length;
+      for(const rx of CROSS){rx.lastIndex=0;let m;
+        while((m=rx.exec(J))){const s=m.index,e=s+m[0].length;if(s<b&&e>b)return {bad:true,k:'cross'};if(!m[0].length)rx.lastIndex++}}
+      let acc=st;for(let i=prev.length-1;i>=0;i--){acc=prev[i]+acc;if(AMB_EXACT.includes(acc))return {bad:true,k:'cross'}}
+    }
+    return {bad:false,st};
+  }
+  function rec(hist,st){hist.push(st||'');while(hist.length>5)hist.shift()}
+  return {check,rec,norm,strip};
+})();
+let chatCD=0;const myHist=[];
+
+// ---------------- state ----------------
+const MP={ch:null,id:null,world:null,state:'off',timer:null,last:null,lastSend:0,rosterDirty:false,lastRoster:0};
+const remotes=new Map(),pendingPos=new Map(),mutedIds=new Set(),mutedNicks=new Set();
+
+function mpCleanNick(n){n=String(n==null?'':n).replace(/[\u0000-\u001f\u007f<>&"']/g,'').trim().slice(0,16);
+  if(!n||CF.check(n,[]).bad)return 'Guest';return n}
+function mpCleanLook(l){const o={head:'#f5cd2f',torso:'#0d69ac',legs:'#a4bd47'};
+  if(l&&typeof l==='object')for(const k in o)if(typeof l[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(l[k]))o[k]=l[k].toLowerCase();return o}
+function mpState(s){MP.state=s;rebuildPlist()}
+
+// ---------------- avatars ----------------
+function mpMkAvatar(lk){
+  const g=player.clone(true);while(g.children.length>6)g.remove(g.children[g.children.length-1]);
+  g.visible=false;
+  g.children[0].children[0].material=mat(lk.torso);
+  g.children[1].material=[botFaceMat(lk.head),mat(lk.head),mat(lk.head)];
+  g.children[2].children[0].material=mat(lk.head);g.children[3].children[0].material=mat(lk.head);
+  g.children[4].children[0].material=mat(lk.legs);g.children[5].children[0].material=mat(lk.legs);
+  g.position.set(0,-500,0);scene.add(g);return g}
+function mpPaint(r,lk){
+  const g=r.g,hm=g.children[1].material;
+  g.children[0].children[0].material.color.set(lk.torso);
+  hm[1].color.set(lk.head);hm[2].color.set(lk.head);drawFace(hm[0].map.image,lk.head);hm[0].map.needsUpdate=true;
+  g.children[2].children[0].material.color.set(lk.head);g.children[3].children[0].material.color.set(lk.head);
+  g.children[4].children[0].material.color.set(lk.legs);g.children[5].children[0].material.color.set(lk.legs);r.look=lk}
+function mpUpsert(id,meta){
+  const nick=mpCleanNick(meta.nick),lk=mpCleanLook(meta.look);let r=remotes.get(id);
+  if(!r){
+    if(remotes.size>=MP_MAX_REMOTE)return;
+    const g=mpMkAvatar(lk),key='r:'+id;reg(key,g);const o=people[key];o.n.textContent=nick;o.hid=true;
+    r={id,nick,look:lk,g,bl:mkBlob(),key,has:false,cx:0,cy:0,cz:0,cr:0,tx:0,ty:0,tz:0,tr:0,ph:0,coins:0,hist:[],lastMsg:0};
+    r.bl.visible=false;remotes.set(id,r);
+    if(mutedNicks.has(nick))mutedIds.add(id);
+    const pp=pendingPos.get(id);if(pp){mpApplyPos(r,pp);pendingPos.delete(id)}
+  }else{
+    if(r.nick!==nick){r.nick=nick;people[r.key].n.textContent=nick;MP.rosterDirty=true}
+    if(JSON.stringify(r.look)!==JSON.stringify(lk))mpPaint(r,lk);
+  }}
+function mpRemove(id){
+  const r=remotes.get(id);if(!r)return;
+  scene.remove(r.g);scene.remove(r.bl);
+  try{const hm=r.g.children[1].material;if(hm[0].map)hm[0].map.dispose()}catch(e){}
+  const o=people[r.key];if(o){o.n.remove();if(o.b)o.b.remove();delete people[r.key]}
+  remotes.delete(id);mutedIds.delete(id)}
+function mpClearRemotes(){for(const id of [...remotes.keys()])mpRemove(id);pendingPos.clear();remoteCount=0;setPlayers(nPl)}
+function mpRosterChanged(){remoteCount=remotes.size;setPlayers(nPl)}   // setPlayers hides bots while others are online
+
+function mpApplyPos(r,d){
+  const cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  const x=+d.x,y=+d.y,z=+d.z,ry=+d.r;
+  if(!isFinite(x)||!isFinite(y)||!isFinite(z)||!isFinite(ry))return;
+  r.tx=cl(x,5000);r.ty=cl(y,2000);r.tz=cl(z,5000);r.tr=ry;
+  const c=Math.max(0,Math.min(9999,(+d.c)|0));if(c!==r.coins){r.coins=c;MP.rosterDirty=true}
+  if(!r.has||Math.hypot(r.tx-r.cx,r.tz-r.cz)>60){r.has=true;r.cx=r.tx;r.cy=r.ty;r.cz=r.tz;r.cr=r.tr;
+    r.g.visible=true;r.bl.visible=true;const o=people[r.key];if(o)o.hid=false}}
+function mpOnPos(d){
+  try{if(!d||typeof d!=='object'||typeof d.i!=='string'||d.i===MP.id)return;
+    const r=remotes.get(d.i);
+    if(r)mpApplyPos(r,d);
+    else{pendingPos.set(d.i,d);if(pendingPos.size>40)pendingPos.delete(pendingPos.keys().next().value)}
+  }catch(e){}}
+function mpUpdate(dt){
+  if(!remotes.size||!(dt>0))return;const f=1-Math.exp(-dt*12);
+  for(const r of remotes.values()){
+    if(!r.has)continue;const ox=r.cx,oz=r.cz;
+    r.cx+=(r.tx-r.cx)*f;r.cy+=(r.ty-r.cy)*f;r.cz+=(r.tz-r.cz)*f;
+    let d=r.tr-r.cr;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;r.cr+=d*f;
+    const g=r.g;g.position.set(r.cx,r.cy,r.cz);g.rotation.y=r.cr;
+    const sp=Math.hypot(r.cx-ox,r.cz-oz)/dt;r.ph+=Math.min(sp,18)*.7*dt;
+    const s=sp>.6?Math.sin(r.ph)*Math.min(1,sp/6)*.9:0;
+    g.children[2].rotation.x=s;g.children[3].rotation.x=-s;g.children[4].rotation.x=-s;g.children[5].rotation.x=s;
+    r.bl.position.set(r.cx,r.cy+.03,r.cz)}}
+
+// ---------------- sending (only when something changed) ----------------
+function mpSendPos(force){
+  if(MP.state!=='online'||!MP.ch)return;
+  const cur={x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),r:+(p.face||0).toFixed(2),c:collected|0};
+  MP.last=cur;MP.lastSend=performance.now();
+  try{Promise.resolve(MP.ch.send({type:'broadcast',event:'pos',payload:{i:MP.id,x:cur.x,y:cur.y,z:cur.z,r:cur.r,c:cur.c}})).catch(()=>{})}catch(e){}}
+function mpTick(){
+  try{
+    const now=performance.now();
+    if(MP.rosterDirty&&now-MP.lastRoster>500){MP.rosterDirty=false;MP.lastRoster=now;rebuildPlist()}
+    if(MP.state!=='online'||appMode!=='play')return;
+    const L=MP.last;
+    const moved=!L||Math.abs(p.x-L.x)>.03||Math.abs(p.y-L.y)>.03||Math.abs(p.z-L.z)>.03||Math.abs((p.face||0)-L.r)>.04||(collected|0)!==L.c;
+    if(moved||now-MP.lastSend>MP_HEARTBEAT_MS)mpSendPos(false);   // idle => (almost) nothing is sent
+  }catch(e){}}
+
+// ---------------- join / leave ----------------
+function mpMeta(){return {id:MP.id,nick:meName,look:{head:look.head,torso:look.torso,legs:look.legs},w:MP.world}}
+function mpRetrack(){if(MP.ch&&MP.state==='online'){try{Promise.resolve(MP.ch.track(mpMeta())).catch(()=>{})}catch(e){}}}
+function mpSync(){
+  try{
+    const st=MP.ch?MP.ch.presenceState():{},seen=new Set();
+    for(const key in st){if(key===MP.id)continue;const arr=st[key],m=arr&&arr[arr.length-1];if(!m||typeof m!=='object')continue;seen.add(key);mpUpsert(key,m)}
+    for(const id of [...remotes.keys()])if(!seen.has(id))mpRemove(id);
+    mpRosterChanged();
+  }catch(e){}}
+function mpJoin(worldId){
+  mpLeave();
+  const name=WORLD_CH[worldId];if(!name)return;
+  if(!sbClient){mpState('offline');return}
+  MP.id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);MP.world=worldId;MP.last=null;
+  myHist.length=0;mpState('connecting');
+  let ch;
+  try{ch=sbClient.channel(name,{config:{broadcast:{self:false,ack:false},presence:{key:MP.id}}})}catch(e){mpState('offline');return}
+  MP.ch=ch;
+  ch.on('presence',{event:'sync'},()=>{if(MP.ch===ch)mpSync()});
+  ch.on('presence',{event:'join'},o=>{if(MP.ch===ch&&o&&o.key!==MP.id)mpSendPos(true)});   // tell newcomers where I am
+  ch.on('broadcast',{event:'pos'},m=>{if(MP.ch===ch)mpOnPos(m&&m.payload)});
+  ch.on('broadcast',{event:'chat'},m=>{if(MP.ch===ch)mpOnChat(m&&m.payload)});
+  ch.subscribe(status=>{
+    if(MP.ch!==ch)return;
+    if(status==='SUBSCRIBED'){mpState('online');mpRetrack();mpSendPos(true);
+      clearInterval(MP.timer);MP.timer=setInterval(mpTick,MP_SEND_MS);
+      sys('🌐 オンライン接続中：ニックネーム・座標・チャットが同じワールドの参加者に共有されます。連絡先や個人情報は書き込まないでください。')}
+    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      mpState('offline');mpClearRemotes()}});
+}
+function mpLeave(){
+  clearInterval(MP.timer);MP.timer=null;
+  const ch=MP.ch;MP.ch=null;MP.state='off';MP.last=null;
+  if(ch&&sbClient){try{if(ch.untrack)Promise.resolve(ch.untrack()).catch(()=>{})}catch(e){}try{Promise.resolve(sbClient.removeChannel(ch)).catch(()=>{})}catch(e){}}
+  mpClearRemotes();mutedIds.clear();
+  try{rebuildPlist()}catch(e){}}
+addEventListener('pagehide',()=>{try{mpLeave()}catch(e){}});
+
+// ---------------- chat ----------------
+function mpSendChat(text){
+  if(MP.state!=='online'||!MP.ch)return;
+  try{Promise.resolve(MP.ch.send({type:'broadcast',event:'chat',payload:{i:MP.id,t:text}})).catch(()=>{})}catch(e){}}
+function mpOnChat(d){
+  try{
+    if(!d||typeof d.i!=='string'||typeof d.t!=='string'||d.i===MP.id)return;
+    const r=remotes.get(d.i);if(!r)return;
+    const now=performance.now();if(now-r.lastMsg<900)return;r.lastMsg=now;   // receiver-side rate limit
+    let text=d.t.slice(0,120);if(!text.trim())return;
+    const res=CF.check(text,r.hist);
+    if(res.bad)text='###';else CF.rec(r.hist,res.st);                         // re-check on receive (tampered clients)
+    if(mutedIds.has(r.id))return;
+    mpShowChat(r,text);
+  }catch(e){}}
+function mpShowChat(r,text){
+  const d=document.createElement('div'),n=document.createElement('b');d.dataset.from=r.id;
+  n.className='cn';n.style.color=ncol(r.nick);n.textContent='['+r.nick+']: ';n.title='クリックでミュート切替 / Click to mute';
+  n.onclick=()=>mpToggleMute(r.id);
+  d.appendChild(n);d.appendChild(document.createTextNode(text));logEl.appendChild(d);
+  while(logEl.children.length>60)logEl.firstChild.remove();logEl.scrollTop=1e5;
+  const o=people[r.key];if(!o)return;
+  if(!o.b){o.b=document.createElement('div');o.b.className='bub';bubEl.appendChild(o.b)}
+  o.b.textContent=text.length>60?text.slice(0,60)+'...':text;o.until=performance.now()+9000}
+function mpToggleMute(id){
+  const r=remotes.get(id);if(!r)return;
+  const on=!mutedIds.has(id);
+  if(on){mutedIds.add(id);mutedNicks.add(r.nick)}else{mutedIds.delete(id);mutedNicks.delete(r.nick)}
+  logEl.querySelectorAll('[data-from]').forEach(d=>{if(d.dataset.from===id)d.style.display=on?'none':''});
+  const o=people[r.key];if(o&&o.b&&on){o.b.style.display='none';o.until=0}
+  sys((on?'🔇 ':'🔊 ')+r.nick+(on?' をミュートしました（チャットと吹き出しを非表示）':' のミュートを解除しました'));
+  rebuildPlist()}
+
 // ================= PoliBlox: home portal / mode control =================
 const DISCLAIMER='※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。';
 const WORLDS=[
@@ -1051,20 +1280,29 @@ function loadPrefs(){
 
 function setNick(n){
   n=String(n==null?'':n).replace(/[\u0000-\u001f\u007f<>&"']/g,'').trim().slice(0,16)||'Player1';
+  if(CF.check(n,[]).bad)n='Player1';
   if(n!==meName){
     while(people[n])n+='_';
     const o=people[meName];delete people[meName];people[n]=o;if(o)o.n.textContent=n;meName=n;
     const h=document.getElementById('hudName');if(h)h.textContent=n;
-    SVK.Players=[meName].concat(bots.map(b=>b.name));rebuildPlist()}
+    SVK.Players=[meName].concat(bots.map(b=>b.name));rebuildPlist();mpRetrack()}
   const w=document.getElementById('hwho');if(w)w.textContent='👤 '+meName;
   const hn=document.getElementById('hnick');if(hn&&hn.value!==meName)hn.value=meName}
 
 function rebuildPlist(){
   const pl=document.getElementById('plist');if(!pl)return;pl.innerHTML='';
-  const row=(name,cls,isMe)=>{const d=document.createElement('div');if(cls)d.className=cls;
+  const hd=document.createElement('div');hd.className='ph';
+  hd.textContent=MP.state==='online'?'🌐 オンライン '+(remotes.size+1)+'人':MP.state==='connecting'?'🔌 接続中…':MP.state==='offline'?'📴 オフライン（ソロ）':'👤 ソロ';
+  pl.appendChild(hd);
+  const row=(name,cls,right,id)=>{const d=document.createElement('div');if(cls)d.className=cls;
     const a=document.createElement('span');a.textContent=name;const b=document.createElement('span');
-    if(isMe){b.className='cv';b.textContent=collected}else b.textContent='0';d.appendChild(a);d.appendChild(b);pl.appendChild(d)};
-  row(meName,'me',true);bots.forEach(b=>{if(!b.off)row(b.name+(b.tag||''),'',false)})}
+    if(right==='me'){b.className='cv';b.textContent=collected}else b.textContent=right;
+    d.appendChild(a);d.appendChild(b);
+    if(id){d.dataset.mp=id;d.title='クリックでミュート切替 / Click to mute';d.onclick=()=>mpToggleMute(id)}
+    pl.appendChild(d)};
+  row(meName,'me','me');
+  for(const r of remotes.values())row(r.nick+(mutedIds.has(r.id)?' 🔇':''),'',String(r.coins),r.id);
+  bots.forEach(b=>{if(!b.off)row(b.name+(b.tag||''),'','0')})}
 
 function closeStudioState(){
   for(const k in keys)keys[k]=false;
@@ -1081,7 +1319,7 @@ function setMode(m){
   document.getElementById('home').style.display=m==='home'?'block':'none'}
 
 function showHome(){
-  buildWorld('meadow');
+  mpLeave();buildWorld('meadow');
   toggleMenu(false);document.getElementById('modal').style.display='none';
   yaw=0.6;pitch=0.35;dist=18;setMode('home');
   document.getElementById('home').scrollTop=0;
@@ -1090,7 +1328,7 @@ function showHome(){
 
 function startPlay(id){
   setNick(document.getElementById('hnick').value);savePrefs();
-  buildWorld(id);logEl.innerHTML='';setMode('play');
+  buildWorld(id);logEl.innerHTML='';setMode('play');mpJoin(id);
   yaw=0;pitch=0.35;dist=14;respawn();
   const w=WORLDS.find(x=>x.id===id);
   sys('ようこそ「'+(w?w.ja:'PoliBlox')+'」へ！ Welcome to PoliBlox!');
@@ -1098,7 +1336,7 @@ function startPlay(id){
 
 function startStudio(){
   setNick(document.getElementById('hnick').value);savePrefs();
-  buildWorld('blank');logEl.innerHTML='';INIT=snap();
+  mpLeave();buildWorld('blank');logEl.innerHTML='';INIT=snap();
   setMode('studio');yaw=0;pitch=0.5;dist=16;respawn();
   toggleStudio(true)}
 
@@ -1107,6 +1345,7 @@ function showAbout(){
     '<p><b>PoliBlox（ポリブロックス）</b> — ブラウザで遊べる3Dブロックサンドボックス。</p>'+
     '<p>ホームから公式ワールドで遊ぶ「プレイヤーモード」と、パーツ配置・地形編集・テストプレイができる「Studioモード」があります。</p>'+
     '<p>操作: WASD/矢印=移動、Space=ジャンプ、ドラッグ=視点、ホイール=ズーム、Esc=メニュー（ホームへ戻れます）。</p>'+
+    '<p>🌐 オンライン: ワールドに入ると同じワールドの参加者と自動で繋がります（Supabase Realtime）。共有されるのはニックネーム・アバター色・座標・チャットのみです。連絡先・URL・SNS名・長い数字はチャットで送れません。名前をクリックするとミュートできます。</p>'+
     '<div class="disc">'+DISCLAIMER+'</div>')}
 
 // ---- preview + thumbnails (Canvas only) ----
