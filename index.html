@@ -192,6 +192,20 @@ body.pl #stbtn{display:none!important}
 #plist>div[data-mp]{pointer-events:auto;cursor:pointer}
 #plist>div[data-mp]:hover{background:rgba(90,90,90,.9)}
 #plist .ph{font-size:12px}
+/* community worlds */
+#hcomm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.cthumb{height:68px;display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(135deg,#7cc4ff,#d9f0c8);border-bottom:1px solid #b3bfcb}
+.cmsg{grid-column:1/-1;font-size:13px;color:#556;padding:6px 2px}
+#hcommmsg{font-size:13px;color:#b3261e;min-height:4px;margin-top:6px}
+.hpriv{margin-top:8px;font-size:11px;color:#667;line-height:1.5}
+/* banned screen */
+#banned{display:none}
+body.banned>*:not(#banned){display:none!important}
+body.banned #banned{display:flex!important;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;text-align:center;
+  background:#14171c;color:#f2f4f7;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif;padding:24px;box-sizing:border-box}
+#banned .bi{font-size:56px;margin-bottom:10px}
+#banned h1{font-size:22px;margin:0 0 10px}
+#banned p{margin:0;font-size:14px;opacity:.75}
 </style>
 </head>
 <body>
@@ -213,7 +227,7 @@ body.pl #stbtn{display:none!important}
 <div id="tut"><div class="pt">Tutorials<span><u>⧉</u><u data-c="1">✕</u></span></div><div style="padding:6px 10px;line-height:1.6">1. Partボタンかツールボックスでブロックを置く<br>2. Move / Scale / Rotateで調整<br>3. Shift+クリックで複数選択 → Group<br>4. Terrainタブで地形を作る<br>5. Playで試す / Stopで戻る</div></div>
 <div id="ex"></div><div id="props"></div>
 <div id="out"><div class="pt">Output<span><u>⧉</u><u data-c="1">✕</u></span></div><div id="olog"></div></div>
-<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pub">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlox...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlox As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlox...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlox...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
+<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pubs">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlox...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlox As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlox...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlox...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
 <div id="cmdb"><input id="cmd" placeholder="Run a command"></div></div>
 <div id="menu"><div id="mp"><div id="tabs"><div class="a" data-p="rows">⚙ Settings</div><div data-p="rep">⚑ Report</div><div data-p="hlp">? Help</div><div data-p="rec">◎ Record</div></div><div id="rows"></div><div id="rep" class="pan"><div class="row"><div class="l">Game or Player?</div><div class="ar" id="rgl">‹</div><div class="v" id="rgv">Player</div><div class="ar" id="rgr">›</div></div><div class="row" id="rwp"><div class="l">Which Player?</div><select class="dd" id="rpl"><option>Choose One</option><option>Mika_09</option><option>Kenta_77</option><option>PolyFan</option></select></div><div class="row"><div class="l">Type Of Abuse</div><select class="dd" id="rty"><option>Choose One</option><option>Swearing</option><option>Inappropriate Username</option><option>Bullying</option><option>Scamming</option><option>Dating</option><option>Cheating/Exploiting</option><option>Personal Question</option><option>Offsite Links</option><option>Other</option></select></div><textarea id="rtx" placeholder="Short Description (Optional)" rows="4"></textarea><div style="text-align:right"><button class="pb" id="rsend" disabled>Submit</button></div></div>
 <div id="hlp" class="pan"></div>
@@ -222,6 +236,7 @@ body.pl #stbtn{display:none!important}
 <div id="help">WASD/矢印: 移動 ／ Space: ジャンプ ／ ドラッグ: 視点 ／ ホイール: ズーム ／ R: リスポーン ／ Enter か /: チャット ／ Esc: メニュー</div>
 <div id="msg"></div>
 <button id="jump">JUMP</button>
+<div id="banned"><div><div class="bi">🚫</div><h1>利用規約違反のためアクセスが制限されています</h1><p>Access has been restricted due to a violation of the terms of use.</p></div></div>
 <div id="home">
   <div id="hnav">
     <div id="hlogo" data-h="home">
@@ -249,6 +264,13 @@ body.pl #stbtn{display:none!important}
         <h2>🌍 公式ワールド / Official Worlds</h2>
         <div id="hworlds"></div>
         <div class="hsub">🌐 Playすると同じワールドの他のプレイヤーと自動で繋がります（ニックネーム・座標・チャットが共有されます）。</div>
+      </div>
+      <div class="hcard">
+        <h2>🌐 みんなの投稿ワールド / Community Worlds</h2>
+        <div id="hcomm"><div class="cmsg">読み込み中…</div></div>
+        <div id="hcommmsg"></div>
+        <button class="btns" id="hcrefresh" type="button">🔄 更新</button>
+        <div class="hpriv">🔒 不正対策のため、ユーザーIDと端末ハッシュ値（Canvas描画・画面情報から生成）を保存します。投稿ワールドにスクリプトは含まれません。</div>
       </div>
       <div class="hcard hcta">
         <button id="hstudio" type="button">🛠 Studioで新しく作る</button>
@@ -303,7 +325,7 @@ function addBox(x,y,z,w,h,d,color){
 }
 const cols=['#c4281c','#0d69ac','#287f47','#f5cd30','#da8541','#6b327c','#0097b3'];
 // ---- PoliBlox world system ----
-let appMode='home',remoteCount=0;              // 'home' | 'play' (player-only) | 'studio'
+let appMode='home',remoteCount=0,halted=false;              // 'home' | 'play' (player-only) | 'studio'
 const coins=[],extras=[];
 let coinDefs=[],goal=null,hintCD=0,msgT=null,botArea={x0:-17,x1:17,z0:-4,z1:22};
 const lastBox=()=>boxes[boxes.length-1];
@@ -419,7 +441,7 @@ function worldPolice(){
 
 const WORLD_BUILDERS={meadow:worldMeadow,athletic:worldAthletic,police:worldPolice,blank:worldBlank};
 function buildWorld(id){
-  clearWorld();(WORLD_BUILDERS[id]||worldBlank)();
+  clearWorld();(WORLD_BUILDERS[id]||(String(id).indexOf('u:')===0?worldCustom:worldBlank))();
   spawnCoins();collected=0;won=false;time=0;msg.style.display='none';catchCD=0;
   if(clock!==14)setClock(14);
   dropTools();swing=0;dance=0;wave=0;p.face=0;
@@ -854,7 +876,8 @@ $('mdb').onclick=e=>{const g=e.target.dataset.go;if(!g)return;const cl=()=>$('mo
 $('fl').onclick=e=>{const f=e.target.closest('[data-f]');if(!f)return;const k=f.dataset.f,cl=()=>$('fpane').style.display='none';
   if(k==='new'){restore(INIT);commit();curName='Place1';out('New place');cl()}
   else if(k==='open'){loadLocal();cl()}else if(k==='recent')buildRecent();
-  else if(k==='pub'){out('Publishing is not available in this offline editor',1);cl()}
+  else if(k==='pub'){cl();showPublishDialog()}
+  else if(k==='pubs'){cl();showMyPublished()}
   else if(k==='close')cl();else if(k==='save'){saveLocal();cl()}else if(k==='saveas'){saveLocal($('fname').value);cl()}
   else if(k==='obj'){cl();exportObj()}
   else if(k==='about'){cl();showAbout()}
@@ -978,6 +1001,7 @@ addEventListener('touchend',e=>{if(e.touches.length<2)touchMove=false});
 let collected=0,time=0,won=false,prev=performance.now(),walk=0;
 const msg=document.getElementById('msg');
 function loop(now){
+  if(halted)return;
   requestAnimationFrame(loop);
   ftAvg=ftAvg*.9+(now-prev)*.1;const dt=paused?0:Math.min(0.033,(now-prev)/1000);prev=now;
   if(!won)time+=dt;if(appMode==='home')yaw+=dt*.12;
@@ -1133,7 +1157,8 @@ function mpUpsert(id,meta){
   }else{
     if(r.nick!==nick){r.nick=nick;people[r.key].n.textContent=nick;MP.rosterDirty=true}
     if(JSON.stringify(r.look)!==JSON.stringify(lk))mpPaint(r,lk);
-  }}
+  }
+  const rr=remotes.get(id);if(rr){const u=meta.u;rr.uid=(typeof u==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(u))?u:null}}
 function mpRemove(id){
   const r=remotes.get(id);if(!r)return;
   scene.remove(r.g);scene.remove(r.bl);
@@ -1186,7 +1211,7 @@ function mpTick(){
   }catch(e){}}
 
 // ---------------- join / leave ----------------
-function mpMeta(){return {id:MP.id,nick:meName,look:{head:look.head,torso:look.torso,legs:look.legs},w:MP.world}}
+function mpMeta(){return {id:MP.id,nick:meName,look:{head:look.head,torso:look.torso,legs:look.legs},w:MP.world,u:acct.uid}}
 function mpRetrack(){if(MP.ch&&MP.state==='online'){try{Promise.resolve(MP.ch.track(mpMeta())).catch(()=>{})}catch(e){}}}
 function mpSync(){
   try{
@@ -1197,7 +1222,9 @@ function mpSync(){
   }catch(e){}}
 function mpJoin(worldId){
   mpLeave();
-  const name=WORLD_CH[worldId];if(!name)return;
+  if(acct.banned)return;
+  const name=WORLD_CH[worldId]||(String(worldId).indexOf('u:')===0?'poliblox-world-u-'+String(worldId).slice(2).replace(/[^A-Za-z0-9-]/g,'').slice(0,40):null);
+  if(!name)return;
   if(!sbClient){mpState('offline');return}
   MP.id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);MP.world=worldId;MP.last=null;
   myHist.length=0;mpState('connecting');
@@ -1208,6 +1235,7 @@ function mpJoin(worldId){
   ch.on('presence',{event:'join'},o=>{if(MP.ch===ch&&o&&o.key!==MP.id)mpSendPos(true)});   // tell newcomers where I am
   ch.on('broadcast',{event:'pos'},m=>{if(MP.ch===ch)mpOnPos(m&&m.payload)});
   ch.on('broadcast',{event:'chat'},m=>{if(MP.ch===ch)mpOnChat(m&&m.payload)});
+  ch.on('broadcast',{event:'kick'},m=>{if(MP.ch===ch)mpOnKick(m&&m.payload)});
   ch.subscribe(status=>{
     if(MP.ch!==ch)return;
     if(status==='SUBSCRIBED'){mpState('online');mpRetrack();mpSendPos(true);
@@ -1256,6 +1284,253 @@ function mpToggleMute(id){
   const o=people[r.key];if(o&&o.b&&on){o.b.style.display='none';o.until=0}
   sys((on?'🔇 ':'🔊 ')+r.nick+(on?' をミュートしました（チャットと吹き出しを非表示）':' のミュートを解除しました'));
   rebuildPlist()}
+
+// ================= PoliBlox: accounts / ban / report / publish / community worlds =================
+// Uses the Supabase client created above. Tables & RPCs: see supabase_setup.sql
+const acct={uid:null,hash:null,banned:false,checked:false};
+let pendingCustom=null;
+const withTimeout=(p,ms)=>Promise.race([Promise.resolve(p),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+const isMissingFn=e=>!!e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function|does not exist/i.test(String(e.message||'')));
+async function dbRpc(fn,args,ms){
+  if(!sbClient)return {offline:true};
+  try{const r=await withTimeout(sbClient.rpc(fn,args),ms||7000);return r.error?{error:r.error,missing:isMissingFn(r.error)}:{data:r.data}}
+  catch(e){return {error:e}}}
+
+// ---------------- user id + simple device hash ----------------
+function getUid(){
+  let u=null;try{u=localStorage.getItem('poliblox-uid')}catch(e){}
+  if(!u||!/^[A-Za-z0-9_-]{8,64}$/.test(u)){
+    let r='';try{r=(crypto.randomUUID?crypto.randomUUID():'').replace(/-/g,'')}catch(e){}
+    if(!r){for(let i=0;i<4;i++)r+=Math.random().toString(36).slice(2,10)}
+    u='u_'+r.slice(0,32);try{localStorage.setItem('poliblox-uid',u)}catch(e){}}
+  return u}
+function hash53(str){
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0')}
+function deviceHash(){
+  const parts=[];
+  try{const c=document.createElement('canvas');c.width=240;c.height=60;const g=c.getContext('2d');
+    g.textBaseline='top';g.font='16px Arial';g.fillStyle='#f60';g.fillRect(100,2,60,24);
+    g.fillStyle='#069';g.fillText('PoliBlox ⬛ 端末 1.0',4,4);g.fillStyle='rgba(102,204,0,.7)';g.fillText('PoliBlox ⬛ 端末 1.0',6,24);
+    g.beginPath();g.arc(200,30,18,0,Math.PI*2);g.stroke();parts.push(c.toDataURL())}catch(e){parts.push('nocanvas')}
+  try{parts.push([screen.width,screen.height,screen.colorDepth,window.devicePixelRatio,navigator.hardwareConcurrency||0,navigator.language,navigator.platform||'',Intl.DateTimeFormat().resolvedOptions().timeZone].join('|'))}catch(e){}
+  const s=parts.join('||');return 'd'+hash53(s)+hash53(s.split('').reverse().join(''))}
+
+// ---------------- register (upsert) + ban check ----------------
+async function acctSync(){
+  if(!sbClient||acct.banned)return {ok:false,banned:acct.banned};
+  const r=await dbRpc('poliblox_register',{p_id:acct.uid,p_nick:meName,p_hash:acct.hash});
+  if(!r.error&&!r.offline&&r.data&&typeof r.data==='object')return {ok:true,banned:!!r.data.banned};
+  if(r.missing){   // fallback: direct table access (needs permissive RLS; see supabase_setup.sql)
+    try{
+      const u=await withTimeout(sbClient.from('users').upsert({id:acct.uid,nickname:meName,device_hash:acct.hash},{onConflict:'id'}),7000);
+      if(u.error)return {ok:false,banned:false};
+      const q=await withTimeout(sbClient.from('users').select('id').eq('is_banned',true).or('id.eq.'+acct.uid+',device_hash.eq.'+acct.hash).limit(1),7000);
+      if(q.error)return {ok:false,banned:false};
+      return {ok:true,banned:!!(q.data&&q.data.length)};
+    }catch(e){}}
+  return {ok:false,banned:false}}            // network/table problems => do not lock out honest players
+function acctRecheck(){acctSync().then(x=>{if(x.banned)lockBanned()}).catch(()=>{})}
+function lockBanned(){
+  if(acct.banned)return;acct.banned=true;halted=true;appMode='banned';
+  try{mpLeave()}catch(e){}
+  try{if(sbClient&&sbClient.removeAllChannels)sbClient.removeAllChannels()}catch(e){}
+  sbClient=null;                                   // no more network communication
+  try{clearInterval(acct.timer)}catch(e){}
+  document.body.classList.add('banned');
+  try{renderer.domElement.style.display='none'}catch(e){}}
+async function acctInit(){
+  acct.uid=getUid();acct.hash=deviceHash();
+  const r=await acctSync();acct.checked=true;
+  if(r.banned){lockBanned();return}
+  loadCommunity();
+  acct.timer=setInterval(()=>{if(!acct.banned)acctRecheck()},60000)}
+
+// ---------------- report -> report_count -> auto ban -> kick ----------------
+const REPORTED_KEY='poliblox-reported';
+function reportedGet(){try{return JSON.parse(localStorage.getItem(REPORTED_KEY))||[]}catch(e){return[]}}
+function rebuildReportList(){
+  const sel=document.getElementById('rpl');if(!sel)return;const cur=sel.value;sel.innerHTML='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)};
+  add('Choose One','Choose One');
+  for(const r of remotes.values())add('r:'+r.id,r.nick);
+  bots.forEach(b=>{if(!b.off)add('bot:'+b.name,b.name+(b.tag||''))});
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+async function reportFallback(t){
+  try{
+    const g=await withTimeout(sbClient.from('users').select('report_count').eq('id',t).maybeSingle(),7000);
+    if(g.error||!g.data)return {ok:false,reason:'no_target'};
+    const n=(g.data.report_count|0)+1,upd={report_count:n};if(n>=3)upd.is_banned=true;
+    const u=await withTimeout(sbClient.from('users').update(upd).eq('id',t),7000);
+    if(u.error)return {ok:false,reason:'error'};
+    return {ok:true,report_count:n,banned:n>=3};
+  }catch(e){return {ok:false,reason:'error'}}}
+const REPORT_MSG={duplicate:'すでに通報済みです（同じ端末からの重複通報は無効です）',reporter_not_eligible:'アカウント作成直後は通報できません。少し経ってからお試しください',same_device:'同じ端末のプレイヤーは通報できません',no_target:'通報対象が見つかりませんでした'};
+async function submitReport(r,type){
+  const nick=r.nick;
+  if(!r.uid||r.uid===acct.uid){sys('⚑ このプレイヤーは通報できません');return}
+  const done=reportedGet();if(done.includes(r.uid)){sys('⚑ '+nick+' はすでに通報済みです');return}
+  if(!sbClient){sys('⚑ オフラインのため通報を送信できません');return}
+  sys('⚑ 通報を送信中…');
+  const res=await dbRpc('poliblox_report',{p_target:r.uid,p_reporter:acct.uid,p_reason:String(type||'').slice(0,60)});
+  let o;
+  if(res.missing)o=await reportFallback(r.uid);
+  else if(res.error||res.offline||!res.data){sys('⚑ 通報を送信できませんでした。時間をおいて再度お試しください');return}
+  else o=res.data;
+  if(!o||!o.ok){sys('⚑ '+(REPORT_MSG[o&&o.reason]||'この通報は受け付けられませんでした'));return}
+  done.push(r.uid);try{localStorage.setItem(REPORTED_KEY,JSON.stringify(done.slice(-100)))}catch(e){}
+  sys('⚑ 通報を受け付けました。ご協力ありがとうございます');
+  if(o.banned)mpKick(r)}
+function mpKick(r){
+  const nick=r.nick,id=r.id,uid=r.uid;
+  try{if(MP.ch&&MP.state==='online')Promise.resolve(MP.ch.send({type:'broadcast',event:'kick',payload:{i:MP.id,u:uid}})).catch(()=>{})}catch(e){}
+  mpRemove(id);mpRosterChanged();sys('🚫 '+nick+' はBANされ、退出しました')}
+function mpOnKick(d){   // the kicked client re-verifies with the server, so spoofed kicks do nothing
+  try{if(d&&typeof d.u==='string'&&d.u===acct.uid&&!acct.banned)acctRecheck()}catch(e){}}
+const origReportSend=document.getElementById('rsend').onclick;
+document.getElementById('rsend').onclick=()=>{
+  const v=document.getElementById('rpl').value,type=document.getElementById('rty').value,isPlayer=rgp;
+  origReportSend();
+  if(isPlayer&&typeof v==='string'&&v.indexOf('r:')===0){const r=remotes.get(v.slice(2));if(r)submitReport(r,type)}
+  setTimeout(rebuildReportList,60)};
+document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-p]');if(t&&t.dataset.p==='rep')rebuildReportList()});
+document.getElementById('mbtn').addEventListener('click',()=>setTimeout(rebuildReportList,0));
+
+// ---------------- world data: encode / sanitise ----------------
+const r2=v=>Math.round(v*100)/100;
+function rleEnc(arr,mul){const o=[];let pv=null,n=0;for(let i=0;i<arr.length;i++){const v=Math.round(arr[i]*mul);if(v===pv)n++;else{if(n)o.push(pv,n);pv=v;n=1}}if(n)o.push(pv,n);return o}
+function rleDec(rle,len,div,max){
+  const out=new Float32Array(len);if(!Array.isArray(rle)||rle.length>len*2+2)return out;let k=0;
+  for(let i=0;i+1<rle.length&&k<len;i+=2){const v=Math.max(0,Math.min(max,(+rle[i]||0)/div)),n=Math.max(0,Math.min(len-k,(+rle[i+1])|0));for(let j=0;j<n;j++)out[k++]=v}
+  return out}
+const cleanText=(s,max,def)=>{s=String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>&"']/g,'').trim().slice(0,max);return s||def};
+const cleanPublic=(s,max,def)=>{const t=cleanText(s,max,def);return CF.check(t,[]).bad?'###':t};
+function buildPublishData(){
+  const s=snap();
+  if(s.p.length>1500)return {error:'パーツが多すぎます（最大1500個）'};
+  const p=s.p.map(q=>{
+    const o={x:r2(q.x),y:r2(q.y),z:r2(q.z),sw:r2(q.sw),sh:r2(q.sh),sd:r2(q.sd),col:q.col,nm:cleanText(q.nm,30,'Part'),mat:q.mat||'Plastic'};
+    if(q.anch===false)o.anch=0;if(q.surf)o.surf=q.surf;if(q.ghost)o.ghost=1;if(q.kill)o.kill=1;
+    if(q.fx)o.fx=q.fx;if(q.lk)o.lk=1;if(q.spawn)o.spawn=1;if(q.grp)o.grp=q.grp|0;return o});
+  // NOTE: s.sc (custom scripts) is intentionally NOT included
+  const data={v:1,p,th:rleEnc(s.th,10),tp:rleEnc(s.tp,1),wy:r2(s.wy||0),sp:{x:r2(s.sp.x),y:r2(s.sp.y),z:r2(s.sp.z)}};
+  const size=JSON.stringify(data).length;
+  if(size>600000)return {error:'データが大きすぎます（'+Math.round(size/1000)+'KB）'};
+  return {data,size,parts:p.length}}
+// untrusted input -> clean snapshot that restore() can safely consume (no scripts, whitelisted fields only)
+function sanitizeWorld(d){
+  if(!d||typeof d!=='object'||!Array.isArray(d.p)||d.p.length>1500)return null;
+  const num=(v,lo,hi,def)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):def};
+  const MATSW=['Plastic','SmoothPlastic','Metal','Neon'],p=[];
+  for(const q of d.p){
+    if(!q||typeof q!=='object')continue;
+    const o={x:num(q.x,-5000,5000,0),y:num(q.y,-5000,5000,0),z:num(q.z,-5000,5000,0),
+      sw:num(q.sw,.2,2048,4),sh:num(q.sh,.2,2048,1),sd:num(q.sd,.2,2048,4),
+      col:/^#[0-9a-fA-F]{6}$/.test(q.col)?String(q.col).toLowerCase():'#a3a2a5',
+      nm:cleanText(q.nm,30,'Part'),mat:MATSW.includes(q.mat)?q.mat:'Plastic',
+      anch:!(q.anch===0||q.anch===false),grp:Math.floor(num(q.grp,0,100000,0))};
+    if(q.surf==='Smooth'||q.surf==='Studs')o.surf=q.surf;
+    if(q.fx==='Fire'||q.fx==='Sparkles')o.fx=q.fx;
+    if(q.ghost)o.ghost=true;if(q.kill)o.kill=true;if(q.lk)o.lk=true;if(q.spawn)o.spawn=true;
+    p.push(o)}
+  if(!p.length){
+    p.push({x:0,y:-1,z:0,sw:2000,sh:2,sd:2000,col:'#2f9a4e',nm:'Baseplate',mat:'Plastic',anch:true,grp:0});
+    p.push({x:0,y:.25,z:0,sw:10,sh:.5,sd:10,col:'#a3a2a5',nm:'SpawnLocation',mat:'Plastic',anch:true,grp:0})}
+  const N=TN*TN,th=rleDec(d.th,N,10,60),tpf=rleDec(d.tp,N,1,TM.length-1),tp=new Uint8Array(N);
+  for(let i=0;i<N;i++)tp[i]=Math.round(tpf[i]);
+  const sp0=d.sp&&typeof d.sp==='object'?d.sp:{};
+  return {p,th,tp,wy:num(d.wy,0,200,0),sp:{x:num(sp0.x,-5000,5000,0),y:num(sp0.y,-50,5000,.6),z:num(sp0.z,-5000,5000,4)},sc:[]}}
+function worldCustom(){
+  const c=pendingCustom||sanitizeWorld({p:[]});pendingCustom=null;
+  lineSet='blank';botArea={x0:-17,x1:17,z0:-4,z1:22};restore(c)}
+
+// ---------------- Studio: Publish dialog ----------------
+function pubGet(){try{return JSON.parse(localStorage.getItem('poliblox-published'))||[]}catch(e){return[]}}
+function pubAdd(t){try{const a=pubGet().filter(x=>x!==t);a.unshift(t);localStorage.setItem('poliblox-published',JSON.stringify(a.slice(0,30)))}catch(e){}}
+const PUB_MSG={limit:'公開できるワールドは1人10個までです。既存のタイトルを上書きしてください',not_allowed:'このアカウントでは公開できません',bad_title:'タイトルが正しくありません',bad_data:'ワールドデータが正しくないか大きすぎます',error:'公開に失敗しました。時間をおいて再度お試しください'};
+async function publishWorld(title,data){
+  const r=await dbRpc('poliblox_publish',{p_owner:acct.uid,p_name:meName,p_title:title,p_data:data},25000);
+  if(!r.error&&!r.offline&&r.data&&typeof r.data==='object')return r.data;
+  if(r.missing){   // fallback: direct upsert (needs permissive RLS)
+    try{const u=await withTimeout(sbClient.from('worlds').upsert({owner_id:acct.uid,owner_name:meName,title,data,updated_at:new Date().toISOString()},{onConflict:'owner_id,title'}).select('id'),25000);
+      if(u.error)return {ok:false,reason:'error'};return {ok:true,id:u.data&&u.data[0]&&u.data[0].id,updated:pubGet().includes(title)}}catch(e){}}
+  return {ok:false,reason:'error'}}
+function showPublishDialog(){
+  if(acct.banned)return;
+  if(appMode!=='studio'){out('Publish is available in Studio mode only',1);return}
+  modal('Publish to PoliBlox',
+    '<p style="margin:0 0 8px">ワールドのタイトルを入力して公開します。同じタイトルで自分が公開済みの場合は<b>上書き更新</b>されます。</p>'+
+    '<p style="margin:0 0 8px;font-size:12px;opacity:.8">※ スクリプトは公開データに含まれません。公開したワールドは誰でも遊べます。</p>'+
+    '<input id="pbt" type="text" maxlength="40" autocomplete="off" placeholder="ワールドのタイトル / World title" style="width:100%;box-sizing:border-box;padding:7px;font-size:14px">'+
+    '<div id="pbm" style="min-height:20px;margin:8px 0;font-size:13px"></div>'+
+    '<div style="display:flex;gap:8px;justify-content:flex-end"><button id="pbc" type="button">キャンセル</button><button id="pbg" type="button" style="font-weight:700">公開する</button></div>');
+  const ti=document.getElementById('pbt'),msg2=document.getElementById('pbm'),go=document.getElementById('pbg');
+  const mine=pubGet();ti.value=(curName&&curName!=='Place1')?curName:(mine[0]||'');
+  const hint=()=>{const t=cleanText(ti.value,40,'');msg2.textContent=t&&pubGet().includes(t)?'ℹ 同名の公開済みワールドを上書き更新します':''};
+  ti.addEventListener('input',hint);hint();setTimeout(()=>ti.focus(),50);
+  document.getElementById('pbc').onclick=()=>{document.getElementById('modal').style.display='none'};
+  go.onclick=async()=>{
+    const t=cleanText(ti.value,40,'');
+    if(!t){msg2.textContent='⚠ タイトルを入力してください';return}
+    if(CF.check(t,[]).bad){msg2.textContent='⚠ タイトルに連絡先・URL・SNS名・長い数字は使えません';return}
+    if(!sbClient){msg2.textContent='⚠ オンラインに接続できないため公開できません';return}
+    const pd=buildPublishData();if(pd.error){msg2.textContent='⚠ '+pd.error;return}
+    go.disabled=true;msg2.textContent='公開中…（'+pd.parts+'パーツ / '+Math.round(pd.size/1000)+'KB）';
+    const res=await publishWorld(t,pd.data);
+    go.disabled=false;
+    if(res&&res.ok){pubAdd(t);msg2.textContent=res.updated?'✅ 「'+t+'」を上書き更新しました':'✅ 「'+t+'」を公開しました。ホーム画面の「みんなの投稿ワールド」に表示されます';out(res.updated?'Updated '+t:'Published '+t)}
+    else msg2.textContent='⚠ '+(PUB_MSG[res&&res.reason]||PUB_MSG.error)}}
+function showMyPublished(){
+  const a=pubGet();
+  modal('Published Projects',a.length?'<p style="margin:0 0 6px">この端末から公開したワールド：</p><ul style="margin:0;padding-left:20px">'+a.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p style="font-size:12px;opacity:.8">ホーム画面の「みんなの投稿ワールド」から遊べます。同じタイトルで公開すると上書き更新されます。</p>':'<p>まだ公開したワールドはありません。Studioの File &gt; Publish から公開できます。</p>')}
+
+// ---------------- Home: community worlds ----------------
+const community={items:[],state:'idle'};
+async function loadCommunity(){
+  if(acct.banned)return;
+  community.state='loading';renderCommunity();
+  if(!sbClient){community.state='offline';renderCommunity();return}
+  try{
+    const r=await withTimeout(sbClient.from('worlds').select('id,title,owner_name,updated_at').order('updated_at',{ascending:false}).limit(20),9000);
+    if(r.error)throw r.error;
+    community.items=(r.data||[]).filter(w=>w&&typeof w.id==='string'&&/^[0-9a-f-]{36}$/i.test(w.id))
+      .map(w=>({id:w.id,title:cleanPublic(w.title,40,'Untitled'),owner:cleanPublic(w.owner_name,16,'Player')}));
+    community.state=community.items.length?'ok':'empty';
+  }catch(e){community.state='error'}
+  renderCommunity()}
+function commNote(t){const m=document.getElementById('hcommmsg');if(m)m.textContent=t||''}
+async function playCommunity(w,btn){
+  if(acct.banned||!sbClient)return;
+  if(btn){btn.disabled=true;btn.textContent='読み込み中…'}
+  commNote('');
+  try{
+    const r=await withTimeout(sbClient.from('worlds').select('data').eq('id',w.id).maybeSingle(),20000);
+    if(r.error||!r.data)throw new Error('load');
+    if(JSON.stringify(r.data.data).length>700000)throw new Error('big');
+    const clean=sanitizeWorld(r.data.data);if(!clean)throw new Error('bad');
+    startPlay('u:'+w.id,{custom:clean,title:w.title,owner:w.owner});
+  }catch(e){commNote('⚠ このワールドを読み込めませんでした。時間をおいて再度お試しください。')}
+  finally{if(btn){btn.disabled=false;btn.textContent='▶ Play'}}}
+function renderCommunity(){
+  const box=document.getElementById('hcomm');if(!box)return;box.innerHTML='';
+  const note=t=>{const d=document.createElement('div');d.className='cmsg';d.textContent=t;box.appendChild(d)};
+  if(community.state==='loading'||community.state==='idle')return note('読み込み中…');
+  if(community.state==='offline')return note('📴 オフラインのため投稿ワールドを表示できません。');
+  if(community.state==='error')return note('⚠ 投稿ワールドを取得できませんでした。「🔄 更新」でもう一度お試しください。');
+  if(community.state==='empty')return note('まだ投稿ワールドはありません。Studioで作って公開してみよう！');
+  community.items.forEach(w=>{
+    const d=document.createElement('div');d.className='wcard';
+    const th=document.createElement('div');th.className='cthumb';th.textContent='🧱';d.appendChild(th);
+    const b=document.createElement('div');b.className='wb';
+    const t=document.createElement('b');t.textContent=w.title;
+    const s=document.createElement('small');s.textContent='制作者: '+w.owner;
+    b.append(t,s);d.appendChild(b);
+    const btn=document.createElement('button');btn.type='button';btn.className='btnp';btn.textContent='▶ Play';
+    btn.onclick=()=>playCommunity(w,btn);d.appendChild(btn);box.appendChild(d)})}
+document.getElementById('hcrefresh').onclick=()=>{commNote('');loadCommunity()};
 
 // ================= PoliBlox: home portal / mode control =================
 const DISCLAIMER='※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。';
@@ -1326,15 +1601,20 @@ function showHome(){
   document.querySelectorAll('.hn').forEach(a=>a.classList.toggle('on',a.dataset.h==='home'));
   setNick(meName);drawPreview()}
 
-function startPlay(id){
+function startPlay(id,opts){
+  if(acct.banned)return;
   setNick(document.getElementById('hnick').value);savePrefs();
+  if(String(id).indexOf('u:')===0)pendingCustom=(opts&&opts.custom)||null;
   buildWorld(id);logEl.innerHTML='';setMode('play');mpJoin(id);
   yaw=0;pitch=0.35;dist=14;respawn();
   const w=WORLDS.find(x=>x.id===id);
-  sys('ようこそ「'+(w?w.ja:'PoliBlox')+'」へ！ Welcome to PoliBlox!');
-  flashMsg((w?w.ja:'')+'<br><span style="font-size:15px">'+(w?w.en:'')+'</span>',1800)}
+  const ja=w?w.ja:String((opts&&opts.title)||'PoliBlox'),en=w?w.en:(opts&&opts.owner?'by '+opts.owner:'');
+  sys('ようこそ「'+ja+'」へ！ Welcome to PoliBlox!');
+  flashMsg(esc(ja)+'<br><span style="font-size:15px">'+esc(en)+'</span>',1800);
+  acctRecheck()}
 
 function startStudio(){
+  if(acct.banned)return;
   setNick(document.getElementById('hnick').value);savePrefs();
   mpLeave();buildWorld('blank');logEl.innerHTML='';INIT=snap();
   setMode('studio');yaw=0;pitch=0.5;dist=16;respawn();
@@ -1346,6 +1626,8 @@ function showAbout(){
     '<p>ホームから公式ワールドで遊ぶ「プレイヤーモード」と、パーツ配置・地形編集・テストプレイができる「Studioモード」があります。</p>'+
     '<p>操作: WASD/矢印=移動、Space=ジャンプ、ドラッグ=視点、ホイール=ズーム、Esc=メニュー（ホームへ戻れます）。</p>'+
     '<p>🌐 オンライン: ワールドに入ると同じワールドの参加者と自動で繋がります（Supabase Realtime）。共有されるのはニックネーム・アバター色・座標・チャットのみです。連絡先・URL・SNS名・長い数字はチャットで送れません。名前をクリックするとミュートできます。</p>'+
+    '<p>🔒 不正対策のため、ユーザーIDと端末ハッシュ値（Canvas描画・画面情報から生成）をサーバーに保存します。利用規約違反が確認されたアカウント・端末はアクセスが制限されます。</p>'+
+    '<p>🧱 Studioで作ったワールドは File &gt; Publish から公開できます（スクリプトは含まれません）。</p>'+
     '<div class="disc">'+DISCLAIMER+'</div>')}
 
 // ---- preview + thumbnails (Canvas only) ----
@@ -1423,6 +1705,7 @@ document.querySelectorAll('#hnav [data-h]').forEach(a=>a.onclick=()=>{
 
 // ---- init ----
 loadPrefs();applyLook();buildHome();showHome();
+acctInit();
 
 addEventListener('resize',()=>fitView());
 requestAnimationFrame(loop);
