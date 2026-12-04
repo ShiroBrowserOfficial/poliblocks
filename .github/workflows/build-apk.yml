@@ -21,14 +21,36 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare web directory and Capacitor Android
+      - name: Extract Icon from index.html & Prepare Capacitor Android
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
           npm install
           npm install @capacitor/android@^6.0.0
+          npm install -D @capacitor/assets playwright
+          npx playwright install chromium
+          node -e '
+            const fs = require("fs");
+            const { chromium } = require("playwright");
+            (async () => {
+              const html = fs.readFileSync("index.html", "utf8");
+              const iconMatch = html.match(/<link[^>]+rel=["\x27](?:shortcut )?icon["\x27][^>]+href=["\x27]([^"\x27]+)["\x27]/i);
+              const svgMatch = html.match(/<svg[\s\S]*?<\/svg>/i);
+              const browser = await chromium.launch();
+              const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });
+              if (iconMatch && iconMatch[1].startsWith("data:image")) {
+                await page.setContent(`<html><body style="margin:0;display:flex;align-items:center;justify-content:center;width:1024px;height:1024px;background:#1a2634;"><img src="${iconMatch[1]}" style="width:820px;height:820px;object-fit:contain;"/></body></html>`);
+              } else if (svgMatch) {
+                const svg = svgMatch[0].replace(/<svg/i, "<svg style=\"width:820px;height:820px;\"");
+                await page.setContent(`<html><body style="margin:0;display:flex;align-items:center;justify-content:center;width:1024px;height:1024px;background:#1a2634;">${svg}</body></html>`);
+              }
+              await page.screenshot({ path: "assets/icon-only.png" });
+              await browser.close();
+            })();
+          '
           npx cap init "PoliBlox" "com.shirobrowser.poliblox" --web-dir www
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build Android APK
