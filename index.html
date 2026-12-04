@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PoliBlox（ポリブロックス）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 18,18 4,10' fill='%238fdcff' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='4,10 18,18 18,34 4,26' fill='%231f78e6' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='18,18 32,10 32,26 18,34' fill='%231558b8' stroke='%230b3f86' stroke-width='1.4'/%3E%3Ctext transform='translate(11 22) skewY(30)' y='5' font-size='14' font-weight='800' fill='white' text-anchor='middle' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
 <style>
 :root{--hud-bg:rgba(20,20,20,.65);--hud-fg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hud-bg:rgba(0,0,0,.7);--hud-fg:#f2f2f2}}
@@ -198,6 +199,11 @@ body.pl #stbtn{display:none!important}
 .cmsg{grid-column:1/-1;font-size:13px;color:#556;padding:6px 2px}
 #hcommmsg{font-size:13px;color:#b3261e;min-height:4px;margin-top:6px}
 .hpriv{margin-top:8px;font-size:11px;color:#667;line-height:1.5}
+/* loading overlay */
+#loadov{display:none;position:fixed;inset:0;z-index:130;align-items:center;justify-content:center;background:rgba(10,25,45,.45)}
+#loadov .lbox{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:6px;background:#fff;color:#123;font:700 16px "Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#loadov .spin{width:20px;height:20px;border:3px solid #bcd7f5;border-top-color:#1a74d0;border-radius:50%;animation:lspin .8s linear infinite}
+@keyframes lspin{to{transform:rotate(360deg)}}
 /* banned screen */
 #banned{display:none}
 body.banned>*:not(#banned){display:none!important}
@@ -237,10 +243,17 @@ body.banned #banned{display:flex!important;position:fixed;inset:0;z-index:99999;
 <div id="msg"></div>
 <button id="jump">JUMP</button>
 <div id="banned"><div><div class="bi">🚫</div><h1>利用規約違反のためアクセスが制限されています</h1><p>Access has been restricted due to a violation of the terms of use.</p></div></div>
+<div id="loadov"><div class="lbox"><div class="spin"></div><span>Loading world...</span></div></div>
 <div id="home">
   <div id="hnav">
     <div id="hlogo" data-h="home">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="12" width="30" height="20" rx="2" fill="#c4281c" stroke="#7a1810" stroke-width="2"/><circle cx="10" cy="9" r="4" fill="#e0483a" stroke="#7a1810" stroke-width="1.5"/><circle cx="24" cy="9" r="4" fill="#e0483a" stroke="#7a1810" stroke-width="1.5"/><text x="17" y="27" font-size="12" fill="#fff" text-anchor="middle" font-weight="700" font-family="Arial,sans-serif">P</text></svg>
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <polygon points="18,2 32,10 18,18 4,10" fill="#8fdcff" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="4,10 18,18 18,34 4,26" fill="#1f78e6" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="18,18 32,10 32,26 18,34" fill="#1558b8" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="18,4.4 28.4,10.2 18,16 7.6,10.2" fill="#d6f5ff" opacity=".55"/>
+        <text transform="translate(11 22) skewY(30)" x="0" y="5" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">P</text>
+      </svg>
       <span>Poli<i>Blox</i></span>
     </div>
     <a class="hn on" data-h="home">ホーム</a>
@@ -263,7 +276,6 @@ body.banned #banned{display:flex!important;position:fixed;inset:0;z-index:99999;
       <div class="hcard">
         <h2>🌍 公式ワールド / Official Worlds</h2>
         <div id="hworlds"></div>
-        <div class="hsub">🌐 Playすると同じワールドの他のプレイヤーと自動で繋がります（ニックネーム・座標・チャットが共有されます）。</div>
       </div>
       <div class="hcard">
         <h2>🌐 みんなの投稿ワールド / Community Worlds</h2>
@@ -339,7 +351,8 @@ function addTree(x,z,i){const y=terrainH(x,z);
 function makeCoin(x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,0.25,20),new THREE.MeshLambertMaterial({color:0xffcc00,emissive:0x553300}));
   m.rotation.x=Math.PI/2;const gr=new THREE.Group();gr.add(m);gr.position.set(x,y,z);scene.add(gr);coins.push(gr)}
 function updCoinHud(){document.querySelectorAll('.cv').forEach(e=>e.textContent=collected);document.getElementById('t').textContent=coinDefs.length}
-function spawnCoins(){while(coins.length)scene.remove(coins.pop());coinDefs.forEach(c=>makeCoin(c[0],c[1],c[2]));collected=0;updCoinHud()}
+function dropCoins(){while(coins.length){const g=coins.pop();scene.remove(g);g.children.forEach(disposeMesh)}}
+function spawnCoins(){dropCoins();coinDefs.forEach(c=>makeCoin(c[0],c[1],c[2]));collected=0;updCoinHud()}
 function makeFlag(x,top,z,need,title){
   const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,8,8),new THREE.MeshLambertMaterial({color:0xdddddd}));pl.position.set(x,top+4,z);xAdd(pl);
   const f=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,0.2),new THREE.MeshLambertMaterial({color:0xe53935}));f.position.set(x+2,top+6.7,z);xAdd(f);
@@ -362,11 +375,16 @@ function winPlane(w,h,x,y,z,ry){const t=winTile.clone();t.needsUpdate=true;t.rep
 function windowsOn(x,z,w,d,h){const e=.07;
   winPlane(w,h,x,h/2,z+d/2+e,0);winPlane(w,h,x,h/2,z-d/2-e,Math.PI);
   winPlane(d,h,x+w/2+e,h/2,z,Math.PI/2);winPlane(d,h,x-w/2-e,h/2,z,-Math.PI/2)}
+function disposeMesh(m){
+  if(!m)return;
+  try{if(m.geometry)m.geometry.dispose();
+    const seen=new Set();
+    (Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(!x||seen.has(x))return;seen.add(x);if(x.map&&x.map.dispose)x.map.dispose();if(x.dispose)x.dispose()})}catch(e){}}
 function clearWorld(){
   closeStudioState();
-  while(boxes.length)scene.remove(boxes.pop().m);
-  extras.forEach(m=>{scene.remove(m);if(m.geometry)m.geometry.dispose()});extras.length=0;
-  while(coins.length)scene.remove(coins.pop());coinDefs=[];goal=null;
+  while(boxes.length){const bx=boxes.pop();scene.remove(bx.m);disposeMesh(bx.m)}
+  extras.forEach(m=>{scene.remove(m);disposeMesh(m)});extras.length=0;
+  dropCoins();coinDefs=[];goal=null;
   TH.fill(0);TP.fill(0);tBuild();waterY=0;water.visible=false;water.position.y=0;
   SCR=[];S=[];sel=null;selSvc=null;updSel();gid=0;U=[];Rr=[];playSnap=null;
   spawnPt={x:0,y:.6,z:4};curName='Place1'}
@@ -1489,31 +1507,55 @@ function showMyPublished(){
 
 // ---------------- Home: community worlds ----------------
 const community={items:[],state:'idle'};
+// The list only ever asks for light metadata. The heavy map data of ONE world is fetched when Play is pressed.
+// Two column layouts are understood (the one from supabase_setup.sql, and id/title/author/plays/created_at + map_data).
+const WSCHEMAS=[
+  {list:'id,title,owner_name,updated_at',author:'owner_name',date:'updated_at',map:'data',plays:null},
+  {list:'id,title,author,plays,created_at',author:'author',date:'created_at',map:'map_data',plays:'plays'}];
+let wSch=0,loadingWorld=false,curCustomId=null;
+const isColErr=e=>!!e&&(e.code==='42703'||e.code==='PGRST204'||e.code==='42501'||/column|does not exist|could not find/i.test(String(e.message||'')));
+function showLoading(on){const el=document.getElementById('loadov');if(el)el.style.display=on?'flex':'none'}
+function discardLoadedWorld(){pendingCustom=null;curCustomId=null}   // temporary map data lives only in memory; the DB row is never touched
+addEventListener('pagehide',()=>{try{if(curCustomId)clearWorld();discardLoadedWorld()}catch(e){}});
 async function loadCommunity(){
   if(acct.banned)return;
   community.state='loading';renderCommunity();
   if(!sbClient){community.state='offline';renderCommunity();return}
   try{
-    const r=await withTimeout(sbClient.from('worlds').select('id,title,owner_name,updated_at').order('updated_at',{ascending:false}).limit(20),9000);
-    if(r.error)throw r.error;
+    let r=null,used=wSch;
+    for(let k=0;k<WSCHEMAS.length;k++){
+      const i=(wSch+k)%WSCHEMAS.length,sc=WSCHEMAS[i];
+      r=await withTimeout(sbClient.from('worlds').select(sc.list).order(sc.date,{ascending:false}).limit(20),9000);
+      if(!r.error){used=i;break}
+      if(!isColErr(r.error))break}
+    if(!r||r.error)throw (r&&r.error)||new Error('list');
+    wSch=used;const sc=WSCHEMAS[wSch];
     community.items=(r.data||[]).filter(w=>w&&typeof w.id==='string'&&/^[0-9a-f-]{36}$/i.test(w.id))
-      .map(w=>({id:w.id,title:cleanPublic(w.title,40,'Untitled'),owner:cleanPublic(w.owner_name,16,'Player')}));
+      .map(w=>({id:w.id,title:cleanPublic(w.title,40,'Untitled'),owner:cleanPublic(w[sc.author],16,'Player'),
+        plays:sc.plays&&isFinite(+w[sc.plays])?Math.max(0,Math.floor(+w[sc.plays])):null}));
     community.state=community.items.length?'ok':'empty';
   }catch(e){community.state='error'}
   renderCommunity()}
 function commNote(t){const m=document.getElementById('hcommmsg');if(m)m.textContent=t||''}
 async function playCommunity(w,btn){
-  if(acct.banned||!sbClient)return;
+  if(acct.banned||!sbClient||loadingWorld)return;
+  loadingWorld=true;showLoading(true);
   if(btn){btn.disabled=true;btn.textContent='読み込み中…'}
   commNote('');
+  let raw=null,clean=null;
   try{
-    const r=await withTimeout(sbClient.from('worlds').select('data').eq('id',w.id).maybeSingle(),20000);
+    const sc=WSCHEMAS[wSch];
+    const r=await withTimeout(sbClient.from('worlds').select(sc.map).eq('id',w.id).maybeSingle(),20000);   // ONE row, ONLY the map column
     if(r.error||!r.data)throw new Error('load');
-    if(JSON.stringify(r.data.data).length>700000)throw new Error('big');
-    const clean=sanitizeWorld(r.data.data);if(!clean)throw new Error('bad');
+    raw=r.data[sc.map];r.data=null;
+    if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(e){throw new Error('bad')}}
+    if(JSON.stringify(raw).length>700000)throw new Error('big');
+    clean=sanitizeWorld(raw);if(!clean)throw new Error('bad');
+    raw=null;
     startPlay('u:'+w.id,{custom:clean,title:w.title,owner:w.owner});
   }catch(e){commNote('⚠ このワールドを読み込めませんでした。時間をおいて再度お試しください。')}
-  finally{if(btn){btn.disabled=false;btn.textContent='▶ Play'}}}
+  finally{raw=null;clean=null;pendingCustom=null;loadingWorld=false;showLoading(false);
+    if(btn){btn.disabled=false;btn.textContent='▶ Play'}}}
 function renderCommunity(){
   const box=document.getElementById('hcomm');if(!box)return;box.innerHTML='';
   const note=t=>{const d=document.createElement('div');d.className='cmsg';d.textContent=t;box.appendChild(d)};
@@ -1526,7 +1568,7 @@ function renderCommunity(){
     const th=document.createElement('div');th.className='cthumb';th.textContent='🧱';d.appendChild(th);
     const b=document.createElement('div');b.className='wb';
     const t=document.createElement('b');t.textContent=w.title;
-    const s=document.createElement('small');s.textContent='制作者: '+w.owner;
+    const s=document.createElement('small');s.textContent='制作者: '+w.owner+(w.plays!=null?' ・ ▶ '+w.plays:'');
     b.append(t,s);d.appendChild(b);
     const btn=document.createElement('button');btn.type='button';btn.className='btnp';btn.textContent='▶ Play';
     btn.onclick=()=>playCommunity(w,btn);d.appendChild(btn);box.appendChild(d)})}
@@ -1594,7 +1636,7 @@ function setMode(m){
   document.getElementById('home').style.display=m==='home'?'block':'none'}
 
 function showHome(){
-  mpLeave();buildWorld('meadow');
+  mpLeave();discardLoadedWorld();buildWorld('meadow');
   toggleMenu(false);document.getElementById('modal').style.display='none';
   yaw=0.6;pitch=0.35;dist=18;setMode('home');
   document.getElementById('home').scrollTop=0;
@@ -1604,7 +1646,8 @@ function showHome(){
 function startPlay(id,opts){
   if(acct.banned)return;
   setNick(document.getElementById('hnick').value);savePrefs();
-  if(String(id).indexOf('u:')===0)pendingCustom=(opts&&opts.custom)||null;
+  curCustomId=String(id).indexOf('u:')===0?id:null;
+  if(curCustomId)pendingCustom=(opts&&opts.custom)||null;
   buildWorld(id);logEl.innerHTML='';setMode('play');mpJoin(id);
   yaw=0;pitch=0.35;dist=14;respawn();
   const w=WORLDS.find(x=>x.id===id);
