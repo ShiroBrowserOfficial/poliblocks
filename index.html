@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- PoliBlox — original indie browser game. ※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。 -->
+<!-- PoliBlocks — original indie browser game. ※PoliBlocksは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PoliBlox（ポリブロックス）</title>
+<title>PoliBlocks（ポリブロックス）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 18,18 4,10' fill='%238fdcff' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='4,10 18,18 18,34 4,26' fill='%231f78e6' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='18,18 32,10 32,26 18,34' fill='%231558b8' stroke='%230b3f86' stroke-width='1.4'/%3E%3Ctext transform='translate(11 22) skewY(30)' y='5' font-size='14' font-weight='800' fill='white' text-anchor='middle' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
 <style>
 :root{--hud-bg:rgba(20,20,20,.65);--hud-fg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -26,7 +26,7 @@ canvas{display:block;width:100%;height:100%}
 .bub,.nm{position:absolute;left:0;top:0;pointer-events:none;display:none}
 .bub{max-width:220px;background:#fff;color:#222;border:1px solid #999;border-radius:8px;padding:4px 8px;font-size:15px;line-height:1.25;word-break:break-word}
 .nm{color:#fff;font-size:13px;font-weight:bold;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;white-space:nowrap}
-#bar{position:fixed;left:0;right:0;top:0;height:calc(34px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;background:linear-gradient(rgba(70,70,70,.72),rgba(35,35,35,.72));border-bottom:1px solid rgba(225,215,170,.75);display:flex;align-items:center;z-index:30;color:#fff}
+#bar{position:fixed;left:0;right:0;top:0;height:calc(34px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;background:rgba(31,31,31,.72);border-bottom:1px solid rgba(225,215,170,.75);display:flex;align-items:center;z-index:30;color:#fff}
 #bar.dark{background:#1f1f1f}
 .ib,#cbtn{width:42px;height:33px;border:0;border-radius:0;background:none;padding:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ib svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -132,7 +132,7 @@ body.st #slock,body.st #bpk,body.st #hotbar,body.st #dev{display:none!important}
 #msg{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--hud-bg);color:#ffe14d;padding:16px 28px;font-size:28px;font-weight:bold;border-radius:6px;display:none;text-align:center}
 #jump{position:fixed;left:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:var(--hud-bg);color:var(--hud-fg);font-size:14px;display:none;touch-action:none}
 @media (pointer:coarse){#jump{display:block}#help{display:none}}
-/* ===== PoliBlox additions ===== */
+/* ===== PoliBlocks additions ===== */
 #home{position:fixed;inset:0;z-index:100;display:none;overflow-y:auto;color:#223;
   background:linear-gradient(rgba(35,110,195,.62),rgba(160,212,252,.66));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif}
@@ -257,7 +257,7 @@ body.slOff #crosshair{display:none!important}
 #hnick:disabled{background:#eef2f6;color:#445;cursor:not-allowed}
 .hnh{font-size:11px;color:#667;line-height:1.5;margin-top:4px}
 
-/* PoliBlox account modal */
+/* PoliBlocks account modal */
 .acc{font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif}
 .acc-h{font-size:17px;font-weight:800;margin:0 0 8px;color:#0b5aa8}
 .acc-tabs{display:flex;gap:0;margin-bottom:10px}
@@ -302,17 +302,58 @@ body.touch .btnp,body.touch .btns{min-height:44px}
   #jump{width:66px;height:66px;bottom:calc(60px + env(safe-area-inset-bottom,0px))!important}
   #tsl{width:46px;height:46px;bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 }
-</style>
+
+/* --- part1 overrides --- */
+#bar,#plist,#chat,#menu,#mp{background-image:none!important}
+#bar{background:rgba(31,31,31,.72)!important}
+#plist{background:none!important}
+#help{display:none!important}
+#chat{width:clamp(250px,34vw,480px)!important;left:8px!important;top:calc(40px + env(safe-area-inset-top,0px))!important;font-size:14px!important;transition:opacity .6s}
+#log{height:clamp(120px,26vh,220px)!important;overflow-y:auto!important;pointer-events:auto!important;background:rgba(0,0,0,.45)!important;border:1px solid rgba(255,255,255,.3);color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+#cin{margin-top:6px;height:28px!important;width:calc(100% - 4px)!important;border:1px solid #888!important;background:rgba(60,60,60,.55)!important;border-radius:2px}
+#chat.fade{opacity:1}
+#chat.fade #cin{opacity:0;transition:opacity .6s}
+#chat.fade #log{background:transparent!important;border-color:transparent!important;transition:all .6s}
+body.touch #log{height:clamp(100px,22vh,180px)!important}
+body:not(.st) #bar,#plist,#hotbar,#bpk,#menu,#rib,#tabs2,#ex,#hnav{-webkit-user-select:none;user-select:none}
+#olog,#cmd{-webkit-user-select:text;user-select:text}
+
+/* --- part2: classic layout --- */
+#bar{height:36px!important;background:rgba(31,31,31,.75)!important;background-image:none!important}
+#bar .ib,#bar .ib.on,#cbtn,#cbtn.on,#bpbtn,#bpbtn.on{background:transparent!important}
+#bar .ib:not(.on),#cbtn:not(.on){color:#fff!important}
+#bar .ib.on,#cbtn.on,#bpbtn.on{color:#00a2ff!important}
+#hudName{font-size:12px;color:#fff;font-weight:400}
+#hp{height:6px!important;margin-top:2px!important}
+#lsbar{margin-left:auto;display:flex;gap:12px;margin-right:14px;text-align:center;color:#fff;line-height:1.1;text-shadow:1px 1px 0 #000}
+#lsbar small{display:block;font-size:9px;opacity:.85}#lsbar b{font-size:12px}
+#stats{margin-left:0!important;padding-right:10px!important}
+#plist>div{height:22px!important;line-height:22px!important;font-size:12px!important}
+#bpg .es{width:72px;height:72px;border:2px solid rgba(200,200,200,.5);box-sizing:border-box;cursor:default}
+#chat{left:0!important;top:36px!important;width:30vw!important;max-width:none!important;font-size:13px!important;font-weight:400!important}
+#log{height:25vh!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;overflow-y:auto!important;background:rgba(0,0,0,.4)!important;border:0!important;border-radius:0!important;font-size:13px!important;font-weight:400!important}
+#log>:first-child{margin-top:auto}
+#cwrap{margin-top:4px;padding:3px;background:rgba(0,0,0,.35);transition:background .6s}
+#cin{height:24px!important;width:100%!important;margin:0!important;box-sizing:border-box;border:0!important;border-radius:0!important;padding:0 6px!important;font-size:13px!important;background:rgba(255,255,255,.45)!important;color:rgba(0,0,0,.65)!important}
+#cin:focus{background:rgba(255,255,255,.88)!important;color:#111!important}
+#cin::placeholder{color:rgba(0,0,0,.5)!important}
+#chat.fade #cwrap{background:transparent}
+#chat.fade #log{background:transparent!important}
+body.touch #log{height:26vh!important;font-size:11px!important}
+@media(max-width:768px){#chat{width:48vw!important}#log{height:26vh!important;font-size:11px!important}}
+#slock{left:12px!important;bottom:12px!important;width:36px!important;height:36px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff!important;display:flex;align-items:center;justify-content:center;padding:0}
+#slock.on{color:#00a2ff!important;background:none!important}
+#stats{margin-left:auto!important;align-items:center}#lsbar{margin:0!important;align-self:center;padding-left:2px}#fakecur{position:fixed;left:0;top:0;width:20px;height:24px;pointer-events:none;z-index:400;display:none}.vb{width:15px;height:15px;vertical-align:-3px;margin-left:4px;display:inline-block;flex:none}#hfaces{display:flex;flex-wrap:wrap;gap:4px}#hfaces button{min-width:40px;height:28px;border:2px solid #888;background:#fff;color:#111;font:700 14px "Courier New",monospace;cursor:pointer;padding:0 4px}#hfaces button.on{border-color:#00a2ff;background:#e6f5ff}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
-<button class="ib" id="stbtn" title="Studio (F2)" style="width:auto;padding:0 10px;font:700 13px inherit;font-family:inherit">Studio</button><div id="stats"><div style="text-align:left"><span id="hudName">Player1</span><div id="hp"><div id="hpf"></div></div></div></div></div>
-<div id="chat"><div id="log"></div><input id="cin" maxlength="120" autocomplete="off" placeholder="チャット：クリック or / キー ・ Press / to chat"></div>
+<button class="ib" id="stbtn" title="Studio (F2)" style="width:auto;padding:0 10px;font:700 13px inherit;font-family:inherit">Studio</button><div id="stats"><div style="text-align:left"><span id="hudName">Player1</span><div id="hp"><div id="hpf"></div></div></div><div id="lsbar"></div></div></div>
+<div id="chat"><div id="log"></div><div id="cwrap"><input id="cin" maxlength="120" autocomplete="off" placeholder='To chat click here or press "/" key'></div></div>
 <div id="bubbles"></div>
 <div id="hotbar"></div>
 <div id="stopb"><button id="pausb">⏸ Pause</button><button id="stopb2">■ Stop</button></div>
 <div id="bpk"><input id="bpq" placeholder="Search"><div id="bpg"></div></div>
-<button id="slock" title="Mouselock (Shift)">🔒</button>
+<button id="slock" title="Mouselock (Shift)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
 <div id="st2"></div><div id="dev"></div>
 <div id="modal"><div id="mdl"><div class="pt"><b id="mt"></b><u data-m="1" style="position:absolute;right:6px;cursor:pointer">✕</u></div><div id="mdb"></div></div></div>
 <div id="studio">
@@ -323,11 +364,11 @@ body.touch .btnp,body.touch .btns{min-height:44px}
 <div id="tut"><div class="pt">Tutorials<span><u>⧉</u><u data-c="1">✕</u></span></div><div style="padding:6px 10px;line-height:1.6">1. Partボタンかツールボックスでブロックを置く<br>2. Move / Scale / Rotateで調整<br>3. Shift+クリックで複数選択 → Group<br>4. Terrainタブで地形を作る<br>5. Playで試す / Stopで戻る</div></div>
 <div id="ex"></div><div id="props"></div>
 <div id="out"><div class="pt">Output<span><u>⧉</u><u data-c="1">✕</u></span></div><div id="olog"></div></div>
-<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pubs">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlox...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlox As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlox...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlox...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
+<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pubs">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlocks...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlocks As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlocks...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlocks...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
 <div id="cmdb"><input id="cmd" placeholder="Run a command"></div></div>
 <div id="menu"><div id="mp"><div id="tabs"><div class="a" data-p="rows">⚙ Settings</div><div data-p="rep">⚑ Report</div><div data-p="hlp">? Help</div><div data-p="rec">◎ Record</div></div><div id="rows"></div><div id="rep" class="pan"><div class="row"><div class="l">Game or Player?</div><div class="ar" id="rgl">‹</div><div class="v" id="rgv">Player</div><div class="ar" id="rgr">›</div></div><div class="row" id="rwp"><div class="l">Which Player?</div><select class="dd" id="rpl"><option>Choose One</option><option>Mika_09</option><option>Kenta_77</option><option>PolyFan</option></select></div><div class="row"><div class="l">Type Of Abuse</div><select class="dd" id="rty"><option>Choose One</option><option>Swearing</option><option>Inappropriate Username</option><option>Bullying</option><option>Scamming</option><option>Dating</option><option>Cheating/Exploiting</option><option>Personal Question</option><option>Offsite Links</option><option>Other</option></select></div><textarea id="rtx" placeholder="Short Description (Optional)" rows="4"></textarea><div style="text-align:right"><button class="pb" id="rsend" disabled>Submit</button></div></div>
 <div id="hlp" class="pan"></div>
-<div id="rec" class="pan"><div class="rh">Screenshot</div><div class="rt">By clicking the 'Take Screenshot' button, the menu will close and take a screenshot and save it to your computer.</div><button class="pb c" id="shot">Take Screenshot</button><div class="rh">Video</div><div class="rt">By clicking the 'Record Video' button, the menu will close and start recording your screen.</div><div class="row hl"><div class="l">Video Settings</div><div class="ar" id="vl">‹</div><div class="v" id="vv">Save To Disk</div><div class="ar" id="vr">›</div></div><button class="pb c" id="vrecb">Record Video</button></div></div><div id="mb"><div id="mr"><kbd>R</kbd>Reset Character</div><div id="ml"><kbd>L</kbd>ホームへ戻る / Home</div><div id="mres"><kbd>ESC</kbd>Resume Game</div></div><div id="mfoot">※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。</div></div>
+<div id="rec" class="pan"><div class="rh">Screenshot</div><div class="rt">By clicking the 'Take Screenshot' button, the menu will close and take a screenshot and save it to your computer.</div><button class="pb c" id="shot">Take Screenshot</button><div class="rh">Video</div><div class="rt">By clicking the 'Record Video' button, the menu will close and start recording your screen.</div><div class="row hl"><div class="l">Video Settings</div><div class="ar" id="vl">‹</div><div class="v" id="vv">Save To Disk</div><div class="ar" id="vr">›</div></div><button class="pb c" id="vrecb">Record Video</button></div></div><div id="mb"><div id="mr"><kbd>R</kbd>Reset Character</div><div id="ml"><kbd>L</kbd><span id="mlt">Leave Game</span></div><div id="mres"><kbd>ESC</kbd>Resume Game</div></div><div id="mfoot">※PoliBlocksは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。</div></div>
 <div id="plist"></div>
 <div id="help">WASD/矢印: 移動 ／ Space: ジャンプ ／ ドラッグ: 視点 ／ ホイール: ズーム ／ R: リスポーン ／ Enter か /: チャット ／ Esc: メニュー</div>
 <div id="msg"></div>
@@ -340,53 +381,51 @@ body.touch .btnp,body.touch .btns{min-height:44px}
 <div id="home">
   <div id="hnav">
     <div id="hlogo" data-h="home">
-      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-        <polygon points="18,2 32,10 18,18 4,10" fill="#8fdcff" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
-        <polygon points="4,10 18,18 18,34 4,26" fill="#1f78e6" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
-        <polygon points="18,18 32,10 32,26 18,34" fill="#1558b8" stroke="#0b3f86" stroke-width="1.4" stroke-linejoin="round"/>
-        <polygon points="18,4.4 28.4,10.2 18,16 7.6,10.2" fill="#d6f5ff" opacity=".55"/>
-        <text transform="translate(11 22) skewY(30)" x="0" y="5" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">P</text>
-      </svg>
-      <span>Poli<i>Blox</i></span>
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,3 32,11 18,19 4,11" fill="#e8523f" stroke="#3a1410" stroke-width="1.4" stroke-linejoin="round"/><polygon points="4,11 18,19 18,34 4,26" fill="#2f7fe3" stroke="#10264a" stroke-width="1.4" stroke-linejoin="round"/><polygon points="18,19 32,11 32,26 18,34" fill="#3db356" stroke="#12381c" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>Poli<i>Blocks</i></span>
     </div>
-    <a class="hn on" data-h="home">ホーム</a>
+    <a class="hn on" data-h="home">Home</a><a class="hn" data-h="profile">Profile</a><a class="hn" data-h="friends">Friends</a>
     <a class="hn" data-h="studio">Studio</a>
-    <a class="hn" data-h="about">About</a>
-    <span id="hwho">👤 Player1</span>
+    <a class="hn" data-h="settings">Settings</a><a class="hn" data-h="about">About</a>
+    <span id="hwho">Player1</span>
     <button id="hacc" type="button"><span class="al">新規登録 / </span>ログイン</button>
   </div>
   <div id="hmain">
     <div class="hcard" id="hcol1">
-      <h2>👤 プレイヤー設定</h2>
+      <h2>プレイヤー設定</h2>
       <canvas id="hprev" width="200" height="200"></canvas>
       <label class="hl" for="hnick">プレイヤー名 / Name</label>
       <input id="hnick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Guest 1234" disabled>
       <div class="hnh" id="hnhint">🔒 ゲストの名前は変更できません。ログインするとユーザーIDが名前になります。</div>
       <div class="hl">頭 Head</div><div class="swr" id="sw-head"></div>
+      <div class="hl">顔 Face</div><div class="swr" id="hfaces"></div>
       <div class="hl">胴 Torso</div><div class="swr" id="sw-torso"></div>
       <div class="hl">脚 Legs</div><div class="swr" id="sw-legs"></div>
-      <button class="btns" id="hrand" type="button">🎲 ランダムカラー</button>
+      <button class="btns" id="hrand" type="button">ランダムカラー</button>
     </div>
     <div id="hcol2">
       <div class="hcard">
-        <h2>🌍 公式ワールド / Official Worlds</h2>
+        <h2>公式ワールド / Official Worlds</h2>
         <div id="hworlds"></div>
       </div>
       <div class="hcard">
-        <h2>🌐 みんなの投稿ワールド / Community Worlds</h2>
+        <h2>みんなの投稿ワールド / Community Worlds</h2>
         <div id="hcomm"><div class="cmsg">読み込み中…</div></div>
         <div id="hcommmsg"></div>
-        <button class="btns" id="hcrefresh" type="button">🔄 更新</button>
-        <div class="hpriv">🔒 不正対策のため、ユーザーIDと端末ハッシュ値（Canvas描画・画面情報から生成）を保存します。投稿ワールドにスクリプトは含まれません。</div>
+        <button class="btns" id="hcrefresh" type="button">更新</button>
+        <div class="hpriv">🔒 不正対策のため、ユーザーIDを保存します。投稿ワールドにスクリプトは含まれません。</div>
       </div>
       <div class="hcard hcta">
-        <button id="hstudio" type="button">🛠 Studioで新しく作る</button>
+        <button id="hstudio" type="button">Studioで新しく作る</button>
         <div class="hsub">パーツ配置・地形編集・テストプレイができる制作モードです。 / Build your own place.</div>
       </div>
     </div>
   </div>
-  <div id="hfoot">※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。</div>
+  <div id="hfoot">※PoliBlocksは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。</div>
 </div>
+<script>try{for(const k of Object.keys(localStorage)){if(/^poliblocks/i.test(k)){const nk=k.replace(/^poliblocks/i,"poliblocks");if(localStorage.getItem(nk)===null)localStorage.setItem(nk,localStorage.getItem(k))}}}catch(e){}</script>
+<script>window.SPS={HealthDisplayDistance:100,NameDisplayDistance:100,CameraMaxZoomDistance:400,CameraMinZoomDistance:0.5,CameraMode:'Classic',DevCameraOcclusionMode:'Zoom',DevComputerCameraMovementMode:'UserChoice',DevTouchCameraMovementMode:'UserChoice'};</script>
+<script src="filter_words.js" onerror="void 0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -431,7 +470,7 @@ function addBox(x,y,z,w,h,d,color){
   boxes.push({a:x-w/2,b:x+w/2,c:y-h/2,d:y+h/2,e:z-d/2,f:z+d/2,m,x,y,z,sw:w,sh:h,sd:d,col:color,nm:'Part',mat:'Plastic',anch:true,grp:0,vy:0});
 }
 const cols=['#c4281c','#0d69ac','#287f47','#f5cd30','#da8541','#6b327c','#0097b3'];
-// ---- PoliBlox world system ----
+// ---- PoliBlocks world system ----
 let appMode='home',remoteCount=0,halted=false;              // 'home' | 'play' (player-only) | 'studio'
 const coins=[],extras=[];
 let coinDefs=[],goal=null,hintCD=0,msgT=null,botArea={x0:-17,x1:17,z0:-4,z1:22};
@@ -500,7 +539,7 @@ function worldMeadow(){
     addNamed(x,gy+h/2,z,w,h,w,cols[i%7],'Brick'+(i+1))}
   for(let i=0;i<44;i++){const a=rn()*Math.PI*2,r=34+rn()*120,x=Math.cos(a)*r,z=Math.sin(a)*r;if(terrainH(x,z)>14)continue;addTree(x,z,i)}
   for(let i=0;i<12;i++){const a=i*0.5236+.3,r=38+(i%4)*26,x=Math.cos(a)*r,z=Math.sin(a)*r;coinDefs.push([x,terrainH(x,z)+2.2,z])}
-  makeSign('PoliBlox へようこそ！',9,3.4,'#2468c8','#ffffff',0,5.2,-12,0,true)}
+  makeSign('PoliBlocks へようこそ！',9,3.4,'#2468c8','#ffffff',0,5.2,-12,0,true)}
 
 function worldAthletic(){
   buildBase('#2f9a4e');lineSet='athletic';botArea={x0:-17,x1:17,z0:-4,z1:22};
@@ -564,8 +603,10 @@ function buildWorld(id){
 // ---- character ----
 function mat(c){return new THREE.MeshLambertMaterial({color:c})}
 function lumOf(h){const n=parseInt(h.slice(1),16);return ((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11}
+window.FACE=window.FACE||':)';
 function drawFace(c,col){const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,256,64);const ec=lumOf(col)<90?'#fff':'#111';
-  for(const ox of [0,256]){g.fillStyle=ec;g.fillRect(ox-17,16,7,14);g.fillRect(ox+10,16,7,14);g.lineWidth=4;g.strokeStyle=ec;g.beginPath();g.arc(ox,28,15,0.25,Math.PI-0.25);g.stroke()}}
+  const f=(arguments[2]||':)');g.fillStyle=ec;g.textAlign='center';g.textBaseline='middle';g.font='bold 40px "Courier New",monospace';
+  for(const ox of [0,256]){g.save();g.translate(ox,33);g.rotate(f==='-_-'?0:f==='D:'?-Math.PI/2:Math.PI/2);g.fillText(f,0,0);g.restore()}}
 const faceCv=document.createElement('canvas');faceCv.width=256;faceCv.height=64;drawFace(faceCv,'#f5cd30');
 const faceTex=new THREE.CanvasTexture(faceCv);
 function faceMat(){return new THREE.MeshLambertMaterial({map:faceTex})}
@@ -604,7 +645,7 @@ function addChat(name,text){
   o.b.textContent=text.length>60?text.slice(0,60)+'...':text;o.until=performance.now()+9000;
 }
 let meName='Player1';reg(meName,player);
-const LINES=['こんにちは！','ようこそ、PoliBloxへ！','いい景色だね〜','Nice view over here!','コインはどこかな？','あの丘まで競走しよう！','Follow me!','ジャンプのコツ、つかめてきたよ',"Let's explore together!",'だれか高いところに登った？','Watch your step!','今日もいい天気だね','Race you to the flag!',"Try the hammer — it's fun!"];
+const LINES=['こんにちは！','ようこそ、PoliBlocksへ！','いい景色だね〜','Nice view over here!','コインはどこかな？','あの丘まで競走しよう！','Follow me!','ジャンプのコツ、つかめてきたよ',"Let's explore together!",'だれか高いところに登った？','Watch your step!','今日もいい天気だね','Race you to the flag!',"Try the hammer — it's fun!"];
 const LINES_ATH=['ゴールの旗まで行けるかな？','溶岩に落ちないように…！','Almost at the top!','ここのジャンプ、ギリギリだった〜','One more jump to go!'];
 const LINES_COP=['パトロール中だよ。','Stop right there!','怪しい人影を見たぞ…','This town is under watch!','Nobody gets past me!'];
 const LINES_CIV=['銀行の屋上に何かあるらしいよ。','Careful, the police are nearby!','北の隠れ家が気になるな…',"Nice town, isn't it?",'パトカーのサイレンが聞こえる！'];
@@ -697,12 +738,13 @@ function send(t){
   if(t==='/dance'){dance=3;return}
   if(t==='/wave'){wave=1.5;return}
   if(t[0]==='/'){sys('不明なコマンドです。/? でヘルプを表示します。');return}
+  if(!acct.user){sys(window.LANG==='ja'?'チャットはログインすると使えます。':'Log in to chat.');return false}
   const nowT=performance.now();
   if(nowT<chatCD){sys('⏳ 連投はできません。あと '+((chatCD-nowT)/1000).toFixed(1)+' 秒');return false}
   const fr=CF.check(t,myHist);
   if(fr.bad){sys('⚠ 連絡先・URL・外部SNS名・長い数字を含むメッセージは送信できません。');return false}
   chatCD=nowT+CHAT_COOLDOWN_MS;CF.rec(myHist,fr.st);
-  addChat(meName,t);mpSendChat(t);
+  t=PBF.mask(t);addChat(meName,t);mpSendChat(t);
   const vb=bots.filter(x=>!x.off),b=vb[Math.random()*vb.length|0];
   const r=/こんにちは|hello|hi\b/i.test(t)?'こんにちは、'+meName+'さん！':REPLY[Math.random()*REPLY.length|0];
   if(b&&Math.random()<.85)setTimeout(()=>addChat(b.name,r),1000+Math.random()*1800);
@@ -711,7 +753,7 @@ function openChat(){document.getElementById('chat').style.display='block';inp.fo
 inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const ok=send(inp.value.trim());if(ok!==false){inp.value='';inp.blur()}}else if(e.key==='Escape'){inp.value='';inp.blur()}});
 inp.addEventListener('keyup',e=>e.stopPropagation());
 document.getElementById('cbtn').addEventListener('click',()=>{const c=document.getElementById('chat');c.style.display=c.style.display==='none'?'block':'none';document.getElementById('cbtn').classList.toggle('on')});
-sys("PoliBloxへようこそ！ '/?' でコマンド一覧を表示します。");
+sys("PoliBlocksへようこそ！ '/?' でコマンド一覧を表示します。");
 // ---- studio ----
 let studio=false,S=[],sel=null,selSvc=null,tool='sel',moving=false,off={x:0,z:0},clip=null,propQ='',tbQ='',coll=true,join=false,wire=false,shad=true,fogOn=true,snapG=1,gid=0,U=[],Rr=[],playSnap=null,dn=null,curTab='HOME',clock=14,pm=0,paused=false,muted=false,spawnPt={x:0,y:.6,z:4},waterY=0,gridOn=false,gridSz=4,dev=0,srv=true,nPl=4,recOn=null,fpsOn=false,ftAvg=16,statSel={},curName='Place1',lastErr=null,WATCH=[],timers=[],SCR=[],SPERF={},plugOn={};
 const $=id=>document.getElementById(id),fc=new THREE.Vector3(),rc=new THREE.Raycaster(),exEl=$('ex'),prEl=$('props'),outEl=$('olog'),stEl=$('studio'),PX='<span><u>⧉</u><u data-c="1">✕</u></span>';
@@ -768,9 +810,9 @@ let INIT=null;
 function commit(){U.push(snap());if(U.length>40)U.shift();Rr=[]}
 function undo(){if(U.length<2)return out('Nothing to undo',1);Rr.push(U.pop());restore(U[U.length-1])}
 function redo(){if(!Rr.length)return out('Nothing to redo',1);const s=Rr.pop();U.push(s);restore(s)}
-function idxGet(){try{return JSON.parse(localStorage.getItem('poliblox-index'))||[]}catch(e){return[]}}
-function saveLocal(n){n=(typeof n==='string'&&n.trim())||curName;curName=n;try{const s=snap();localStorage.setItem('poliblox:'+n,JSON.stringify({p:s.p,th:Array.from(s.th),tp:Array.from(s.tp),wy:s.wy,sp:s.sp,sc:s.sc,st:s.st}));const ix=idxGet().filter(x=>x!==n);ix.unshift(n);localStorage.setItem('poliblox-index',JSON.stringify(ix.slice(0,12)));out('Saved '+n);buildRecent()}catch(e){out('Save failed',1)}}
-function loadLocal(n){n=n||idxGet()[0];if(!n)return out('No saved place',1);try{const j=JSON.parse(localStorage.getItem('poliblox:'+n));if(!j)return out('No saved place',1);restore({p:j.p,th:Float32Array.from(j.th),tp:Uint8Array.from(j.tp),wy:j.wy,sp:j.sp,sc:j.sc,st:j.st});curName=n;commit();out('Opened '+n)}catch(e){out('Load failed',1)}}
+function idxGet(){try{return JSON.parse(localStorage.getItem('poliblocks-index'))||[]}catch(e){return[]}}
+function saveLocal(n){n=(typeof n==='string'&&n.trim())||curName;curName=n;try{const s=snap();localStorage.setItem('poliblocks:'+n,JSON.stringify({p:s.p,th:Array.from(s.th),tp:Array.from(s.tp),wy:s.wy,sp:s.sp,sc:s.sc,st:s.st}));const ix=idxGet().filter(x=>x!==n);ix.unshift(n);localStorage.setItem('poliblocks-index',JSON.stringify(ix.slice(0,12)));out('Saved '+n);buildRecent()}catch(e){out('Save failed',1)}}
+function loadLocal(n){n=n||idxGet()[0];if(!n)return out('No saved place',1);try{const j=JSON.parse(localStorage.getItem('poliblocks:'+n));if(!j)return out('No saved place',1);restore({p:j.p,th:Float32Array.from(j.th),tp:Uint8Array.from(j.tp),wy:j.wy,sp:j.sp,sc:j.sc,st:j.st});curName=n;commit();out('Opened '+n)}catch(e){out('Load failed',1)}}
 function buildRecent(){const ix=idxGet();$('frl').innerHTML=ix.length?ix.map((n,i)=>'<div data-ld="'+esc(n)+'"><u>'+(i+1)+'</u> '+esc(n)+'</div>').join(''):'<div style="opacity:.6">(no saved files)</div>'}
 // explorer / properties
 const SV=[['🌐','Workspace'],['👥','Players'],['💡','Lighting'],['📦','ReplicatedFirst'],['📦','ReplicatedStorage'],['📜','ServerScriptService'],['🗄','ServerStorage'],['🖼','StarterGui'],['🎒','StarterPack'],['👤','StarterPlayer'],['🔊','Soundscape'],['🔹','HttpService']];
@@ -786,12 +828,12 @@ function syncProps(){const q=propQ.toLowerCase();let h='<div class="pt">Properti
   const R=(l,c)=>l.toLowerCase().includes(q)?'<div class="pr"><span>'+l+'</span>'+c+'</div>':'';
   if(selTool!==null&&STARTER[selTool]){h+=toolPropsHtml(R)}else if(sel){const n=k=>'<input type="number" step="any" data-k="'+k+'" value="'+(+sel[k].toFixed(2))+'">';
     h+='<div class="pn">Part "'+esc(sel.nm)+'"'+(S.length>1?' (+'+(S.length-1)+')':'')+'</div>'+R('Name','<input data-k="nm" value="'+esc(sel.nm)+'">')+R('Position',n('x')+n('y')+n('z'))+R('Size',n('sw')+n('sh')+n('sd'))+R('Color','<input type="color" data-k="col" value="'+sel.col+'">')+R('Material','<select data-k="mat">'+MATS.map(m=>'<option'+(m===sel.mat?' selected':'')+'>'+m+'</option>').join('')+'</select>')+R('Anchored','<input type="checkbox" data-k="anch"'+(sel.anch?' checked':'')+' style="flex:none;width:auto">')+R('Group',sel.grp?'#'+sel.grp:'—')}
-  else if(selSvc){const sp=SP[selSvc];h+='<div class="pn">'+esc(selSvc)+'</div>'+(sp?sp.map(r=>R(r[0],'<input type="number" step="any" data-s="'+r[0]+'" value="'+(+(+r[1]()).toFixed(2))+'">')).join(''):R('Name',esc(selSvc)))}
+  else if(selSvc){const sp=SP[selSvc];h+='<div class="pn">'+esc(selSvc)+'</div>'+(sp?sp.map(r=>R(r[0],r[3]?'<select data-s="'+r[0]+'">'+r[3].map(o=>'<option'+(o===r[1]()?' selected':'')+'>'+o+'</option>').join('')+'</select>':'<input type="number" step="any" data-s="'+r[0]+'" value="'+(+(+r[1]()).toFixed(2))+'">')).join(''):R('Name',esc(selSvc)))}
   prEl.innerHTML=h;const c=$('csw');if(c)c.style.background=sel?sel.col:'#888';ckSync()}
 function select(b,add){selSvc=null;selTool=null;if(!b)S=[];else{const g=b.grp?boxes.filter(q=>q.grp===b.grp):[b];if(add)S=S.includes(b)?S.filter(q=>!g.includes(q)):S.concat(g.filter(q=>!S.includes(q)));else S=g.slice()}
   sel=S[S.length-1]||null;if(sel)OPEN.Workspace=true;updSel();syncProps();buildList();const e=exEl.querySelector('.sel');if(e)e.scrollIntoView({block:'nearest'})}
 prEl.onchange=e=>{const t=e.target,k=t.dataset.k;
-  if(t.dataset.s){const q=SP[selSvc].find(r=>r[0]===t.dataset.s);q[2](parseFloat(t.value)||0);syncProps();return}
+  if(t.dataset.s){const q=SP[selSvc].find(r=>r[0]===t.dataset.s);q[2](q[3]?t.value:(parseFloat(t.value)||0));syncProps();return}
   if(!k||!sel)return;
   if(k==='col'||k==='mat'||k==='anch')S.forEach(b=>{b[k]=k==='anch'?t.checked:t.value;if(k!=='anch')refresh(b)});
   else if(k==='nm')sel.nm=t.value||'Part';
@@ -968,15 +1010,15 @@ function updStats(){const ln=['FPS: '+(1000/ftAvg).toFixed(0)],a=statSel.sum;if(
 function setPlayers(n){nPl=n;bots.forEach((b,i)=>{const v=srv&&i<n-1&&remoteCount===0;b.off=!v;b.g.visible=v;b.bl.visible=v;const o=people[b.name];if(o)o.hid=!v});rebuildPlist()}
 function shot(){renderer.render(scene,camera);const u=renderer.domElement.toDataURL('image/png');modal('Screenshot','<img src="'+u+'" style="max-width:100%"><p>画像を右クリックで保存できます</p>')}
 function vrec(){if(recOn){recOn.stop();return}try{const ch=[],mr=new MediaRecorder(renderer.domElement.captureStream(30));mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{const u=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));recOn=null;modal('Video','<video src="'+u+'" controls style="max-width:100%"></video><p>動画を右クリックで保存できます</p>')};mr.start();recOn=mr;out('Recording... press F12 / Video Record again to stop')}catch(e){out('Recording is not supported here',1)}}
-function exportObj(){let t='# PoliBlox Studio export\n',v=0,n=0;for(const b of boxes.slice(1)){t+='o '+b.nm.replace(/\s/g,'_')+'\n';for(const z of[b.e,b.f])for(const y of[b.c,b.d])for(const x of[b.a,b.b])t+='v '+x+' '+y+' '+z+'\n';[[1,2,6,5],[3,4,8,7],[1,2,4,3],[5,6,8,7],[1,3,7,5],[2,4,8,6]].forEach(f=>t+='f '+f.map(i=>i+v).join(' ')+'\n');v+=8;n++}
+function exportObj(){let t='# PoliBlocks Studio export\n',v=0,n=0;for(const b of boxes.slice(1)){t+='o '+b.nm.replace(/\s/g,'_')+'\n';for(const z of[b.e,b.f])for(const y of[b.c,b.d])for(const x of[b.a,b.b])t+='v '+x+' '+y+' '+z+'\n';[[1,2,6,5],[3,4,8,7],[1,2,4,3],[5,6,8,7],[1,3,7,5],[2,4,8,6]].forEach(f=>t+='f '+f.map(i=>i+v).join(' ')+'\n');v+=8;n++}
   modal('Export as Obj','<textarea readonly>'+esc(t)+'</textarea><p>全選択してコピーしてください ('+n+' parts)</p>')}
 // plugins
 const PLG=[{id:'rb',name:'Rainbow',icon:'🌈',fn:()=>ACT.pl_rb()},{id:'st',name:'Stairs',icon:'🪜',fn:()=>ACT.pl_st()},{id:'mi',name:'Mirror',icon:'🪞',fn:()=>ACT.pl_mi()},{id:'cl',name:'Clear',icon:'🧹',fn:()=>ACT.pl_cl()}];
 PLG.forEach(x=>plugOn[x.id]=true);
-try{JSON.parse(localStorage.getItem('poliblox-plugins')||'[]').forEach((c,i)=>{PLG.push({id:'c'+i,name:c.name,icon:'🧩',code:c.code});plugOn['c'+i]=true})}catch(e){}
+try{JSON.parse(localStorage.getItem('poliblocks-plugins')||'[]').forEach((c,i)=>{PLG.push({id:'c'+i,name:c.name,icon:'🧩',code:c.code});plugOn['c'+i]=true})}catch(e){}
 function plugGroup(){const a=PLG.filter(x=>plugOn[x.id]);return a.length?[['Plugins',a.map(x=>['B',x.icon,x.name,'plg:'+x.id])]]:[]}
 function runPlug(id){const x=PLG.find(q=>q.id===id);if(!x)return;if(x.fn)return x.fn();try{new Function('api',x.code)({parts:boxes,selected:()=>S,insert:insertPart,print:out,place:placePart,refresh,commit,select});commit()}catch(er){out('Plugin '+x.name+': '+(er instanceof EvalError?'blocked by this page':er.message),1)}}
-function savePlug(){try{localStorage.setItem('poliblox-plugins',JSON.stringify(PLG.filter(x=>x.code).map(x=>({name:x.name,code:x.code}))))}catch(e){}}
+function savePlug(){try{localStorage.setItem('poliblocks-plugins',JSON.stringify(PLG.filter(x=>x.code).map(x=>({name:x.name,code:x.code}))))}catch(e){}}
 // modal / file pane handlers
 $('modal').onclick=e=>{if(e.target.id==='modal'||e.target.dataset.m)$('modal').style.display='none'};
 $('mdb').onchange=e=>{const g=e.target.dataset.pg;if(g){plugOn[g]=e.target.checked;renderRib(curTab)}};
@@ -1019,23 +1061,23 @@ const GEAR=[
  ['Speed Coil','⚡',()=>{gSpeed=gSpeed>1?1:1.7;return gSpeed>1},'speed'],
  ['Gravity Coil','🌀',()=>{gJump=gJump>1?1:1.6;return gJump>1},'gravity'],
  ['Building Tool','🧱',()=>{const x=Math.round(p.x+Math.sin(p.face)*4),z=Math.round(p.z+Math.cos(p.face)*4);addBox(x,groundAt(x,z,p.y+6)+.5,z,4,1,2,cols[Math.random()*7|0]);const b=boxes[boxes.length-1];b.nm='Brick';b.placed=1;sfx.coin()},'build'],
- ['Delete Tool','🔨',()=>{let t=null,d0=9;for(const b of boxes)if(b.placed){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<d0){d0=d;t=b}}if(t){scene.remove(t.m);disposeMesh(t.m);boxes.splice(boxes.indexOf(t),1);sfx.oof()}},'delete'],
+ ['Delete Tool','',()=>{let t=null,d0=9;for(const b of boxes)if(b.placed){const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<d0){d0=d;t=b}}if(t){scene.remove(t.m);disposeMesh(t.m);boxes.splice(boxes.indexOf(t),1);sfx.oof()}},'delete'],
  ['Classic Sword','⚔',()=>{swing=.35;sfx.jump()},'sword'],
- ['Jet Pack','🚀',()=>{jet=!jet;return jet},'jet']];
+ ['Jet Pack','',()=>{jet=!jet;return jet},'jet']];
 const TOOL_IDS=GEAR.map(g=>g[3]),CLICKG=['build','delete','sword'];
 const hbEl=document.getElementById('hotbar');
 function renderHotbar(){
   hbEl.innerHTML=inv.map((gi,sl)=>'<div data-g="'+gi+'" title="'+GEAR[gi][0]+'"><small>'+(sl+1)+'</small>'+GEAR[gi][1]+'</div>').join('');
   hbEl.style.display=inv.length?'':'none';                                       // no tools -> no empty slots
-  const bb=document.getElementById('bpbtn');if(bb)bb.style.display=inv.length?'':'none';
-  if(!inv.length){const bk=document.getElementById('bpk');if(bk)bk.style.display='none'}}
+  const bb=document.getElementById('bpbtn');if(bb)bb.style.display='';
+  }
 function setInv(ids){inv=[];for(const id of (ids||[])){const gi=TOOL_IDS.indexOf(id);if(gi>=0&&!inv.includes(gi)&&inv.length<10)inv.push(gi)}dropTools();renderHotbar()}
 function useGear(i){if(i===undefined||!inv.includes(i))return;equip=i;const r=GEAR[i][2]();if(r!==undefined){const c=[...hbEl.children].find(x=>+x.dataset.g===i);if(c)c.classList.toggle('eq',!!r)}}
 function dropTools(){gSpeed=1;gJump=1;jet=false;equip=null;for(const c of hbEl.children)c.classList.remove('eq')}
 renderHotbar();
 const hat=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,.9,10),mat('#c4281c'));hat.position.y=5.45;hat.visible=false;player.add(hat);
 $('slock').onclick=()=>setSL(!shiftLock);
-function buildBpk(){const q=$('bpq').value.toLowerCase();$('bpg').innerHTML=inv.map(i=>GEAR[i][0].toLowerCase().includes(q)?'<div data-g="'+i+'">'+GEAR[i][1]+'<br><small>'+GEAR[i][0]+'</small></div>':'').join('')}
+function buildBpk(){const q=$('bpq').value.toLowerCase();if(!inv.length){$('bpg').innerHTML='<div class="es"></div>'.repeat(10);return}$('bpg').innerHTML=inv.map(i=>GEAR[i][0].toLowerCase().includes(q)?'<div data-g="'+i+'">'+GEAR[i][1]+'<br><small>'+GEAR[i][0]+'</small></div>':'').join('')}
 function toggleBpk(){const b=$('bpk');b.style.display=b.style.display==='block'?'none':'block';$('bpbtn').classList.toggle('on',b.style.display==='block');buildBpk()}
 $('bpq').oninput=buildBpk;$('bpg').onclick=e=>{const d=e.target.closest('[data-g]');if(d)useGear(+d.dataset.g)};
 function devToggle(){const d=$('dev');if(d.style.display==='block'){d.style.display='none';return}d.style.display='block';d.innerHTML='<b>Developer Console</b> (F9)<br>'+outEl.innerHTML}
@@ -1063,7 +1105,7 @@ cyc('Graphics Mode',['Automatic','Manual'],i=>{gqRow.style.opacity=i?1:.4;gqRow.
 const gq=seg(8,n=>applyGQ(n));row('Graphics Quality',gq.w,()=>gq.set(gq.get()-1),()=>gq.set(gq.get()+1));
 const gqRow=rowsEl.lastChild;gqRow.style.opacity=.4;gqRow.style.pointerEvents='none';
 $('tabs').onclick=e=>{const t=e.target.closest('[data-p]');if(!t)return;document.querySelectorAll('#tabs>div').forEach(d=>d.classList.toggle('a',d===t));['rows','rep','hlp','rec'].forEach(id=>$(id).style.display=id===t.dataset.p?'block':'none')};
-const HELP=[['Character Movement',[['Move Forward','W/Up Arrow'],['Move Backward','S/Down Arrow'],['Move Left','A/Left Arrow'],['Move Right','D/Right Arrow'],['Jump','Space']]],['Accessories',[['Equip Tools','1,2,3...'],['Unequip Tools','1,2,3...'],['Drop Tool','Backspace'],['Use Tool','Left Mouse Button'],['Drop Hats','+']]],['Misc',[['Screenshot','Print Screen'],['Record Video','F12'],['Dev Console','F9'],['Mouselock','Shift'],['Graphics Level','F10'],['Fullscreen','F11']]],['Camera Movement',[['Rotate','Right Mouse Button'],['Zoom In/Out','Mouse Wheel'],['Zoom In','I'],['Zoom Out','O']]],['Menu Items',[['PoliBlox Menu','ESC'],['Backpack','~'],['Playerlist','TAB'],['Chat','/']]]];
+const HELP=[['Character Movement',[['Move Forward','W/Up Arrow'],['Move Backward','S/Down Arrow'],['Move Left','A/Left Arrow'],['Move Right','D/Right Arrow'],['Jump','Space']]],['Accessories',[['Equip Tools','1,2,3...'],['Unequip Tools','1,2,3...'],['Drop Tool','Backspace'],['Use Tool','Left Mouse Button'],['Drop Hats','+']]],['Misc',[['Screenshot','Print Screen'],['Record Video','F12'],['Dev Console','F9'],['Mouselock','Shift'],['Graphics Level','F10'],['Fullscreen','F11']]],['Camera Movement',[['Rotate','Right Mouse Button'],['Zoom In/Out','Mouse Wheel'],['Zoom In','I'],['Zoom Out','O']]],['Menu Items',[['PoliBlocks Menu','ESC'],['Backpack','~'],['Playerlist','TAB'],['Chat','/']]]];
 const hs=i=>'<div class="hh">'+HELP[i][0]+'</div>'+HELP[i][1].map(r=>'<div class="hr"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
 $('hlp').innerHTML='<div class="hg"><div>'+hs(0)+'<div style="height:24px"></div>'+hs(3)+'</div><div>'+hs(1)+'<div style="height:24px"></div>'+hs(4)+'</div><div>'+hs(2)+'</div></div>';
 let rgp=true;const rchk=()=>{$('rsend').disabled=!($('rty').value!=='Choose One'&&(!rgp||$('rpl').value!=='Choose One'))};
@@ -1074,7 +1116,7 @@ $('shot').onclick=()=>{toggleMenu(false);setTimeout(shot,120)};$('vrecb').onclic
 function toggleMenu(on){menuOn=on===undefined?!menuOn:on;if(menuOn)setSL(false);menuEl.style.display=menuOn?'block':'none';barEl.classList.toggle('dark',menuOn);document.getElementById('mbtn').classList.toggle('on',menuOn);for(const k in keys)keys[k]=false}
 document.getElementById('mbtn').onclick=()=>toggleMenu();
 document.getElementById('mr').onclick=()=>{respawn();toggleMenu(false)};
-document.getElementById('ml').onclick=()=>showHome();
+document.getElementById('ml').onclick=()=>confirmLeave();
 document.getElementById('mres').onclick=()=>toggleMenu(false);
 document.getElementById('bpbtn').onclick=toggleBpk;
 
@@ -1098,29 +1140,29 @@ addEventListener('keydown',e=>{
   if(e.key==='F10'){e.preventDefault();gq.set(gq.get()>=10?1:gq.get()+1);return}
   if(e.key==='F11'){e.preventDefault();ACT.fs();return}
   if(e.key==='Shift'&&!e.repeat){if(slEnabled)setSL(!shiftLock);return}
-  if(e.code==='KeyI'){dist=Math.max(5,dist-3);return}
-  if(e.code==='KeyO'){dist=Math.min(50,dist+3);return}
+  if(e.code==='KeyI'){zoomStep(-1);return}
+  if(e.code==='KeyO'){zoomStep(1);return}
   if(e.code==='Backquote'){toggleBpk();return}
   if(e.key==='Tab'){e.preventDefault();$('plist').style.display=$('plist').style.display==='none'?'':'none';return}
   if(e.key==='Backspace'){dropTools();return}
   if(e.key==='+'||(e.key==='='&&e.shiftKey)){hat.visible=!hat.visible;return}
-  if(menuOn){if(e.key==='Escape')toggleMenu(false);else if(e.code==='KeyR'){respawn();toggleMenu(false)}else if(e.code==='KeyL')showHome();return}
+  if(menuOn){if(e.key==='Escape')toggleMenu(false);else if(e.code==='KeyR'){respawn();toggleMenu(false)}else if(e.code==='KeyL')confirmLeave();return}
   if(e.key==='Escape'){toggleMenu(true);return}
   if(e.key==='Enter'||e.key==='/'){if(e.key==='Enter')e.preventDefault();openChat();return}
-  keys[e.code]=true;if(e.code==='KeyR')respawn();if(e.code==='Space')e.preventDefault()});
+  keys[e.code]=true;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 let yaw=0,pitch=0.4,dist=14,drag=null;
 const tpts=new Map();let pinchD=0;const pinchDist=()=>{const a=[...tpts.values()];return a.length>=2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0};
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{inp.blur();
   if(e.pointerType==='touch'){tpts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(tpts.size>=2){drag=null;dn=null;pinchD=pinchDist();return}}
-  dn={x:e.clientX,y:e.clientY};if(studio&&e.button===0){pickPart(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  const ms=e.pointerType==='mouse';if(ms&&e.button===1)return;if(ms&&e.button===2){dn=null;drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}rcStart(e.clientX,e.clientY);return}dn={x:e.clientX,y:e.clientY};if(studio&&e.button===0){pickPart(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}if(ms)return;drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'&&tpts.has(e.pointerId)){tpts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(tpts.size>=2){const d=pinchDist();if(pinchD>0&&d>0&&!studio)dist=Math.max(5,Math.min(50,dist*pinchD/d));pinchD=d;return}}   // pinch = zoom
-  if(moving){dragMove(e);return}if(!drag)return;const tk=e.pointerType==='touch'?1.25:1;yaw-=(e.clientX-drag.x)*0.006*sens*tk;pitch=Math.max(studio?-1.4:-0.2,Math.min(1.3,pitch+(e.clientY-drag.y)*0.005*sens));drag={x:e.clientX,y:e.clientY}});
-cv.addEventListener('pointerup',e=>{tpts.delete(e.pointerId);if(e.pointerType==='touch'&&tpts.size>0){drag=null;pinchD=0;return}drag=null;if(moving){moving=false;endMove()}if(clickMove&&!studio&&dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5){rc.setFromCamera(ndc(e),camera);const v=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-p.y),v))cmT={x:v.x,z:v.z}}else if(!studio&&dn&&equip!==null&&CLICKG.includes(GEAR[equip][3])&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)useGear(equip);dn=null});
-cv.addEventListener('wheel',e=>{if(studio){dolly(-e.deltaY*.05);return}dist=Math.max(5,Math.min(50,dist+e.deltaY*0.02))});
+    if(tpts.size>=2){const d=pinchDist();if(pinchD>0&&d>0&&!studio)dist=Math.max(Math.max(5,SPS.CameraMinZoomDistance),Math.min(SPS.CameraMaxZoomDistance,dist*pinchD/d));pinchD=d;return}}   // pinch = zoom
+  if(moving){dragMove(e);return}if(!drag)return;const tk=e.pointerType==='touch'?1.25:1,pl=document.pointerLockElement===cv,ddx=pl?e.movementX:e.clientX-drag.x,ddy=pl?e.movementY:e.clientY-drag.y;yaw-=ddx*0.006*sens*tk;pitch=Math.max(studio?-1.4:-0.2,Math.min(1.3,pitch+ddy*0.005*sens));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===2)rcEnd();tpts.delete(e.pointerId);if(e.pointerType==='touch'&&tpts.size>0){drag=null;pinchD=0;return}drag=null;if(moving){moving=false;endMove()}if(clickMove&&!studio&&dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5){rc.setFromCamera(ndc(e),camera);const v=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-p.y),v))cmT={x:v.x,z:v.z}}else if(!studio&&dn&&equip!==null&&CLICKG.includes(GEAR[equip][3])&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)useGear(equip);dn=null});
+cv.addEventListener('wheel',e=>{if(studio){dolly(-e.deltaY*.05);return}zoomStep(e.deltaY>0?1:-1)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const jb=document.getElementById('jump');
 jb.addEventListener('pointerdown',()=>keys.Space=true);jb.addEventListener('pointerup',()=>keys.Space=false);
@@ -1152,7 +1194,7 @@ function loop(now){
   p.ground=false;p.y+=p.vy*dt;
   for(const b of boxes)if(hit(b)){if(p.vy<=0){p.y=b.d;p.ground=true}else p.y=b.c-H;p.vy=0}
   {const th=terrainH(p.x,p.z);if(p.y<th){p.y=th;if(p.vy<0)p.vy=0;p.ground=true}}
-  if(p.y<-40){sfx.oof();respawn()}
+  if(p.y<-50){sfx.oof();respawn()}
   // goal
   if(goal&&!won&&appMode!=='home'&&Math.hypot(p.x-goal.x,p.z-goal.z)<7&&p.y>=goal.y-0.5){
     if(collected>=goal.need){won=true;msg.style.display='block';msg.innerHTML=goal.title+'<br><span style="font-size:16px">タイム '+time.toFixed(1)+' 秒 ／ コイン '+collected+'/'+coinDefs.length+'<br>Rでスタートに戻る</span>'}
@@ -1176,27 +1218,28 @@ function loop(now){
   {let gy=-1e9;for(const b of boxes)if(p.x>b.a&&p.x<b.b&&p.z>b.e&&p.z<b.f&&b.d<=p.y+0.6&&b.d>gy)gy=b.d;
   pBlob.position.set(p.x,Math.max(gy,terrainH(p.x,p.z))+0.03,p.z);const bs=Math.max(.4,1-(p.y-gy)*.05);pBlob.scale.set(bs,bs,bs)}
   // camera
-  slBlend+=((shiftLock?1:0)-slBlend)*Math.min(1,dt*10);
-  const so=cam1p?0:slBlend*2.4,tx=p.x+Math.cos(yaw)*so,ty=p.y+3.5,tz=p.z-Math.sin(yaw)*so;   // over-the-shoulder offset
+  window.camPre&&camPre(dt);slBlend+=((shiftLock?1:0)-slBlend)*Math.min(1,dt*10);
+  const so=cam1p?0:slBlend*2.4,tx=p.x+Math.cos(yaw)*so,ty=p.y+4.5,tz=p.z-Math.sin(yaw)*so;   // over-the-shoulder offset
   const D=cam1p?.3:dist;camera.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*D,ty+Math.sin(pitch)*D,tz+Math.cos(yaw)*Math.cos(pitch)*D);
   if(camera.position.y<0.5)camera.position.y=0.5;
+  window.camPost&&camPost(tx,ty,tz,D);
   camera.lookAt(tx,ty,tz);
   if(studio)flyCam(dt);
   updateBots(dt);mpUpdate(dt);updateBubbles();if(!studio){stepParts(dt);killCheck()}animFx();if(fpsOn)updStats();
   renderer.render(scene,camera);
 }
-// ================= PoliBlox Online: Supabase Realtime (Broadcast + Presence) =================
+// ================= PoliBlocks Online: Supabase Realtime (Broadcast + Presence) =================
 // No database tables are used. Rooms are per-world Realtime channels.
 const SUPABASE_URL='https://mmxarexmvxwbydhuouvh.supabase.co';
 const SUPABASE_KEY='sb_publishable_8gDF1gkolaJWcrykWRrmvg_97IUWHmW';   // public (publishable) key
-const WORLD_CH={meadow:'poliblox-world-grass',athletic:'poliblox-world-athletic',police:'poliblox-world-police'};
-const MP_SEND_MS=100,MP_HEARTBEAT_MS=5000,MP_MAX_REMOTE=30,CHAT_COOLDOWN_MS=1500;
+const WORLD_CH={meadow:'poliblocks-world-grass',athletic:'poliblocks-world-athletic',police:'poliblocks-world-police'};
+const MP_SEND_MS=100,MP_HEARTBEAT_MS=5000,MP_MAX_REMOTE=30,CHAT_COOLDOWN_MS=1000;
 let sbClient=null;
 try{
   if(window.supabase&&window.supabase.createClient)
     sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
       realtime:{params:{eventsPerSecond:20}},
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'poliblox-auth'}});
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'poliblocks-auth'}});
 }catch(e){sbClient=null}
 
 // ---------------- safe chat filter ----------------
@@ -1257,7 +1300,7 @@ const remotes=new Map(),pendingPos=new Map(),mutedIds=new Set(),mutedNicks=new S
 function mpCleanNick(n){n=String(n==null?'':n).replace(/[\u0000-\u001f\u007f<>&"']/g,'').trim().slice(0,16);
   if(!n||CF.check(n,[]).bad)return 'Guest';return n}
 function mpCleanLook(l){const o={head:'#f5cd2f',torso:'#0d69ac',legs:'#a4bd47'};
-  if(l&&typeof l==='object')for(const k in o)if(typeof l[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(l[k]))o[k]=l[k].toLowerCase();return o}
+  if(l&&typeof l==='object'){for(const k in o)if(typeof l[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(l[k]))o[k]=l[k].toLowerCase();if([':)','D:',':P',':D',':(','-_-','XD'].includes(l.face))o.face=l.face}return o}
 function mpState(s){MP.state=s;rebuildPlist()}
 
 // ---------------- avatars ----------------
@@ -1272,7 +1315,7 @@ function mpMkAvatar(lk){
 function mpPaint(r,lk){
   const g=r.g,hm=g.children[1].material;
   g.children[0].children[0].material.color.set(lk.torso);
-  hm[1].color.set(lk.head);hm[2].color.set(lk.head);drawFace(hm[0].map.image,lk.head);hm[0].map.needsUpdate=true;
+  hm[1].color.set(lk.head);hm[2].color.set(lk.head);drawFace(hm[0].map.image,lk.head,lk.face);hm[0].map.needsUpdate=true;
   g.children[2].children[0].material.color.set(lk.head);g.children[3].children[0].material.color.set(lk.head);
   g.children[4].children[0].material.color.set(lk.legs);g.children[5].children[0].material.color.set(lk.legs);r.look=lk}
 function mpUpsert(id,meta){
@@ -1341,7 +1384,7 @@ function mpTick(){
   }catch(e){}}
 
 // ---------------- join / leave ----------------
-function mpMeta(){return {id:MP.id,nick:meName,look:{head:look.head,torso:look.torso,legs:look.legs},w:MP.world,u:acct.uid}}
+function mpMeta(){return {id:MP.id,nick:meName,look:{head:look.head,torso:look.torso,legs:look.legs,face:look.face||':)'},w:MP.world,u:acct.uid}}
 function mpRetrack(){if(MP.ch&&MP.state==='online'){try{Promise.resolve(MP.ch.track(mpMeta())).catch(()=>{})}catch(e){}}}
 function mpSync(){
   try{
@@ -1353,7 +1396,7 @@ function mpSync(){
 function mpJoin(worldId){
   mpLeave();
   if(acct.banned)return;
-  const name=WORLD_CH[worldId]||(String(worldId).indexOf('u:')===0?'poliblox-world-u-'+String(worldId).slice(2).replace(/[^A-Za-z0-9-]/g,'').slice(0,40):null);
+  const name=WORLD_CH[worldId]||(String(worldId).indexOf('u:')===0?'poliblocks-world-u-'+String(worldId).slice(2).replace(/[^A-Za-z0-9-]/g,'').slice(0,40):null);
   if(!name)return;
   if(!sbClient){mpState('offline');return}
   MP.id='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);MP.world=worldId;MP.last=null;
@@ -1370,7 +1413,7 @@ function mpJoin(worldId){
     if(MP.ch!==ch)return;
     if(status==='SUBSCRIBED'){mpState('online');mpRetrack();mpSendPos(true);
       clearInterval(MP.timer);MP.timer=setInterval(mpTick,MP_SEND_MS);
-      sys('🌐 オンライン接続中：ニックネーム・座標・チャットが同じワールドの参加者に共有されます。連絡先や個人情報は書き込まないでください。')}
+      sys('オンライン接続中：ニックネーム・座標・チャットが同じワールドの参加者に共有されます。連絡先や個人情報は書き込まないでください。')}
     else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
       mpState('offline');mpClearRemotes()}});
 }
@@ -1415,7 +1458,7 @@ function mpToggleMute(id){
   sys((on?'🔇 ':'🔊 ')+r.nick+(on?' をミュートしました（チャットと吹き出しを非表示）':' のミュートを解除しました'));
   rebuildPlist()}
 
-// ================= PoliBlox: accounts / ban / report / publish / community worlds =================
+// ================= PoliBlocks: accounts / ban / report / publish / community worlds =================
 // Uses the Supabase client created above. Tables & RPCs: see supabase_setup.sql
 const acct={uid:null,hash:null,banned:false,checked:false};
 let pendingCustom=null;
@@ -1428,11 +1471,11 @@ async function dbRpc(fn,args,ms){
 
 // ---------------- user id + simple device hash ----------------
 function getUid(){
-  let u=null;try{u=localStorage.getItem('poliblox-uid')}catch(e){}
+  let u=null;try{u=localStorage.getItem('poliblocks-uid')}catch(e){}
   if(!u||!/^[A-Za-z0-9_-]{8,64}$/.test(u)){
     let r='';try{r=(crypto.randomUUID?crypto.randomUUID():'').replace(/-/g,'')}catch(e){}
     if(!r){for(let i=0;i<4;i++)r+=Math.random().toString(36).slice(2,10)}
-    u='u_'+r.slice(0,32);try{localStorage.setItem('poliblox-uid',u)}catch(e){}}
+    u='u_'+r.slice(0,32);try{localStorage.setItem('poliblocks-uid',u)}catch(e){}}
   return u}
 function hash53(str){
   let h1=0xdeadbeef,h2=0x41c6ce57;
@@ -1444,7 +1487,7 @@ function deviceHash(){
   const parts=[];
   try{const c=document.createElement('canvas');c.width=240;c.height=60;const g=c.getContext('2d');
     g.textBaseline='top';g.font='16px Arial';g.fillStyle='#f60';g.fillRect(100,2,60,24);
-    g.fillStyle='#069';g.fillText('PoliBlox ⬛ 端末 1.0',4,4);g.fillStyle='rgba(102,204,0,.7)';g.fillText('PoliBlox ⬛ 端末 1.0',6,24);
+    g.fillStyle='#069';g.fillText('PoliBlocks ⬛ 端末 1.0',4,4);g.fillStyle='rgba(102,204,0,.7)';g.fillText('PoliBlocks ⬛ 端末 1.0',6,24);
     g.beginPath();g.arc(200,30,18,0,Math.PI*2);g.stroke();parts.push(c.toDataURL())}catch(e){parts.push('nocanvas')}
   try{parts.push([screen.width,screen.height,screen.colorDepth,window.devicePixelRatio,navigator.hardwareConcurrency||0,navigator.language,navigator.platform||'',Intl.DateTimeFormat().resolvedOptions().timeZone].join('|'))}catch(e){}
   const s=parts.join('||');return 'd'+hash53(s)+hash53(s.split('').reverse().join(''))}
@@ -1480,7 +1523,7 @@ async function acctInit(){
   acct.timer=setInterval(()=>{if(!acct.banned)acctRecheck()},60000)}
 
 // ---------------- report -> report_count -> auto ban -> kick ----------------
-const REPORTED_KEY='poliblox-reported';
+const REPORTED_KEY='poliblocks-reported';
 function reportedGet(){try{return JSON.parse(localStorage.getItem(REPORTED_KEY))||[]}catch(e){return[]}}
 function rebuildReportList(){
   const sel=document.getElementById('rpl');if(!sel)return;const cur=sel.value;sel.innerHTML='';
@@ -1578,10 +1621,11 @@ function worldCustom(){
   lineSet='blank';botArea={x0:-17,x1:17,z0:-4,z1:22};restore(c)}
 
 // ---------------- Studio: Publish dialog ----------------
-function pubGet(){try{return JSON.parse(localStorage.getItem('poliblox-published'))||[]}catch(e){return[]}}
-function pubAdd(t){try{const a=pubGet().filter(x=>x!==t);a.unshift(t);localStorage.setItem('poliblox-published',JSON.stringify(a.slice(0,30)))}catch(e){}}
+function pubGet(){try{return JSON.parse(localStorage.getItem('poliblocks-published'))||[]}catch(e){return[]}}
+function pubAdd(t){try{const a=pubGet().filter(x=>x!==t);a.unshift(t);localStorage.setItem('poliblocks-published',JSON.stringify(a.slice(0,30)))}catch(e){}}
 const PUB_MSG={limit:'公開できるワールドは1人10個までです。既存のタイトルを上書きしてください',not_allowed:'このアカウントでは公開できません',bad_title:'タイトルが正しくありません',bad_data:'ワールドデータが正しくないか大きすぎます',error:'公開に失敗しました。時間をおいて再度お試しください'};
 async function publishWorld(title,data){
+  if(!acct.user)return {ok:false,err:'not_allowed'};
   const r=await dbRpc('poliblox_publish',{p_owner:acct.uid,p_name:meName,p_title:title,p_data:data},25000);
   if(!r.error&&!r.offline&&r.data&&typeof r.data==='object')return r.data;
   if(r.missing){   // fallback: direct upsert (needs permissive RLS)
@@ -1590,8 +1634,9 @@ async function publishWorld(title,data){
   return {ok:false,reason:'error'}}
 function showPublishDialog(){
   if(acct.banned)return;
+  if(!acct.user){modal('Publish',window.LANG==='ja'?'<p>ゲストはワールドを公開できません。登録またはログインしてください（作ったマップは引き継げます）。</p>':'<p>Guests cannot publish. Please sign up or log in (your map is kept).</p>');return}
   if(appMode!=='studio'){out('Publish is available in Studio mode only',1);return}
-  modal('Publish to PoliBlox',
+  modal('Publish to PoliBlocks',
     '<p style="margin:0 0 8px">ワールドのタイトルを入力して公開します。同じタイトルで自分が公開済みの場合は<b>上書き更新</b>されます。</p>'+
     '<p style="margin:0 0 8px;font-size:12px;opacity:.8">※ スクリプトは公開データに含まれません。公開したワールドは誰でも遊べます。</p>'+
     '<input id="pbt" type="text" maxlength="40" autocomplete="off" placeholder="ワールドのタイトル / World title" style="width:100%;box-sizing:border-box;padding:7px;font-size:14px">'+
@@ -1697,7 +1742,7 @@ function renderCommunity(){
   const note=t=>{const d=document.createElement('div');d.className='cmsg';d.textContent=t;box.appendChild(d)};
   if(community.state==='loading'||community.state==='idle')return note('読み込み中…');
   if(community.state==='offline')return note('📴 オフラインのため投稿ワールドを表示できません。');
-  if(community.state==='error')return note('⚠ 投稿ワールドを取得できませんでした。「🔄 更新」でもう一度お試しください。');
+  if(community.state==='error')return note('⚠ 投稿ワールドを取得できませんでした。「更新」でもう一度お試しください。');
   if(community.state==='empty')return note('まだ投稿ワールドはありません。Studioで作って公開してみよう！');
   community.items.forEach(w=>{
     const d=document.createElement('div');d.className='wcard';
@@ -1867,14 +1912,14 @@ $('tbg').addEventListener('click',e=>{const d=e.target.closest('[data-tool]');if
 // ribbon  HOME > Insert > Tool : opens the Toolbox on the Tools tab
 ACT.tooladd=()=>{$('tb').style.display='';tbCat='Tools';$('tbcat').value='Tools';buildTb()};
 
-// ================= PoliBlox accounts: guest by default, optional User ID + password =================
-// No e-mail is ever asked.  Behind the scenes the id becomes  <id>@poliblox.local  for Supabase Auth.
+// ================= PoliBlocks accounts: guest by default, optional User ID + password =================
+// No e-mail is ever asked.  Behind the scenes the id becomes  <id>@poliblocks.local  for Supabase Auth.
 // Change AUTH_DOMAIN if your Supabase project refuses ".local" addresses.
-const AUTH_DOMAIN='poliblox.local';
-const GUEST_KEY='poliblox-guest';
+const AUTH_DOMAIN='poliblocks.local';
+const GUEST_KEY='poliblocks-guest';
 function getGuestName(){
   let n=null;try{n=localStorage.getItem(GUEST_KEY)}catch(e){}
-  if(!n||!/^Guest \d{4}$/.test(n)){n='Guest '+String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem(GUEST_KEY,n)}catch(e){}}
+  if(!n||n==='Player1'||(!/^Guest \d{4}$/.test(n)&&!/^[^<>&"'\u0000-\u001f]{1,16}$/.test(n))){n='Guest '+String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem(GUEST_KEY,n)}catch(e){}}
   return n}
 const idToEmail=id=>String(id).toLowerCase()+'@'+AUTH_DOMAIN;
 function authUserName(u){   // the e-mail local part is authoritative; metadata only supplies the letter case
@@ -1885,13 +1930,13 @@ function authUserName(u){   // the e-mail local part is authoritative; metadata 
 function refreshAuthUI(){
   const lg=!!acct.user,hn=document.getElementById('hnick'),hw=document.getElementById('hwho'),b=document.getElementById('hacc'),ht=document.getElementById('hnhint');
   if(hn){hn.disabled=true;hn.value=meName}
-  if(hw)hw.textContent='👤 '+meName+(lg?'':'（ゲスト）');
+  if(hw)hw.textContent=''+meName+(lg?'':'（ゲスト）');
   if(b){b.innerHTML=lg?'ログアウト':'<span class="al">新規登録 / </span>ログイン';b.classList.toggle('on',lg)}
   if(ht)ht.textContent=lg?'🔒 ログイン中：名前はユーザーIDで固定されています。':'🔒 ゲストの名前は変更できません。ログインするとユーザーIDが名前になります。'}
 
 function loadGuestLook(){
   const d={head:'#f5cd2f',torso:'#0d69ac',legs:'#a4bd47'};
-  try{const j=JSON.parse(localStorage.getItem('poliblox-player')||'null');if(j&&j.look)Object.assign(d,mpCleanLook(j.look))}catch(e){}
+  try{const j=JSON.parse(localStorage.getItem('poliblocks-player')||'null');if(j&&j.look)Object.assign(d,mpCleanLook(j.look))}catch(e){}
   Object.assign(look,d)}
 function authApply(user,fromLogin){
   acct.user={id:user.id,name:authUserName(user)};acct.uid=user.id;
@@ -1907,7 +1952,7 @@ function saveAccountLook(){
   clearTimeout(lookT);
   lookT=setTimeout(async()=>{
     if(!acct.user||!sbClient||!sbClient.auth)return;
-    try{await sbClient.auth.updateUser({data:{look:{head:look.head,torso:look.torso,legs:look.legs}}})}catch(e){}},900)}
+    try{await sbClient.auth.updateUser({data:{look:{head:look.head,torso:look.torso,legs:look.legs,face:look.face||':)'}}})}catch(e){}},900)}
 async function authLogout(){
   try{if(sbClient&&sbClient.auth)await sbClient.auth.signOut()}catch(e){}
   acct.user=null;acct.uid=acct.guestUid;
@@ -1928,9 +1973,9 @@ function authErr(e,mode){
 function showAuthModal(startMode){
   if(acct.banned)return;
   let mode=startMode==='signup'?'signup':'login',busy=false;
-  modal('PoliBlox アカウント',
+  modal('PoliBlocks アカウント',
     '<div class="acc">'+
-    '<div class="acc-h">PoliBlox アカウント</div>'+
+    '<div class="acc-h">PoliBlocks アカウント</div>'+
     '<div class="acc-tabs"><button type="button" data-a="login">ログイン</button><button type="button" data-a="signup">新規登録</button></div>'+
     '<label for="aid">ユーザーID <small>（半角英数字・アンダーバー、3〜16文字）</small></label>'+
     '<input id="aid" type="text" maxlength="16" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">'+
@@ -1938,7 +1983,7 @@ function showAuthModal(startMode){
     '<input id="apw" type="password" maxlength="72" autocomplete="current-password">'+
     '<div id="aerr" role="alert"></div>'+
     '<button type="button" id="ago" class="acc-go">ログイン</button>'+
-    '<p class="acc-note">これは <b>PoliBlox</b> 専用のアカウントです。メールアドレスは不要です。<br>※メールアドレスを登録しないため、<b>パスワードを忘れると復旧できません</b>。他のサービスと同じパスワードは使わないでください。</p>'+
+    '<p class="acc-note">これは <b>PoliBlocks</b> 専用のアカウントです。メールアドレスは不要です。<br>※メールアドレスを登録しないため、<b>パスワードを忘れると復旧できません</b>。他のサービスと同じパスワードは使わないでください。</p>'+
     '</div>');
   const $a=id=>document.getElementById(id),err=t=>{$a('aerr').textContent=t||''};
   const setMode=m=>{mode=m;err('');document.querySelectorAll('.acc-tabs [data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===m));
@@ -1956,7 +2001,7 @@ function showAuthModal(startMode){
     try{
       let r;
       if(mode==='signup'){
-        r=await withTimeout(sbClient.auth.signUp({email:idToEmail(id),password:pw,options:{data:{username:id,look:{head:look.head,torso:look.torso,legs:look.legs}}}}),15000);
+        r=await withTimeout(sbClient.auth.signUp({email:idToEmail(id),password:pw,options:{data:{username:id,look:{head:look.head,torso:look.torso,legs:look.legs,face:look.face||':)'}}}}),15000);
         if(r.error){err(authErr(r.error,'signup'));return}
         const u=r.data&&r.data.user;
         if(u&&Array.isArray(u.identities)&&u.identities.length===0){err('このユーザーIDはすでに使用されています');return}
@@ -1980,8 +2025,8 @@ function showAuthModal(startMode){
 
 document.getElementById('hacc').onclick=()=>{if(acct.user)authLogout();else showAuthModal('login')};
 
-// ================= PoliBlox: home portal / mode control =================
-const DISCLAIMER='※PoliBloxは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。';
+// ================= PoliBlocks: home portal / mode control =================
+const DISCLAIMER='※PoliBlocksは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。';
 const WORLDS=[
   {id:'meadow',ja:'草原と丘',en:'Meadow Hills',desc:'なだらかな丘と木々が広がる草原。コインを集めながらのんびり探検しよう。',tags:['🪙 コイン12','🌳 のんびり探検']},
   {id:'athletic',ja:'アスレチックコース',en:'Athletic Course',desc:'足場を跳び移ってゴールの旗を目指そう。溶岩に落ちるとスタートへ戻されるよ。',tags:['🏁 ゴールを目指せ','🔥 溶岩注意']},
@@ -1991,13 +2036,13 @@ const PALETTE=['#f5cd2f','#ffd7a8','#c68642','#8d5524','#f4f4f4','#a3a2a5','#222
 const look={head:'#f5cd2f',torso:'#0d69ac',legs:'#a4bd47'};
 
 function applyLook(){
-  drawFace(faceCv,look.head);faceTex.needsUpdate=true;hy.color.set(look.head);
+  drawFace(faceCv,look.head,look.face);faceTex.needsUpdate=true;hy.color.set(look.head);
   armL.children[0].material.color.set(look.head);armR.children[0].material.color.set(look.head);
   torso.children[0].material.color.set(look.torso);
   legL.children[0].material.color.set(look.legs);legR.children[0].material.color.set(look.legs)}
-function savePrefs(){if(acct.user){saveAccountLook();return}try{localStorage.setItem('poliblox-player',JSON.stringify({look}))}catch(e){}}
+function savePrefs(){if(acct.user){saveAccountLook();return}try{localStorage.setItem('poliblocks-player',JSON.stringify({look}))}catch(e){}}
 function loadPrefs(){
-  try{const j=JSON.parse(localStorage.getItem('poliblox-player')||'null');
+  try{const j=JSON.parse(localStorage.getItem('poliblocks-player')||'null');
     if(j){if(j.look)for(const k of ['head','torso','legs'])if(typeof j.look[k]==='string'&&/^#[0-9a-fA-F]{6}$/.test(j.look[k]))look[k]=j.look[k].toLowerCase();
       0}}catch(e){}}
 
@@ -2009,14 +2054,14 @@ function setNick(n){
     const o=people[meName];delete people[meName];people[n]=o;if(o)o.n.textContent=n;meName=n;if(PL.me)PL.me._n=n;
     const h=document.getElementById('hudName');if(h)h.textContent=n;
     SVK.Players=[meName].concat(bots.map(b=>b.name));rebuildPlist();mpRetrack()}
-  const w=document.getElementById('hwho');if(w)w.textContent='👤 '+meName;
+  const w=document.getElementById('hwho');if(w)w.textContent=''+meName;
   const hn=document.getElementById('hnick');if(hn&&hn.value!==meName)hn.value=meName}
 
 function rebuildPlist(){
   const pl=document.getElementById('plist');if(!pl)return;pl.innerHTML='';
   const hd=document.createElement('div');hd.className='ph';
-  hd.textContent=MP.state==='online'?'🌐 オンライン '+(remotes.size+1)+'人':MP.state==='connecting'?'🔌 接続中…':MP.state==='offline'?'📴 オフライン（ソロ）':'👤 ソロ';
-  pl.appendChild(hd);
+  hd.textContent=MP.state==='online'?'オンライン '+(remotes.size+1)+'人':MP.state==='connecting'?'🔌 接続中…':MP.state==='offline'?'📴 オフライン（ソロ）':'ソロ';
+  
   const meSt=statsOfPlayer(PL.me),botList=bots.filter(b=>!b.off),cols=[];
   const addCols=arr=>{for(const e of arr)if(!cols.includes(e[0])&&cols.length<STAT_MAX)cols.push(e[0])};
   addCols(meSt);for(const r of remotes.values())addCols(Object.entries(r.stats||{}));botList.forEach(b=>addCols(statsOfPlayer(PL.bots[b.name])));
@@ -2024,12 +2069,12 @@ function rebuildPlist(){
   const row=(name,cls,map,id)=>{
     const d=document.createElement('div');if(cls)d.className=cls;
     const a=document.createElement('span');a.textContent=name;d.appendChild(a);
-    cols.forEach(c=>d.appendChild(mk(map&&map[c]!==undefined?fmtStat(map[c]):'-','sv')));
+    
     if(id){d.dataset.mp=id;d.title='クリックでミュート切替 / Click to mute';d.onclick=()=>mpToggleMute(id)}
     pl.appendChild(d)};
-  if(cols.length){const h=document.createElement('div');h.className='sh';h.appendChild(document.createElement('span'));cols.forEach(c=>h.appendChild(mk(c,'sv')));pl.appendChild(h)}   // column titles
+  if(false){const h=document.createElement('div');h.className='sh';h.appendChild(document.createElement('span'));cols.forEach(c=>h.appendChild(mk(c,'sv')));pl.appendChild(h)}   // column titles
   row(meName,'me',Object.fromEntries(meSt));
-  for(const r of remotes.values())row(r.nick+(mutedIds.has(r.id)?' 🔇':''),'',r.stats,r.id);
+  for(const r of remotes.values()){if(r.id===MP.id||r.nick===meName)continue;row(r.nick+(mutedIds.has(r.id)?' 🔇':''),'',r.stats,r.id)}
   botList.forEach(b=>row(b.name+(b.tag||''),'',Object.fromEntries(statsOfPlayer(PL.bots[b.name]))))}
 
 function closeStudioState(){
@@ -2062,8 +2107,8 @@ function startPlay(id,opts){
   buildWorld(id);logEl.innerHTML='';setMode('play');mpJoin(id);
   yaw=0;pitch=0.35;dist=14;respawn();
   const w=WORLDS.find(x=>x.id===id);
-  const ja=w?w.ja:String((opts&&opts.title)||'PoliBlox'),en=w?w.en:(opts&&opts.owner?'by '+opts.owner:'');
-  sys('ようこそ「'+ja+'」へ！ Welcome to PoliBlox!');
+  const ja=w?w.ja:String((opts&&opts.title)||'PoliBlocks'),en=w?w.en:(opts&&opts.owner?'by '+opts.owner:'');
+  sys('ようこそ「'+ja+'」へ！ Welcome to PoliBlocks!');
   flashMsg(esc(ja)+'<br><span style="font-size:15px">'+esc(en)+'</span>',1800);
   acctRecheck()}
 
@@ -2075,11 +2120,11 @@ function startStudio(){
   toggleStudio(true)}
 
 function showAbout(){
-  modal('About PoliBlox',
-    '<p><b>PoliBlox（ポリブロックス）</b> — ブラウザで遊べる3Dブロックサンドボックス。</p>'+
+  modal('About PoliBlocks',
+    '<p><b>PoliBlocks（ポリブロックス）</b> — ブラウザで遊べる3Dブロックサンドボックス。</p>'+
     '<p>ホームから公式ワールドで遊ぶ「プレイヤーモード」と、パーツ配置・地形編集・テストプレイができる「Studioモード」があります。</p>'+
-    '<p>操作: WASD/矢印=移動、Space=ジャンプ、ドラッグ=視点、ホイール=ズーム、Esc=メニュー（ホームへ戻れます）。</p>'+
-    '<p>🌐 オンライン: ワールドに入ると同じワールドの参加者と自動で繋がります（Supabase Realtime）。共有されるのはニックネーム・アバター色・座標・チャットのみです。連絡先・URL・SNS名・長い数字はチャットで送れません。名前をクリックするとミュートできます。</p>'+
+    '<p>操作: WASD/矢印=移動、Space=ジャンプ、ドラッグ=視点、ホイール=ズーム、Esc=メニュー（ゲームから退出できます）。</p>'+
+    '<p>オンライン: ワールドに入ると同じワールドの参加者と自動で繋がります（Supabase Realtime）。共有されるのはニックネーム・アバター色・座標・チャットのみです。連絡先・URL・SNS名・長い数字はチャットで送れません。名前をクリックするとミュートできます。</p>'+
     '<p>🔒 不正対策のため、ユーザーIDと端末ハッシュ値（Canvas描画・画面情報から生成）をサーバーに保存します。利用規約違反が確認されたアカウント・端末はアクセスが制限されます。</p>'+
     '<p>🧱 Studioで作ったワールドは File &gt; Publish から公開できます（スクリプトは含まれません）。</p>'+
     '<div class="disc">'+DISCLAIMER+'</div>')}
@@ -2153,8 +2198,41 @@ document.getElementById('hstudio').onclick=startStudio;
 document.querySelectorAll('#hnav [data-h]').forEach(a=>a.onclick=()=>{
   const h=a.dataset.h;
   if(h==='studio')startStudio();
-  else if(h==='about'){showAbout()}
+  else if(h==='about'){showAbout()}else if(h==='settings'){showSettings()}
   else{document.getElementById('home').scrollTop=0}});
+
+
+// ===== patch: language / leave dialog / step zoom =====
+(function(){
+const css=document.createElement('style');css.textContent=
+'#leaveov{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-family:"Source Sans Pro","Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,Arial,sans-serif}'+
+'#leaveov h2{font-size:26px;font-weight:700;margin:0 0 48px}#leaveov .lb{display:flex;gap:16px}'+
+'#leaveov button{width:192px;height:42px;border:0;border-radius:3px;font:700 18px inherit;font-family:inherit;color:#fff;cursor:pointer;box-shadow:0 2px 3px rgba(0,0,0,.5)}'+
+'#lvY{background:#2fb4ff}#lvN{background:#575d70}';
+document.head.appendChild(css);
+const ov=document.createElement('div');ov.id='leaveov';
+ov.innerHTML='<h2 id="lvT"></h2><div class="lb"><button id="lvY" type="button"></button><button id="lvN" type="button"></button></div>';
+document.body.appendChild(ov);
+const STR={en:{q:'Are you sure you want to leave the game?',y:'Leave',n:"Don't Leave",lang:'Language',st:'Settings'},
+           ja:{q:'ゲームから退出してもよろしいですか？',y:'退出する',n:'キャンセル',lang:'言語',st:'設定'}};
+window.LANG=(()=>{try{const s=localStorage.getItem('poliblocks-lang');if(s==='ja'||s==='en')return s}catch(e){}
+  return /^ja/i.test(navigator.language||'')?'ja':'en'})();
+window.setLang=l=>{LANG=l;try{localStorage.setItem('poliblocks-lang',l)}catch(e){}};
+window.confirmLeave=()=>{const t=STR[LANG];$('lvT').textContent=t.q;$('lvY').textContent=t.y;$('lvN').textContent=t.n;ov.style.display='flex'};
+$('lvY').onclick=()=>{ov.style.display='none';showHome()};
+$('lvN').onclick=()=>{ov.style.display='none'};
+window.showSettings=()=>{const t=STR[LANG];
+  modal(t.st,'<div class="fh">'+t.lang+'</div><button class="mbt" data-lang="ja" type="button">日本語 (JA)</button><button class="mbt" data-lang="en" type="button">English (EN)</button>');
+  $('mdb').querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);showSettings()})};
+// discrete step zoom: distance snaps per notch; stepping in past 0.5 switches to first person
+const ZS=[0.5,5,8,12,16,20,28,36,50];let zi=4;
+window.zoomStep=d=>{
+  if(studio){dolly(-d*4);return}
+  if(SPS.CameraMode==='LockFirstPerson')return;
+  if(cam1p){if(d>0){cam1p=false;player.visible=true;zi=0;dist=ZS[0]}return}
+  if(d<0&&zi===0&&SPS.CameraMinZoomDistance<=0.5){cam1p=true;player.visible=false;return}
+  zi=Math.max(0,Math.min(ZS.length-1,zi+d));dist=ZS[zi]};
+})();
 
 // ---- init ----
 loadPrefs();setNick(getGuestName());applyLook();buildHome();refreshAuthUI();showHome();
@@ -2163,5 +2241,197 @@ acctInit();
 addEventListener('resize',()=>fitView());
 requestAnimationFrame(loop);
 </script>
+<script>
+(function(){ // part1: classic chat fade + "/" focus-only + chat icon colour
+  const chat=document.getElementById('chat'),cin=document.getElementById('cin'),cb=document.getElementById('cbtn');let t=null;
+  function wake(){chat.classList.remove('fade');clearTimeout(t);t=setTimeout(()=>{if(document.activeElement!==cin)chat.classList.add('fade')},3500)}
+  ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,wake,true));
+  new MutationObserver(wake).observe(document.getElementById('log'),{childList:true});
+  cin.addEventListener('focus',wake);cin.addEventListener('blur',wake);
+  addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==cin){e.preventDefault();e.stopImmediatePropagation();cin.focus()}},true);
+  const upd=()=>{if(cb)cb.classList.toggle('on',chat.style.display!=='none')};
+  new MutationObserver(upd).observe(chat,{attributes:true,attributeFilter:['style']});upd();wake();
+})();
+</script>
+<script>
+(function(){ // PBF: normalise (case/width/symbols/katakana/romaji) and mask only the matched span with '#'
+  const rows={'':'あいうえお',k:'かきくけこ',g:'がぎぐげご',s:'さしすせそ',z:'ざじずぜぞ',t:'たちつてと',d:'だぢづでど',n:'なにぬねの',h:'はひふへほ',b:'ばびぶべぼ',p:'ぱぴぷぺぽ',m:'まみむめも',r:'らりるれろ'},V='aiueo',T={},sm={a:'ゃ',u:'ゅ',o:'ょ'};
+  for(const c in rows)for(let i=0;i<5;i++)T[c+V[i]]=rows[c][i];
+  Object.assign(T,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wo:'を',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',si:'し',ti:'ち',tu:'つ',hu:'ふ',zi:'じ',di:'ぢ',du:'づ',fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ'});
+  for(const c of 'kgnhbpmr')for(const v in sm)T[c+'y'+v]=rows[c][1]+sm[v];
+  for(const [p,k] of [['sh','し'],['sy','し'],['ch','ち'],['ty','ち'],['j','じ'],['jy','じ'],['zy','じ'],['dy','ぢ']]){for(const v in sm)T[p+v]=k+sm[v];T[p+'e']=k+'ぇ'}
+  const isL=c=>c>='a'&&c<='z',ZW=/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]/;
+  function units(text){const u=[];Array.from(String(text==null?'':text)).forEach((ch,i)=>{let n=ch;try{n=ch.normalize('NFKC')}catch(e){}n=n.toLowerCase();
+    for(let c of n){if(ZW.test(c)||c==='\u30fb'||!/[a-z0-9\u3040-\u30ff\u3400-\u9fff]/.test(c))continue;
+      if(c>='\u30a1'&&c<='\u30f6')c=String.fromCharCode(c.charCodeAt(0)-0x60);u.push({c,p:i})}});return u}
+  function kana(u){const o=[];let i=0;const n=u.length;
+    while(i<n){const c=u[i].c;if(!isL(c)){o.push({k:c,a:u[i].p,b:u[i].p});i++;continue}
+      let done=false;for(let L=3;L>=1&&!done;L--){if(i+L>n)continue;let s='',ok=true;for(let j=0;j<L;j++){if(!isL(u[i+j].c)){ok=false;break}s+=u[i+j].c}
+        if(ok&&T[s]){o.push({k:T[s],a:u[i].p,b:u[i+L-1].p});i+=L;done=true}}
+      if(done)continue;
+      const nx=i+1<n&&isL(u[i+1].c)?u[i+1].c:'';
+      if(nx&&nx===c&&!'aiueon'.includes(c)){o.push({k:'っ',a:u[i].p,b:u[i].p});i++;continue}
+      if(c==='n'){if(nx==='n'){o.push({k:'ん',a:u[i].p,b:u[i+1].p});i+=2;continue}if(!nx||!'aiueoy'.includes(nx)){o.push({k:'ん',a:u[i].p,b:u[i].p});i++;continue}}
+      o.push({k:c,a:u[i].p,b:u[i].p});i++}
+    return o}
+  function flat(text){const ch=[];for(const o of kana(units(text)))for(const c of o.k)ch.push({c,a:o.a,b:o.b});return ch}
+  let cacheSrc=null,cacheW=[];
+  function words(){const l=window.POLIBLOCKS_BADWORDS||[];if(l!==cacheSrc||cacheW.length!==l.length){cacheSrc=l;cacheW=l.map(w=>flat(w).map(x=>x.c).join('')).filter(Boolean)}return cacheW}
+  function mask(text){text=String(text==null?'':text);const ws=words();if(!ws.length)return text;
+    const f=flat(text),N=f.map(x=>x.c).join(''),m=new Array(Array.from(text).length).fill(false);let hit=false;
+    for(const w of ws){let i=N.indexOf(w);while(i>=0){hit=true;for(let q=f[i].a;q<=f[i+w.length-1].b;q++)m[q]=true;i=N.indexOf(w,i+1)}}
+    return hit?Array.from(text).map((c,i)=>m[i]?'#':c).join(''):text}
+  window.PBF={mask,kana:t=>flat(t).map(x=>x.c).join('')};
+})();
+</script>
+<script>
+(function(){ // leaderstats inside the top bar (left of name + HP)
+  const el=document.getElementById('lsbar');if(!el)return;let last='';
+  setInterval(()=>{try{const e=Object.entries(statsObj()).slice(0,2),h=e.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(fmtStat(v))+'</b></div>').join('');if(h!==last){last=h;el.innerHTML=h}}catch(_){}},300);
+})();
+</script><script>(function(){const t=document.getElementById('mlt'),m=document.getElementById('menu');if(!t||!m)return;
+const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Game'};u();new MutationObserver(u).observe(m,{attributes:true,attributeFilter:['style']});})();</script><script>
+(function(){ // frozen visible cursor while the pointer is locked for right-drag camera
+  const el=document.createElement('div');el.id='fakecur';
+  el.innerHTML='<svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 1v18l5-4.5 3.5 8 3-1.3-3.5-7.8H17z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(el);let on=false;
+  window.rcStart=(x,y)=>{on=true;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+  window.rcEnd=()=>{if(!on)return;on=false;el.style.display='none';try{if(document.pointerLockElement===cv)document.exitPointerLock()}catch(_){}};
+  document.addEventListener('pointerlockchange',()=>{if(on&&document.pointerLockElement!==cv&&el.style.display==='block'){/* lock refused/ended: keep showing until button release */}});
+  addEventListener('blur',()=>window.rcEnd());
+})();
+</script>
+<script>
+(function(){ // part7: member number, yellow verified badge, tabs, hash routing
+  const VB='<svg class="vb" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#ffc800"/><path d="M6.8 12.6l3.4 3.4 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const vc=new Map();let VCOL=null,vTimer=null;
+  const isV=r=>!!(r&&(r.verified===true||r.is_verified===true));
+  async function qUsers(base,f){
+    if(!sbClient)return [];
+    for(const c of (VCOL?[VCOL]:['verified','is_verified'])){try{const r=await withTimeout(f(sbClient.from('users').select(base+','+c)),7000);if(!r.error){VCOL=c;return r.data||[]}}catch(e){}}
+    try{const r=await withTimeout(f(sbClient.from('users').select(base)),7000);if(!r.error)return r.data||[]}catch(e){}return []}
+  const strip=el=>el&&el.querySelectorAll('.vb').forEach(x=>x.remove());
+  function decorSelf(){
+    const on=!!(acct.user&&acct.verified);
+    for(const id of ['hwho','hudName']){const el=document.getElementById(id);if(!el)continue;strip(el);if(on)el.insertAdjacentHTML('beforeend',VB)}}
+  async function profLoad(){
+    if(!acct.user)return;const r=(await qUsers('id,nickname,member_no',q=>q.eq('id',acct.uid).limit(1)))[0];
+    acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);decorSelf()}
+  function queueV(uids){const m=uids.filter(u=>u&&!vc.has(u));if(!m.length)return;m.forEach(u=>vc.set(u,false));
+    clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await qUsers('id',q=>q.in('id',m));rows.forEach(r=>vc.set(r.id,isV(r)));try{rebuildPlist()}catch(e){}},50)}
+  // wrappers (function declarations in the main script are re-bound here)
+  const _aa=authApply;authApply=function(u,f){_aa(u,f);acctSync().then(profLoad).catch(()=>{})};
+  const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user){acct.verified=false;acct.no=null}decorSelf()};
+  const _sn=setNick;setNick=function(n){_sn(n);decorSelf()};
+  const _rp=rebuildPlist;rebuildPlist=function(){_rp();try{
+    const pl=document.getElementById('plist'),need=[];
+    for(const d of pl.children){let ok=false;
+      if(d.classList.contains('me'))ok=!!(acct.user&&acct.verified);
+      else if(d.dataset.mp){const r=remotes.get(d.dataset.mp);if(r&&r.uid){ok=vc.get(r.uid)===true;if(!vc.has(r.uid))need.push(r.uid)}}
+      if(ok&&d.firstChild&&!d.querySelector('.vb'))d.firstChild.insertAdjacentHTML('beforeend',VB)}
+    queueV(need)}catch(e){}};
+  const _ac=addChat;addChat=function(n,t){_ac(n,t);try{
+    let ok=false;if(n===meName)ok=!!(acct.user&&acct.verified);else{const r=[...remotes.values()].find(x=>x.nick===n);if(r&&r.uid){ok=vc.get(r.uid)===true;queueV([r.uid])}}
+    const last=logEl.lastElementChild;if(ok&&last){const el=last.querySelector('.cn')||last.firstElementChild;if(el&&!el.querySelector('.vb'))el.insertAdjacentHTML('beforeend',VB)}}catch(e){}};
+  const _rc=renderCommunity;renderCommunity=function(){_rc();try{
+    const items=community.items.filter(w=>w&&w.owner_id);queueV(items.map(w=>w.owner_id));
+    setTimeout(()=>{for(const w of items){if(vc.get(w.owner_id)!==true||!w.owner_name)continue;
+      document.querySelectorAll('#hcomm .wb').forEach(b=>{if(b.textContent.includes(w.owner_name)&&!b.querySelector('.vb')){const t=b.querySelector('small')||b;t.insertAdjacentHTML('beforeend',VB)}})}},600)}catch(e){}};
+  async function showProfile(no){
+    let rows;
+    if(no==='me'||!no){if(!acct.user){showAuthModal('login');return}
+      rows=await qUsers('id,nickname,member_no',q=>q.eq('id',acct.uid).limit(1))}
+    else rows=await qUsers('id,nickname,member_no',q=>q.eq('member_no',Number(no)).limit(1));
+    const r=rows[0];
+    if(!r){modal('Profile','<p>'+(no==='me'||!no?'Profile unavailable (member data not set up yet).':'Member #'+esc(no)+' was not found.')+'</p>');return}
+    const nm=r.nickname||(acct.user&&r.id===acct.uid?acct.user.name:'Player');
+    modal('Profile','<h3 style="margin:0 0 6px">'+esc(nm)+(isV(r)?VB:'')+'</h3><div>Member #'+esc(r.member_no==null?'-':r.member_no)+'</div>')}
+  // ---- hash routing ----
+  let hsFlag=false;const setHash=h=>{if(location.hash!==h){hsFlag=true;location.hash=h}};
+  const markNav=h=>document.querySelectorAll('#hnav a.hn').forEach(a=>a.classList.toggle('on',a.dataset.h===h));
+  function toHome(){if(appMode==='studio'){try{closeStudioState()}catch(e){}}if(appMode!=='home')showHome()}
+  function applyHash(){
+    const m=location.hash.replace(/^#\/?/,'').split('/'),r=m[0]||'home';
+    if(r==='games'&&WORLDS.some(w=>w.id===m[1])){if(appMode!=='play')startPlay(m[1]);return}
+    if(r==='studio'){if(appMode==='home')startStudio();return}
+    toHome();markNav(['profile','friends','settings','about'].includes(r)?r:'home');
+    if(r==='settings')showSettings();
+    else if(r==='about')showAbout();
+    else if(r==='friends')modal('Friends','<p>Friends will be available soon.</p>');
+    else if(r==='profile')showProfile(m[1]||'me');
+    else if(r!=='home')setHash('#/home')}
+  addEventListener('hashchange',()=>{if(hsFlag){hsFlag=false;return}applyHash()});
+  const _sp=startPlay;startPlay=function(id,o){_sp(id,o);if(appMode==='play')setHash('#/games/'+id)};
+  const _ss=startStudio;startStudio=function(){_ss();if(appMode==='studio')setHash('#/studio')};
+  const _sh=showHome;showHome=function(){_sh();if(/^#\/(games|studio)/.test(location.hash))setHash('#/home')};
+  document.querySelectorAll('#hnav [data-h]').forEach(a=>a.onclick=()=>{
+    const h=a.dataset.h;
+    if(h==='profile'){if(!acct.user){showAuthModal('login');return}setHash('#/profile/'+(acct.no||'me'))}else setHash('#/'+h);
+    applyHash()});
+  if(acct.user)profLoad();
+  if(location.hash&&location.hash!=='#/home'&&location.hash!=='#')applyHash();
+})();
+</script>
+<script>
+(function(){ // part8
+  // ---- faces ----
+  const FACES=[':)','D:',':P',':D',':(','-_-','XD'],box=document.getElementById('hfaces');
+  if(!look.face||!FACES.includes(look.face))look.face=':)';
+  function markFaces(){if(box)box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===look.face))}
+  if(box){FACES.forEach(f=>{const b=document.createElement('button');b.type='button';b.dataset.f=f;b.textContent=f;
+    b.onclick=()=>{look.face=f;applyLook();savePrefs();try{drawPreview()}catch(e){}try{mpRetrack()}catch(e){}markFaces()};box.appendChild(b)});markFaces()}
+  const _al=applyLook;applyLook=function(){if(!FACES.includes(look.face))look.face=':)';_al();markFaces()};
+  // ---- local BAN: no device-wide hash; guests -> this browser, accounts -> that account id only ----
+  const K='poliblocks-ban',rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}},wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+  Object.defineProperty(acct,'hash',{get(){return 'id:'+acct.uid},set(){},configurable:true});   // never shared between accounts / browsers
+  const _lb=lockBanned;lockBanned=function(){if(!acct.banned){const o=rd();if(acct.user)o.ids=[...new Set([...(o.ids||[]),acct.uid])].slice(-20);else o.dev=true;wr(o)}_lb()};
+  function localCheck(){if(acct.banned)return;const o=rd();if((!acct.user&&o.dev)||(acct.user&&(o.ids||[]).includes(acct.uid)))lockBanned()}
+  const _aa=authApply;authApply=function(u,f){_aa(u,f);localCheck()};
+  localCheck();setInterval(localCheck,3000);
+})();
+</script>
+<script>
+(function(){ // part10: StarterPlayer settings + camera
+  const BASE=[0.5,5,8,12,16,20,28,36,50,75,100,150,200,300,400],crc=new THREE.Raycaster(),fades=new Map(),_t=new THREE.Vector3(),_d=new THREE.Vector3();
+  function rebuildZS(){let a=BASE.filter(v=>v>=SPS.CameraMinZoomDistance&&v<=SPS.CameraMaxZoomDistance);
+    if(!a.length)a=[Math.min(SPS.CameraMaxZoomDistance,Math.max(SPS.CameraMinZoomDistance,0.5))];
+    ZS.splice(0,ZS.length,...a);let b=0;for(let i=0;i<ZS.length;i++)if(Math.abs(ZS[i]-dist)<Math.abs(ZS[b]-dist))b=i;zi=b;if(!cam1p)dist=ZS[zi]}
+  function applyMode(){if(SPS.CameraMode==='LockFirstPerson'){if(!cam1p){cam1p=true;player.visible=false}}
+    else if(cam1p&&SPS.CameraMinZoomDistance>0.5){cam1p=false;player.visible=true;zi=0;dist=ZS[0]}}
+  const num=(k,fn)=>[k,()=>SPS[k],v=>{SPS[k]=fn?fn(v):Math.max(0,v);rebuildZS();applyMode()}],en=(k,o)=>[k,()=>SPS[k],v=>{if(o.includes(v))SPS[k]=v;if(k==='CameraMode'){if(v==='Classic'&&cam1p){cam1p=false;player.visible=true;zi=0;dist=ZS[0]}applyMode()}},o];
+  SP.StarterPlayer.push(num('HealthDisplayDistance'),num('NameDisplayDistance'),
+    num('CameraMaxZoomDistance',v=>Math.max(SPS.CameraMinZoomDistance,Math.min(1000,v))),
+    num('CameraMinZoomDistance',v=>Math.max(0.5,Math.min(SPS.CameraMaxZoomDistance,v))),
+    en('CameraMode',['Classic','LockFirstPerson']),en('DevCameraOcclusionMode',['Zoom','Invisicam']),
+    en('DevComputerCameraMovementMode',['UserChoice','Classic','Follow']),en('DevTouchCameraMovementMode',['UserChoice','Classic','Follow']));
+  rebuildZS();
+  // name labels: hide beyond NameDisplayDistance (HealthDisplayDistance is stored; no other-player health bars exist yet)
+  const _ub=updateBubbles;updateBubbles=function(){_ub();try{for(const k in people){const o=people[k];if(k===meName||o.hid)continue;
+    if(camera.position.distanceTo(o.obj.position)>SPS.NameDisplayDistance){o.n.style.display='none'}}}catch(e){}};
+  const restore=keep=>{for(const [m,a] of fades)if(!keep||!keep.has(m)){a.forEach(x=>{x.m.transparent=x.t;x.m.opacity=x.o});fades.delete(m)}};
+  window.camPre=dt=>{
+    if(studio)return;
+    if(SPS.CameraMode==='LockFirstPerson'&&!cam1p){cam1p=true;player.visible=false}
+    if(!cam1p)dist=Math.max(SPS.CameraMinZoomDistance,Math.min(SPS.CameraMaxZoomDistance,dist));
+    const mv=TOUCH?SPS.DevTouchCameraMovementMode:SPS.DevComputerCameraMovementMode;
+    if(mv==='Follow'&&!drag&&!shiftLock&&!cam1p&&Math.abs(p.vx)+Math.abs(p.vz)>0.5){
+      const df=Math.atan2(Math.sin(p.face-Math.PI-yaw),Math.cos(p.face-Math.PI-yaw));yaw+=df*Math.min(1,dt*2)}};
+  window.camPost=(tx,ty,tz,D)=>{
+    if(studio||cam1p){restore();return}
+    _t.set(tx,ty,tz);_d.copy(camera.position).sub(_t);const len=_d.length();if(len<0.05){restore();return}_d.divideScalar(len);
+    crc.set(_t,_d);crc.far=len;
+    const objs=[];for(const b of boxes)if(b.m&&!b.ghost&&b.m.visible)objs.push(b.m);if(tMesh.visible)objs.push(tMesh);
+    const hits=crc.intersectObjects(objs,false);
+    if(SPS.DevCameraOcclusionMode==='Invisicam'){
+      const set=new Set();for(const h of hits){const m=h.object;if(m===tMesh)continue;set.add(m);
+        if(!fades.has(m)){const ms=Array.isArray(m.material)?m.material:[m.material];fades.set(m,ms.map(x=>({m:x,t:x.transparent,o:x.opacity})))}
+        fades.get(m).forEach(x=>{x.m.transparent=true;x.m.opacity=Math.min(x.o,0.35)})}
+      restore(set);
+      const th=hits.find(h=>h.object===tMesh);if(th)camera.position.copy(_t).addScaledVector(_d,Math.max(0.4,th.distance-0.4));
+    }else{restore();if(hits.length)camera.position.copy(_t).addScaledVector(_d,Math.max(0.4,hits[0].distance-0.4))}};
+})();
+</script>
+
+
 </body>
 </html>
