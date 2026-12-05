@@ -353,7 +353,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 #sed{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #888;box-sizing:border-box}
 #sed-code{width:100%;height:100%;box-sizing:border-box;border:0;outline:0;resize:none;font:13px "Courier New",monospace;color:#111;background:#fff;padding:6px;tab-size:2}
 .vtab{display:inline-block;padding:1px 8px;margin-right:2px;cursor:pointer}.vtab b{color:#c00;margin-left:6px}
-</style>
+#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
@@ -374,7 +374,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 <div id="tut"><div class="pt">Tutorials<span><u>⧉</u><u data-c="1">✕</u></span></div><div style="padding:6px 10px;line-height:1.6">1. Partボタンかツールボックスでブロックを置く<br>2. Move / Scale / Rotateで調整<br>3. Shift+クリックで複数選択 → Group<br>4. Terrainタブで地形を作る<br>5. Playで試す / Stopで戻る</div></div>
 <div id="ex"></div><div id="props"></div>
 <div id="out"><div class="pt">Output<span><u>⧉</u><u data-c="1">✕</u></span></div><div id="olog"></div></div>
-<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pubs">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlocks...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlocks As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlocks...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlocks...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
+<div id="fpane"><div id="fl"><div data-f="new">New<span>Ctrl+N</span></div><div data-f="open">Open...<span>Ctrl+O</span></div><div data-f="recent">Open Recent Saves</div><div data-f="pubs">Published Projects...<span>Ctrl+Shift+O</span></div><div data-f="expjson">Export Map (.json)</div><div data-f="impjson">Import Map (.json)</div><div data-f="close">Close<span>Ctrl+F4</span></div><hr><div data-f="save">Save<span>Ctrl+S</span></div><div data-f="saveas">Save As...</div><hr><div data-f="pub">Publish to PoliBlocks...<span>Alt+P</span></div><div data-f="pub">Publish to PoliBlocks As...<span>Alt+Shift+P</span></div><div class="g">Publish Whole Game...</div><hr><div class="g">Publish Selection to PoliBlocks...</div><hr><div data-f="obj">Export as Obj</div><hr><div data-f="home">ホームへ戻る / Back to Home</div><hr><div data-f="about">About PoliBlocks...</div><div data-f="help">Online Help...<span>F1</span></div><div data-f="keys">Customize Shortcuts...</div><div data-f="logs">Upload Log Files<span>Shift+F8</span></div><div data-f="settings">Settings...</div></div><div id="fr"><div class="fh2">Recent Files</div><div id="frl"></div><div id="fbot"><input id="fname" placeholder="File name (for Save As)"><span id="fexit">Exit</span></div></div></div>
 <div id="cmdb"><input id="cmd" placeholder="Run a command"></div></div>
 <div id="menu"><div id="mp"><div id="tabs"><div class="a" data-p="rows">⚙ Settings</div><div data-p="rep">⚑ Report</div><div data-p="hlp">? Help</div><div data-p="rec">◎ Record</div></div><div id="rows"></div><div id="rep" class="pan"><div class="row"><div class="l">Game or Player?</div><div class="ar" id="rgl">‹</div><div class="v" id="rgv">Player</div><div class="ar" id="rgr">›</div></div><div class="row" id="rwp"><div class="l">Which Player?</div><select class="dd" id="rpl"><option>Choose One</option><option>Mika_09</option><option>Kenta_77</option><option>PolyFan</option></select></div><div class="row"><div class="l">Type Of Abuse</div><select class="dd" id="rty"><option>Choose One</option><option>Swearing</option><option>Inappropriate Username</option><option>Bullying</option><option>Scamming</option><option>Dating</option><option>Cheating/Exploiting</option><option>Personal Question</option><option>Offsite Links</option><option>Other</option></select></div><textarea id="rtx" placeholder="Short Description (Optional)" rows="4"></textarea><div style="text-align:right"><button class="pb" id="rsend" disabled>Submit</button></div></div>
 <div id="hlp" class="pan"></div>
@@ -426,7 +426,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
         <div class="hpriv">🔒 不正対策のため、ユーザーIDを保存します。投稿ワールドにスクリプトは含まれません。</div>
       </div>
       <div class="hcard hcta">
-        <button id="hstudio" type="button">Studioで新しく作る</button>
+        <button id="hstudio" type="button">Studioで新しく作る</button><div id="hmine"></div>
         <div class="hsub">パーツ配置・地形編集・テストプレイができる制作モードです。 / Build your own place.</div>
       </div>
     </div>
@@ -1648,7 +1648,7 @@ function showPublishDialog(){
   if(appMode!=='studio'){out('Publish is available in Studio mode only',1);return}
   modal('Publish to PoliBlocks',
     '<p style="margin:0 0 8px">ワールドのタイトルを入力して公開します。同じタイトルで自分が公開済みの場合は<b>上書き更新</b>されます。</p>'+
-    '<p style="margin:0 0 8px;font-size:12px;opacity:.8">※ スクリプトは公開データに含まれません。公開したワールドは誰でも遊べます。</p>'+
+    '<p style="margin:0 0 8px;font-size:12px;opacity:.8">※ Script / LocalScript も公開データに含まれます（他のプレイヤーの端末では安全のためスクリプトは実行されません）。公開したワールドは誰でも遊べます。</p>'+
     '<input id="pbt" type="text" maxlength="40" autocomplete="off" placeholder="ワールドのタイトル / World title" style="width:100%;box-sizing:border-box;padding:7px;font-size:14px">'+
     '<div id="pbm" style="min-height:20px;margin:8px 0;font-size:13px"></div>'+
     '<div style="display:flex;gap:8px;justify-content:flex-end"><button id="pbc" type="button">キャンセル</button><button id="pbg" type="button" style="font-weight:700">公開する</button></div>');
@@ -1691,7 +1691,7 @@ async function openMyWorld(id,title,btn){
     const r=await withTimeout(sbClient.from('worlds').select(sc.map).eq('id',id).maybeSingle(),20000);
     if(r.error||!r.data)throw new Error('load');
     let raw=r.data[sc.map];if(typeof raw==='string')raw=JSON.parse(raw);
-    const clean=sanitizeWorld(raw);if(!clean)throw new Error('bad');
+    const clean=sanitizeWorld(raw,true);if(!clean)throw new Error('bad');
     restore(clean);curName=title;commit();pubAdd(title);
     document.getElementById('modal').style.display='none';out('Opened published world: '+title)
   }catch(e){out('Could not open the published world',1);if(btn){btn.disabled=false;btn.textContent='Studioで開く'}}}
@@ -2553,6 +2553,49 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     if(t.dataset.vt==='p'){act=null}else{act=tabs[+t.dataset.vt];if(act)code.value=act.code}renderVt()});
   let pp=!!playSnap;setInterval(()=>{if(!!playSnap!==pp){pp=!!playSnap;if(!pp)selPM=null;buildList();syncProps()}renderVt()},400);
   buildList();renderVt();
+})();
+</script>
+<script>
+(function(){ // part12
+  const T=['S','L','M'];
+  function cleanSc(a){const o=[];let tot=0;if(!Array.isArray(a))return o;
+    for(const x of a){if(o.length>=50||!x||typeof x!=='object')continue;const code=String(x.code==null?'':x.code).slice(0,30000);tot+=code.length;if(tot>200000)break;
+      o.push({n:cleanText(x.n,40,'Script'),t:T.includes(x.t)?x.t:'S',code,par:/^[A-Za-z0-9_]{1,40}$/.test(x.par||'')?x.par:'ServerScriptService'})}
+    return o}
+  // publish: include scripts
+  const _bp=buildPublishData;buildPublishData=function(){const r=_bp();if(r.error)return r;
+    r.data.sc=cleanSc(snap().sc);r.size=JSON.stringify(r.data).length;
+    if(r.size>600000)return {error:'データが大きすぎます（'+Math.round(r.size/1000)+'KB）'};return r};
+  // load: scripts only when explicitly asked (own maps / local file); community worlds keep sc:[]
+  const _sw=sanitizeWorld;sanitizeWorld=function(d,keep){const r=_sw(d);if(r&&keep&&d)r.sc=cleanSc(d.sc);return r};
+  // ---- My Maps on Home ----
+  const box=document.getElementById('hmine');let busy=false;
+  async function loadMine(){if(!box||busy)return;busy=true;try{
+    if(!acct.user||!sbClient||acct.banned){box.innerHTML='';return}
+    const r=await dbRpc('poliblox_my_worlds',{p_owner:acct.uid});
+    const it=(!r.error&&!r.offline&&Array.isArray(r.data))?r.data.filter(w=>w&&typeof w.id==='string'&&/^[0-9a-f-]{36}$/i.test(w.id)):[];
+    box.innerHTML=it.length?'<span>My Maps:</span>'+it.map(w=>{const t=cleanPublic(w.title,40,'Untitled');return '<button class="mbt" type="button" data-mid="'+esc(w.id)+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join(''):''}
+    catch(e){}finally{busy=false}}
+  if(box)box.addEventListener('click',async e=>{const b=e.target.closest('[data-mid]');if(!b)return;
+    b.disabled=true;startStudio();for(let i=0;i<30&&appMode!=='studio';i++)await new Promise(r=>setTimeout(r,50));
+    if(appMode==='studio'){await openMyWorld(b.dataset.mid,b.dataset.t,b);if(curName===b.dataset.t)saveLocal(b.dataset.t)}   // auto local save; Publish with the same title overwrites
+    b.disabled=false});
+  const _sh=showHome;showHome=function(){_sh();loadMine()};
+  const _aa=authApply;authApply=function(u,f){_aa(u,f);setTimeout(loadMine,800)};
+  const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user&&box)box.innerHTML=''};
+  const _pa=pubAdd;pubAdd=function(t){_pa(t);setTimeout(loadMine,1500)};
+  setTimeout(loadMine,1200);
+  // ---- FILE > Export / Import JSON ----
+  document.getElementById('fl').addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(!f)return;const k=f.dataset.f;if(k!=='expjson'&&k!=='impjson')return;
+    e.stopImmediatePropagation();e.stopPropagation();document.getElementById('fpane').style.display='none';
+    if(k==='expjson'){const pd=buildPublishData();if(pd.error){out(pd.error,1);return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({poliblocks:1,name:curName,map:pd.data})],{type:'application/json'}));
+      a.download=(curName||'Place1').replace(/[^\w\-.]+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);out('Exported '+curName+'.json')}
+    else{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+      inp.onchange=async()=>{const fl=inp.files&&inp.files[0];if(!fl)return;if(fl.size>2000000){out('File too large',1);return}
+        try{const j=JSON.parse(await fl.text()),clean=sanitizeWorld(j&&j.map?j.map:j,true);if(!clean)throw new Error('bad');
+          restore(clean);curName=cleanText(j&&j.name,40,fl.name.replace(/\.json$/i,'')||'Imported');commit();out('Imported '+curName+' ('+clean.sc.length+' scripts)')}
+        catch(er){out('Not a valid PoliBlocks map file',1)}};inp.click()}},true);
 })();
 </script>
 
