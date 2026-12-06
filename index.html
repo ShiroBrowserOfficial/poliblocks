@@ -2345,7 +2345,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     queueV(need)}catch(e){}};
   const _ac=addChat;addChat=function(n,t){_ac(n,t);try{
     let ok='';if(n===meName)ok=acct.user?(acct.badge||''):'';else{const r=[...remotes.values()].find(x=>x.nick===n);if(r&&r.uid){ok=vc.get(r.uid)||'';queueV([r.uid])}}
-    const last=logEl.lastElementChild;if(ok&&last){const el=last.querySelector('.cn')||last.firstElementChild;if(el&&!el.querySelector('.vb'))el.insertAdjacentHTML('beforeend',ok)}}catch(e){}};
+    const last=logEl.lastElementChild;if(ok&&last){const el=last.querySelector('.cn')||last.firstElementChild;if(el&&!el.querySelector('.vb')){el.textContent=el.textContent.replace(/\]: $/,'');el.insertAdjacentHTML('beforeend',ok);el.appendChild(document.createTextNode(']: '))}}}catch(e){}};
   const _rc=renderCommunity;renderCommunity=function(){_rc();try{
     const items=community.items.filter(w=>w&&w.owner_id);queueV(items.map(w=>w.owner_id));
     setTimeout(()=>{for(const w of items){if(!vc.get(w.owner_id)||!w.owner_name)continue;
