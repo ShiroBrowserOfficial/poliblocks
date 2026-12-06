@@ -813,9 +813,9 @@ function stepParts(dt){for(const b of boxes){if(b.anch)continue;b.vy-=G*dt;const
   for(const o of boxes){if(o===b)continue;if(b.x+b.sw/2>o.a&&b.x-b.sw/2<o.b&&b.z+b.sd/2>o.e&&b.z-b.sd/2<o.f&&o.d<=ob+.01&&nb<o.d){nb=o.d;b.vy=0}}
   const th=terrainH(b.x,b.z);if(nb<th){nb=th;b.vy=0}if(nb!==ob){b.y=nb+b.sh/2;placePart(b)}}}
 // snapshots / undo
-const snap=()=>({p:boxes.map(b=>({x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,nm:b.nm,mat:b.mat,anch:b.anch,grp:b.grp,surf:b.surf,ghost:b.ghost,kill:b.kill,fx:b.fx,lk:b.lk,un:b.un,spawn:b.spawn})),th:TH.slice(),tp:TP.slice(),wy:waterY,sp:Object.assign({},spawnPt),sc:SCR.map(x=>Object.assign({},x)),st:STARTER.slice()});
+const snap=()=>({p:boxes.map(b=>({x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,nm:b.nm,mat:b.mat,anch:b.anch,grp:b.grp,surf:b.surf,ghost:b.ghost,kill:b.kill,fx:b.fx,lk:b.lk,un:b.un,spawn:b.spawn,u:b._u})),th:TH.slice(),tp:TP.slice(),wy:waterY,sp:Object.assign({},spawnPt),sc:SCR.map(x=>Object.assign({},x)),st:STARTER.slice()});
 function restore(sn){while(boxes.length)scene.remove(boxes.pop().m);gid=0;
-  for(const q of sn.p){addBox(q.x,q.y,q.z,q.sw,q.sh,q.sd,q.col);const b=boxes[boxes.length-1];Object.assign(b,{nm:q.nm,mat:q.mat,anch:q.anch,grp:q.grp,surf:q.surf,ghost:q.ghost,kill:q.kill,fx:q.fx,lk:q.lk,un:q.un,spawn:q.spawn});gid=Math.max(gid,q.grp||0);if(q.mat!=='Plastic'||q.surf||q.ghost)refresh(b)}
+  for(const q of sn.p){addBox(q.x,q.y,q.z,q.sw,q.sh,q.sd,q.col);const b=boxes[boxes.length-1];Object.assign(b,{nm:q.nm,mat:q.mat,anch:q.anch,grp:q.grp,surf:q.surf,ghost:q.ghost,kill:q.kill,fx:q.fx,lk:q.lk,un:q.un,spawn:q.spawn});if(q.u)b._u=q.u;gid=Math.max(gid,q.grp||0);if(q.mat!=='Plastic'||q.surf||q.ghost)refresh(b)}
   TH.set(sn.th);TP.set(sn.tp);tBuild();waterY=sn.wy||0;water.visible=waterY>0;water.position.y=waterY;if(sn.sp)spawnPt=Object.assign({},sn.sp);SCR=(sn.sc||[]).map(x=>Object.assign({},x));STARTER=(sn.st||[]).filter((id,i,a)=>TOOL_IDS.includes(id)&&a.indexOf(id)===i).slice(0,10);selTool=null;S=[];sel=null;updSel();syncProps();buildList()}
 let INIT=null;
 function commit(){U.push(snap());if(U.length>40)U.shift();Rr=[]}
@@ -874,7 +874,7 @@ function pasteClip(){if(!clip)return out('Nothing to paste',1);const[x,z,gy]=fro
   S=n;sel=n[n.length-1];selSvc=null;updSel();syncProps();buildList();commit();out('Pasted '+n.length+' part(s)')}
 function dupSel(){if(!S.length)return;const map={},n=S.slice().map(b=>{addBox(b.x+sel.sw,b.y,b.z,b.sw,b.sh,b.sd,b.col);const q=boxes[boxes.length-1];Object.assign(q,{nm:b.nm,mat:b.mat,anch:b.anch,grp:b.grp?(map[b.grp]=map[b.grp]||++gid):0});if(q.mat!=='Plastic')refresh(q);return q});
   S=n;sel=n[n.length-1];updSel();syncProps();buildList();commit();out('Duplicated '+n.length+' part(s)')}
-function delSel(){const d=S.filter(b=>b!==boxes[0]);if(!d.length){if(S.length)out('Baseplate cannot be deleted',1);return}d.forEach(b=>{scene.remove(b.m);boxes.splice(boxes.indexOf(b),1)});out('Deleted '+d.length+' part(s)');select(null);commit()}
+function delSel(){const d=S.filter(b=>b!==boxes[0]);if(!d.length){if(S.length)out('Baseplate cannot be deleted',1);return}d.forEach(b=>{if(b._u)SCR=SCR.filter(x=>x.par!=='b'+b._u);scene.remove(b.m);boxes.splice(boxes.indexOf(b),1)});out('Deleted '+d.length+' part(s)');select(null);commit()}
 function rotSel(){if(!S.length)return;S.forEach(b=>{[b.sw,b.sd]=[b.sd,b.sw];refresh(b)});syncProps();commit()}
 function groupSel(){if(S.length<2)return out('Select 2+ parts (Shift+click)',1);const g=++gid;S.forEach(b=>b.grp=g);out('Grouped '+S.length+' parts');syncProps();commit()}
 function ungroupSel(){if(!S.length)return;S.forEach(b=>b.grp=0);out('Ungrouped');syncProps();commit()}
@@ -1598,7 +1598,7 @@ function buildPublishData(){
   const p=s.p.map(q=>{
     const o={x:r2(q.x),y:r2(q.y),z:r2(q.z),sw:r2(q.sw),sh:r2(q.sh),sd:r2(q.sd),col:q.col,nm:cleanText(q.nm,30,'Part'),mat:q.mat||'Plastic'};
     if(q.anch===false)o.anch=0;if(q.surf)o.surf=q.surf;if(q.ghost)o.ghost=1;if(q.kill)o.kill=1;
-    if(q.fx)o.fx=q.fx;if(q.lk)o.lk=1;if(q.spawn)o.spawn=1;if(q.grp)o.grp=q.grp|0;return o});
+    if(q.fx)o.fx=q.fx;if(q.lk)o.lk=1;if(q.spawn)o.spawn=1;if(q.grp)o.grp=q.grp|0;if(q.u)o.u=q.u|0;return o});
   // NOTE: s.sc (custom scripts) is intentionally NOT included
   const data={v:1,p,th:rleEnc(s.th,10),tp:rleEnc(s.tp,1),wy:r2(s.wy||0),sp:{x:r2(s.sp.x),y:r2(s.sp.y),z:r2(s.sp.z)},st:STARTER.slice()};
   const size=JSON.stringify(data).length;
@@ -1618,7 +1618,7 @@ function sanitizeWorld(d){
       anch:!(q.anch===0||q.anch===false),grp:Math.floor(num(q.grp,0,100000,0))};
     if(q.surf==='Smooth'||q.surf==='Studs')o.surf=q.surf;
     if(q.fx==='Fire'||q.fx==='Sparkles')o.fx=q.fx;
-    if(q.ghost)o.ghost=true;if(q.kill)o.kill=true;if(q.lk)o.lk=true;if(q.spawn)o.spawn=true;
+    if(q.ghost)o.ghost=true;if(q.kill)o.kill=true;if(q.lk)o.lk=true;if(q.spawn)o.spawn=true;{const uu=Math.floor(num(q.u,1,1e9,0));if(uu)o.u=uu}
     p.push(o)}
   if(!p.length){
     p.push({x:0,y:-1,z:0,sw:2000,sh:2,sd:2000,col:'#2f9a4e',nm:'Baseplate',mat:'Plastic',anch:true,grp:0});
@@ -2448,7 +2448,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const CLS=['Part','Script','LocalScript','Model','Folder','SpawnLocation','Tool','IntValue','NumberValue','StringValue'];
   const ICON={Part:'▭',Model:'▣',Folder:'▤',SpawnLocation:'▭',Tool:'🎒',IntValue:'#',NumberValue:'#',StringValue:'A',Humanoid:'☺'};
   const OBJ=window.__OBJ=[];let oid=0,uc=0,selObj=null,selPM=null,cloudF=false;
-  const ukey=b=>'b'+(b._u||(b._u=++uc)),KIDS=k=>OBJ.filter(o=>o.par===k),SKIDS=k=>SCR.map((x,i)=>[x,i]).filter(([x])=>(x.par||'ServerScriptService')===k);
+  const ukey=window.__ukey=b=>'b'+(b._u||(b._u=(()=>{do{++uc}while(boxes.some(x=>x._u===uc));return uc})())),KIDS=k=>OBJ.filter(o=>o.par===k),SKIDS=k=>SCR.map((x,i)=>[x,i]).filter(([x])=>(x.par||'ServerScriptService')===k);
   const HUM={Health:100,MaxHealth:100,HipHeight:0,AutoRotate:true,PlatformStand:false,Sit:false};
   Object.defineProperties(HUM,{WalkSpeed:{get:()=>SPEED,set:v=>{SPEED=Math.max(0,+v||0)},enumerable:true},JumpPower:{get:()=>JUMP,set:v=>{JUMP=Math.max(0,+v||0)},enumerable:true}});
   HUM.TakeDamage=n=>{HUM.Health=Math.max(0,HUM.Health-Math.max(0,+n||0))};window.HUM=HUM;
@@ -2624,7 +2624,7 @@ root.PBLua=function(F,host){
 const {lua,lauxlib,lualib,to_luastring:tl,to_jsstring:tj}=F;
 const L=lauxlib.luaL_newstate(),REG=lua.LUA_REGISTRYINDEX,SLICE=120;
 let alive=true,t0=performance.now(),killed=false;const timers=new Set(),H=new Map(),rev=new WeakMap(),refs={};let nid=0;
-for(const [n,f] of [['_G',lualib.luaopen_base],['coroutine',lualib.luaopen_coroutine],['table',lualib.luaopen_table],['string',lualib.luaopen_string],['math',lualib.luaopen_math],['utf8',lualib.luaopen_utf8]]){lauxlib.luaL_requiref(L,tl(n),f,1);lua.lua_pop(L,1)}
+for(const [n,f] of [['_G',lualib.luaopen_base],['coroutine',lualib.luaopen_coroutine],['table',lualib.luaopen_table],['string',lualib.luaopen_string],['math',lualib.luaopen_math],['utf8',lualib.luaopen_utf8],['debug',lualib.luaopen_debug]]){lauxlib.luaL_requiref(L,tl(n),f,1);lua.lua_pop(L,1)}
 const out=(m,e)=>{try{host.out(m,e)}catch(_){}};
 class Sig{constructor(){this.c=[]}connect(f){const c={f,on:true};this.c.push(c);return c}
   fire(...a){for(const c of this.c.slice())if(c.on)runFn(c.f,a)}get n(){return this.c.filter(c=>c.on).length}}
@@ -2682,7 +2682,10 @@ local load,ts,fl,sr,ty=load,tostring,math.floor,string.rep,type
 local fmt,all
 local cache=setmetatable({},{__mode='v'})
 local MT={}
-MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return call(h,k,...) end end return v end
+local AL={remove='Destroy',Remove='Destroy',children='GetChildren',getChildren='GetChildren'}
+MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return call(h,k,...) end end
+  if v==nil and type(k)=='string' then local k2=AL[k] or (k:sub(1,1):upper()..k:sub(2)) if k2~=k then kind,v=get(h,k2) if kind=='m' then return function(_,...) return call(h,k2,...) end end end end
+  return v end
 MT.__newindex=function(t,k,v) set(rawget(t,'__h'),k,v) end
 MT.__tostring=function(t) local _,v=get(rawget(t,'__h'),'__tostring') return v end
 local function mkh(id) local t=cache[id] if not t then t=setmetatable({__h=id},MT) cache[id]=t end return t end
@@ -2719,6 +2722,16 @@ unpack=table.unpack table.getn=function(t) return #t end math.pow=function(a,b) 
 table.maxn=function(t) local m=0 for k in pairs(t) do if type(k)=='number' and k>m then m=k end end return m end
 local rep=string.rep string.rep=function(s,n,sep) if #s*(n>0 and n or 0)>1000000 then error('string.rep: result too large',2) end return rep(s,n,sep) end
 function loadstring(s,n) if type(s)~='string' then return nil,'string expected' end return load(s,n or '=loadstring','t',_G) end
+_G.Wait=wait _G.Spawn=_G.spawn _G.Delay=_G.delay
+local dbg=debug
+local function envIdx(f) local i=1 while true do local n=dbg.getupvalue(f,i) if n==nil then return nil end if n=='_ENV' then return i end i=i+1 end end
+function setfenv(f,t) if type(f)~='function' then error('setfenv: only functions are supported',2) end local i=envIdx(f) if i then dbg.upvaluejoin(f,i,function() return t end,1) end return f end
+function getfenv(f) if type(f)~='function' then return _G end local i=envIdx(f) if not i then return _G end local _,v=dbg.getupvalue(f,i) return v end
+local sf=string.format
+string.format=function(f,...) local a=table.pack(...) local n=0
+  for sp in tostring(f):gmatch('%%[^%a%%]*([%a%%])') do if sp~='%' then n=n+1 if (sp=='d' or sp=='i' or sp=='o' or sp=='x' or sp=='X' or sp=='c') and math.type(a[n])=='float' then local x=a[n] a[n]=x>=0 and fl(x) or -fl(-x) end end end
+  return sf(f,table.unpack(a,1,a.n)) end
+debug=nil
 return {mkh=mkh,v3=V3.new,c3=C3.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
 `;
 // host clock (os is not exposed to scripts)
@@ -2749,7 +2762,7 @@ return {Sig,wrap,
   function start(F){
     E=PBLua(F,{out:(m,e)=>out(m,e?1:0),newInstance});
     const cells=new WeakMap(),touch=new Set(),BODY={},SERV={},WSO={},PSO={},GAMEO={},CHARO={};
-    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();
+    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);
     const sigH=s=>E.wrap(s,SIG),SIG={methods:{Connect:(s,fn)=>{if(!fn||fn._fn===undefined)throw new Error('Connect expects a function');return E.wrap(s.connect(fn),CONN)}}},CONN={props:{Connected:{g:c=>c.on}},methods:{Disconnect:c=>{c.on=false}}};
     const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),sync=b=>{if(!b._pend)refresh(b)};
     function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;refresh(b);cells.set(b,c);c.b=b}
@@ -2779,12 +2792,12 @@ return {Sig,wrap,
       WalkSpeed:{g:()=>HUM.WalkSpeed,s:(o,v)=>{HUM.WalkSpeed=num(v,16)}},JumpPower:{g:()=>HUM.JumpPower,s:(o,v)=>{HUM.JumpPower=num(v,46)}},
       Health:{g:()=>HUM.Health,s:(o,v)=>{HUM.Health=Math.min(num(v,0),HUM.MaxHealth)}},MaxHealth:{g:()=>HUM.MaxHealth,s:(o,v)=>{HUM.MaxHealth=Math.max(1,num(v,100));HUM.Health=Math.min(HUM.Health,HUM.MaxHealth)}},
       HipHeight:{g:()=>HUM.HipHeight,s:(o,v)=>{HUM.HipHeight=num(v,0)}},AutoRotate:{g:()=>HUM.AutoRotate,s:(o,v)=>{HUM.AutoRotate=!!v}},PlatformStand:{g:()=>HUM.PlatformStand,s:(o,v)=>{HUM.PlatformStand=!!v}},Sit:{g:()=>HUM.Sit,s:(o,v)=>{HUM.Sit=!!v}}},
-      methods:{TakeDamage:(o,n)=>{HUM.TakeDamage(num(n,0))}}};
+      methods:{TakeDamage:(o,n)=>{if(!ffOn())HUM.TakeDamage(num(n,0))}}};
     const CP=['HumanoidRootPart','Head','Torso'],CHR={str:()=>meName,props:{Name:{g:()=>meName},ClassName:{g:()=>'Model'},Humanoid:{g:()=>E.wrap(HUM,HUMS)},HumanoidRootPart:{g:()=>bodyH('HumanoidRootPart')},Head:{g:()=>bodyH('Head')},Torso:{g:()=>bodyH('Torso')}},
-      methods:{FindFirstChild:(o,n)=>n==='Humanoid'?E.wrap(HUM,HUMS):CP.includes(n)?bodyH(n):null,GetChildren:()=>[E.wrap(HUM,HUMS),...CP.map(bodyH)]}};
+      methods:{FindFirstChild:(o,n)=>n==='Humanoid'?E.wrap(HUM,HUMS):n==='ForceField'?(()=>{const f=[...ffs].find(x=>x.on);return f?E.wrap(f,FFS):null})():CP.includes(n)?bodyH(n):null,GetChildren:()=>[E.wrap(HUM,HUMS),...CP.map(bodyH)]}};
     const BDY={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Part'},Parent:{g:()=>charH()},Position:{g:o=>v3(p.x,p.y+(o.n==='Head'?4.5:3),p.z)}}};
     const PLS={str:()=>'Players',props:{Name:{g:()=>'Players'},ClassName:{g:()=>'Players'},LocalPlayer:{g:()=>playerH(PL.me)},PlayerAdded:{g:()=>sigH(added)},PlayerRemoving:{g:()=>sigH(removing)}},
-      methods:{GetPlayers:()=>PlayersAPI.GetPlayers().map(playerH),FindFirstChild:(o,n)=>{const q=getPlayer(n);return q?playerH(q):null},GetPlayerFromCharacter:(o,c)=>c===CHARO?playerH(PL.me):null}};
+      methods:{GetPlayers:()=>joined?PlayersAPI.GetPlayers().map(playerH):[],FindFirstChild:(o,n)=>{const q=joined?getPlayer(n):null;return q?playerH(q):null},GetPlayerFromCharacter:(o,c)=>c===CHARO?playerH(PL.me):null}};
     const GAME={str:()=>'Game',props:{Name:{g:()=>'Game'},Players:{g:playersH},Workspace:{g:WSH}},methods:{GetService:(o,n)=>n==='Players'?playersH():n==='Workspace'?WSH():null}};
     const SVC={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Service'}}},OBJS={str:o=>o.nm,props:{Name:{g:o=>o.nm},ClassName:{g:o=>o.cls},Value:{g:o=>o.val}}};
     function parentOf(s){const k=s.par||'ServerScriptService';if(k==='Workspace')return WSH();
@@ -2792,13 +2805,14 @@ return {Sig,wrap,
       if(k[0]==='o'&&window.__OBJ){const o=window.__OBJ.find(x=>'o'+x.id===k);if(o)return E.wrap(o,OBJS)}
       return E.wrap(SERV[k]||(SERV[k]={n:k}),SVC)}
     const SCRS={str:s=>s.n,props:{Name:{g:s=>s.n},ClassName:{g:s=>s.t==='L'?'LocalScript':'Script'},Parent:{g:parentOf}}};
-    function newInstance(cls,parent){
+    const FFS={str:()=>'ForceField',props:{Name:{g:()=>'ForceField'},ClassName:{g:()=>'ForceField'},Parent:{g:f=>f.on?charH():null,s:(f,v)=>{f.on=(v===CHARO)}}},methods:{Destroy:f=>{f.on=false;ffs.delete(f)}}};
+    function newInstance(cls,parent){if(cls==='ForceField'){const f={on:false};ffs.add(f);return E.wrap(f,FFS)}
       if(cls==='Part'){const o={_pend:true,nm:'Part',x:0,y:5,z:0,sw:4,sh:1,sd:2,col:'#a3a2a5',anch:false,ghost:false},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
       if(['Folder','IntValue','NumberValue'].includes(cls))return instH(InstanceAPI.new(cls,parent instanceof Inst?parent:null));
       throw new Error('Instance.new: unsupported class "'+cls+'" (Part, Folder, IntValue, NumberValue)')}
     E.setGlobal('game',E.wrap(GAMEO,GAME));E.setGlobal('workspace',WSH());
     for(const s of SCR){if(s.t==='M')continue;E.run(s.code,s.n,E.wrap(s,SCRS))}
-    setTimeout(()=>{if(E)for(const q of PlayersAPI.GetPlayers())added.fire(playerH(q))},150);
+    setTimeout(()=>{if(E){joined=true;for(const q of PlayersAPI.GetPlayers())added.fire(playerH(q))}},150);
     let lh=HUM.Health;
     poll=setInterval(()=>{try{const now=performance.now();
       for(const c of touch){const b=c.b;if(b._pend||!c.sig.n)continue;
@@ -2809,6 +2823,22 @@ return {Sig,wrap,
     if(!F||!F.lua){out('Lua engine is not loaded (fengari-web could not be fetched)',1);return}
     try{start(F)}catch(e){out('Lua engine error: '+e.message,1)}};
   const _ct=clearTimers;clearTimers=function(){_ct();stop()};
+})();
+</script>
+<script>
+(function(){ // part21: keep scripts inside parts consistent
+  function fixUids(){
+    if(!window.__ukey)return;
+    const seen=new Set();
+    for(const b of boxes){if(!b._u)continue;
+      if(seen.has(b._u)){const old='b'+b._u;delete b._u;const nk=window.__ukey(b);          // duplicated part: new id + copies of its scripts
+        SCR.filter(s=>s.par===old).forEach(s=>SCR.push(Object.assign({},s,{par:nk})))}
+      else seen.add(b._u)}
+    const bk=new Set(boxes.filter(b=>b._u).map(b=>'b'+b._u)),ok=new Set((window.__OBJ||[]).map(o=>'o'+o.id));
+    for(const s of SCR){const k=s.par||'';if((/^b\d+$/.test(k)&&!bk.has(k))||(/^o\d+$/.test(k)&&!ok.has(k)))s.par='ServerScriptService'}}
+  const _c=commit;commit=function(){fixUids();return _c.apply(this,arguments)};
+  const _r=restore;restore=function(sn){_r(sn);fixUids()};
+  fixUids();
 })();
 </script>
 
