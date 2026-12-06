@@ -2641,6 +2641,7 @@ function pushJS(S,v){
     case 'number':if(Number.isInteger(v)&&Math.abs(v)<9e15)lua.lua_pushinteger(S,v);else lua.lua_pushnumber(S,v);return;
     case 'string':lua.lua_pushstring(S,tl(v));return}
   if(v.$h){lua.lua_rawgeti(S,REG,refs.mkh);lua.lua_pushinteger(S,v.$h);lua.lua_call(S,1,1);return}
+  if(v._t==='cf'){lua.lua_rawgeti(S,REG,refs.cf);lua.lua_pushnumber(S,v.x);lua.lua_pushnumber(S,v.y);lua.lua_pushnumber(S,v.z);lua.lua_call(S,3,1);return}
   if(v._t==='v3'||v._t==='c3'){lua.lua_rawgeti(S,REG,v._t==='v3'?refs.v3:refs.c3);if(v._t==='v3'){lua.lua_pushnumber(S,v.x);lua.lua_pushnumber(S,v.y);lua.lua_pushnumber(S,v.z)}else{lua.lua_pushnumber(S,v.r);lua.lua_pushnumber(S,v.g);lua.lua_pushnumber(S,v.b)}lua.lua_call(S,3,1);return}
   if(Array.isArray(v)){lua.lua_createtable(S,v.length,0);v.forEach((e,i)=>{pushJS(S,e);lua.lua_rawseti(S,-2,i+1)});return}
   lua.lua_pushnil(S)}
@@ -2655,7 +2656,7 @@ function toJS(S,i){i=lua.lua_absindex(S,i);
       const r=raw(S,i,'R'),g=raw(S,i,'G'),b=raw(S,i,'B');if(typeof r==='number'&&typeof g==='number'&&typeof b==='number')return {_t:'c3',r,g,b};
       const c=raw(S,i,'Color'),n=raw(S,i,'Name');if(c&&c._t==='c3')return {_t:'bc',name:n,c};return undefined}}
   return undefined}
-const guard=fn=>S=>{try{return fn(S)}catch(e){if(e&&e.constructor&&/LuaError|lua/i.test(e.constructor.name))throw e;lauxlib.luaL_error(S,tl(String(e&&e.message||e)))}};
+const guard=fn=>S=>{try{return fn(S)}catch(e){lauxlib.luaL_error(S,tl(String(e&&e.message||e)))}};
 const cget=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2)),V=k=>{lua.lua_pushstring(S,tl(k))};
   if(!h){V('v');lua.lua_pushnil(S);return 2}
   if(key==='__tostring'){V('v');pushJS(S,h.s.str?h.s.str(h.o):'Instance');return 2}
@@ -2663,9 +2664,9 @@ const cget=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostri
   if(h.s.methods&&h.s.methods[key]){V('m');lua.lua_pushnil(S);return 2}
   const v=h.s.index?h.s.index(h.o,key):undefined;V('v');pushJS(S,v);return 2});
 const cset=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2));const p=h&&h.s.props&&h.s.props[key];
-  if(!p||!p.s)lauxlib.luaL_error(S,tl('cannot set property "'+key+'"'));p.s(h.o,toJS(S,3));return 0});
+  if(!p||!p.s)throw new Error('cannot set property "'+key+'"'+(h&&h.s&&h.s.str?' of '+h.s.str(h.o):''));p.s(h.o,toJS(S,3));return 0});
 const ccall=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2)),n=lua.lua_gettop(S),a=[];for(let i=3;i<=n;i++)a.push(toJS(S,i));
-  const m=h&&h.s.methods&&h.s.methods[key];if(!m)lauxlib.luaL_error(S,tl('"'+key+'" is not a method'));pushJS(S,m(h.o,...a));return 1});
+  const m=h&&h.s.methods&&h.s.methods[key];if(!m)throw new Error('"'+key+'" is not a method');pushJS(S,m(h.o,...a));return 1});
 const cout=S=>{const n=lua.lua_gettop(S),a=[];for(let i=2;i<=n;i++)a.push(tj(lauxlib.luaL_tolstring(S,i))),lua.lua_pop(S,1);out(a.join('\t'),lua.lua_tointeger(S,1)===1);return 0};
 const cnew=guard(S=>{pushJS(S,host.newInstance(toJS(S,1),toJS(S,2)));return 1});
 const cspawn=S=>{const n=lua.lua_gettop(S),co=lua.lua_newthread(S);lua.lua_pop(S,1);lua.lua_xmove(S,co,n);defer(co,n-1,0);return 0};
@@ -2686,13 +2687,14 @@ local pb=__pb;__pb=nil
 local get,set,call,out,spawn,new=pb.get,pb.set,pb.call,pb.out,pb.spawn,pb.new
 local load,ts,fl,sr,ty=load,tostring,math.floor,string.rep,type
 local fmt,all
+local function unwrap(ok,...) if ok then return ... end local e=... if type(e)=='string' then e=e:gsub('^prelude:%d+: ','') end error(e,3) end
 local cache=setmetatable({},{__mode='v'})
 local MT={}
 local AL={remove='Destroy',Remove='Destroy',children='GetChildren',getChildren='GetChildren'}
-MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return call(h,k,...) end end
-  if v==nil and type(k)=='string' then local k2=AL[k] or (k:sub(1,1):upper()..k:sub(2)) if k2~=k then kind,v=get(h,k2) if kind=='m' then return function(_,...) return call(h,k2,...) end end end end
+MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return unwrap(pcall(call,h,k,...)) end end
+  if v==nil and type(k)=='string' then local k2=AL[k] or (k:sub(1,1):upper()..k:sub(2)) if k2~=k then kind,v=get(h,k2) if kind=='m' then return function(_,...) return unwrap(pcall(call,h,k2,...)) end end end end
   return v end
-MT.__newindex=function(t,k,v) set(rawget(t,'__h'),k,v) end
+MT.__newindex=function(t,k,v) unwrap(pcall(set,rawget(t,'__h'),k,v)) end
 MT.__tostring=function(t) local _,v=get(rawget(t,'__h'),'__tostring') return v end
 local function mkh(id) local t=cache[id] if not t then t=setmetatable({__h=id},MT) cache[id]=t end return t end
 local V3={}
@@ -2710,7 +2712,16 @@ local C3={} C3.__index=C3
 function C3.new(r,g,b) return setmetatable({R=r or 0,G=g or 0,B=b or 0},C3) end
 C3.__tostring=function(c) return fmt(c.R)..', '..fmt(c.G)..', '..fmt(c.B) end
 Color3={new=C3.new,fromRGB=function(r,g,b) return C3.new((r or 0)/255,(g or 0)/255,(b or 0)/255) end}
-local BC={['Bright red']={196,40,28},['Bright blue']={13,105,172},['Bright green']={75,151,75},['Bright yellow']={245,205,48},['White']={242,243,243},['Black']={27,42,53},['Medium stone grey']={163,162,165},['Really red']={255,0,0},['Really blue']={0,0,255},['Lime green']={0,255,0},['Hot pink']={255,102,204},['Bright orange']={218,133,65}}
+local CF={}
+CF.__index=function(t,k) local m=rawget(CF,k) if m then return m end if k=='Position' or k=='p' then return V3.new(t.X,t.Y,t.Z) end end
+function CF.new(x,y,z) if type(x)=='table' then return setmetatable({X=x.X or 0,Y=x.Y or 0,Z=x.Z or 0},CF) end return setmetatable({X=x or 0,Y=y or 0,Z=z or 0},CF) end
+CF.__mul=function(a,b) if getmetatable(b)==CF then return CF.new(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end return V3.new(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end
+CF.__add=function(a,b) return CF.new(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end
+CF.__sub=function(a,b) return CF.new(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
+CF.__eq=function(a,b) return a.X==b.X and a.Y==b.Y and a.Z==b.Z end
+CF.__tostring=function(a) return fmt(a.X)..', '..fmt(a.Y)..', '..fmt(a.Z) end
+CFrame={new=CF.new,Angles=function() return CF.new(0,0,0) end,identity=CF.new(0,0,0)}
+local BC={['Bright red']={196,40,28},['Bright blue']={13,105,172},['Bright green']={75,151,75},['Bright yellow']={245,205,48},['White']={242,243,243},['Black']={27,42,53},['Medium stone grey']={163,162,165},['Really red']={255,0,0},['Really blue']={0,0,255},['Lime green']={0,255,0},['Hot pink']={255,102,204},['Bright orange']={218,133,65},['Institutional white']={248,248,248},['Really black']={17,17,17},['Dark stone grey']={99,95,98},['Light stone grey']={229,228,223},['Deep blue']={33,84,185},['Navy blue']={0,32,96},['Earth green']={39,70,45},['Reddish brown']={105,64,40},['Brown']={124,92,70},['Bright violet']={107,50,124},['Pastel blue']={128,187,219},['Teal']={18,238,212},['Magenta']={170,0,170},['Bright yellow']={245,205,48},['Cyan']={4,175,236},['Sand red']={149,121,119},['Bright bluish green']={0,143,156}}
 BrickColor={new=function(n) local c=BC[n] or BC['Medium stone grey'] return {Name=BC[n] and n or 'Medium stone grey',Color=Color3.fromRGB(c[1],c[2],c[3])} end}
 function fmt(v) if math.type(v)=='float' and v==fl(v) and math.abs(v)<1e15 then return string.format('%d',v) end return ts(v) end
 function all(...) local a={} for i=1,select('#',...) do a[i]=fmt((select(i,...))) end return table.concat(a,'\\t') end
@@ -2723,7 +2734,7 @@ local task={wait=wait,spawn=function(f,...) spawn(f,...) end,defer=function(f,..
 task.delay=function(t,f,...) local a=table.pack(...) spawn(function() wait(t) f(table.unpack(a,1,a.n)) end) end
 _G.task=task _G.spawn=function(f,...) spawn(f,...) end _G.delay=task.delay
 function tick() return os_clock() end function time() return os_clock() end
-Instance={new=function(c,p) return new(c,p) end}
+Instance={new=function(c,p) return unwrap(pcall(new,c,p)) end}
 unpack=table.unpack table.getn=function(t) return #t end math.pow=function(a,b) return a^b end math.mod=math.fmod string.gfind=string.gmatch
 table.maxn=function(t) local m=0 for k in pairs(t) do if type(k)=='number' and k>m then m=k end end return m end
 local rep=string.rep string.rep=function(s,n,sep) if #s*(n>0 and n or 0)>1000000 then error('string.rep: result too large',2) end return rep(s,n,sep) end
@@ -2738,13 +2749,13 @@ string.format=function(f,...) local a=table.pack(...) local n=0
   for sp in tostring(f):gmatch('%%[^%a%%]*([%a%%])') do if sp~='%' then n=n+1 if (sp=='d' or sp=='i' or sp=='o' or sp=='x' or sp=='X' or sp=='c') and math.type(a[n])=='float' then local x=a[n] a[n]=x>=0 and fl(x) or -fl(-x) end end end
   return sf(f,table.unpack(a,1,a.n)) end
 debug=nil
-return {mkh=mkh,v3=V3.new,c3=C3.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
+return {mkh=mkh,v3=V3.new,c3=C3.new,cf=CF.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
 `;
 // host clock (os is not exposed to scripts)
 lua.lua_pushjsfunction(L,S=>{lua.lua_pushnumber(S,performance.now()/1000);return 1});lua.lua_setglobal(L,tl('os_clock'));
 lua.lua_createtable(L,0,6);for(const [k,f] of [['get',cget],['set',cset],['call',ccall],['out',cout],['spawn',cspawn],['new',cnew]]){lua.lua_pushjsfunction(L,f);lua.lua_setfield(L,-2,tl(k))}lua.lua_setglobal(L,tl('__pb'));
 if(lauxlib.luaL_loadbuffer(L,tl(PRELUDE),PRELUDE.length,tl('=prelude'))!==lua.LUA_OK||lua.lua_pcall(L,0,1,0)!==lua.LUA_OK)throw new Error('Lua prelude failed: '+tj(lua.lua_tostring(L,-1)));
-for(const k of ['mkh','v3','c3','env']){lua.lua_getfield(L,-1,tl(k));refs[k]=lauxlib.luaL_ref(L,REG)}lua.lua_pop(L,1);
+for(const k of ['mkh','v3','c3','cf','env']){lua.lua_getfield(L,-1,tl(k));refs[k]=lauxlib.luaL_ref(L,REG)}lua.lua_pop(L,1);
 for(const k of ['dofile','loadfile','load','collectgarbage','os_clock','rawequal']){lua.lua_pushnil(L);lua.lua_setglobal(L,tl(k))}
 return {Sig,wrap,
   setGlobal(n,v){pushJS(L,v);lua.lua_setglobal(L,tl(n))},
@@ -2770,18 +2781,19 @@ return {Sig,wrap,
     const cells=new WeakMap(),touch=new Set(),BODY={},SERV={},WSO={},PSO={},GAMEO={},CHARO={};
     const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false,made=0;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);
     const sigH=s=>E.wrap(s,SIG),SIG={methods:{Connect:(s,fn)=>{if(!fn||fn._fn===undefined)throw new Error('Connect expects a function');return E.wrap(s.connect(fn),CONN)}}},CONN={props:{Connected:{g:c=>c.on}},methods:{Disconnect:c=>{c.on=false}}};
-    const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),sync=b=>{if(!b._pend)refresh(b)};
-    function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;refresh(b);cells.set(b,c);c.b=b}
+    const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),look=b=>{b.m.material=mkMats(b.col,b.sw,b.sd,b.mat,b.surf,false);const op=1-Math.max(0,Math.min(1,b.tr||0));for(const m of b.m.material){m.opacity=op;m.transparent=op<1}},sync=b=>{if(b._pend)return;refresh(b);if(b._vis)look(b)};
+    function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;b.tr=o.tr;b._vis=o._vis;refresh(b);if(b._vis)look(b);cells.set(b,c);c.b=b}
     function destroy(c){const b=c.b;if(b._pend)return;scene.remove(b.m);const i=boxes.indexOf(b);if(i>0)boxes.splice(i,1);touch.delete(c);c.b={_pend:true,nm:b.nm,x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,anch:b.anch,ghost:b.ghost}}
     const WSH=()=>E.wrap(WSO,WSS),charH=()=>E.wrap(CHARO,CHR),bodyH=n=>E.wrap(BODY[n]||(BODY[n]={n}),BDY),playersH=()=>E.wrap(PSO,PLS);
     const byName=n=>boxes.find(x=>x.nm===n);
     const PART={str:c=>c.b.nm,props:{
       Name:{g:c=>c.b.nm,s:(c,v)=>{c.b.nm=String(v).slice(0,40)}},ClassName:{g:()=>'Part'},
       Position:{g:c=>v3(c.b.x,c.b.y,c.b.z),s:(c,v)=>{if(!v||v._t!=='v3')throw new Error('Position expects a Vector3');Object.assign(c.b,{x:v.x,y:v.y,z:v.z});if(!c.b._pend)placePart(c.b)}},
+      CFrame:{g:c=>({_t:'cf',x:c.b.x,y:c.b.y,z:c.b.z}),s:(c,v)=>{if(!v||v._t!=='v3')throw new Error('CFrame expects a CFrame');Object.assign(c.b,{x:v.x,y:v.y,z:v.z});if(!c.b._pend)placePart(c.b)}},
       Size:{g:c=>v3(c.b.sw,c.b.sh,c.b.sd),s:(c,v)=>{if(!v||v._t!=='v3')throw new Error('Size expects a Vector3');const k=n=>Math.max(.2,Math.min(2048,num(n,1)));c.b.sw=k(v.x);c.b.sh=k(v.y);c.b.sd=k(v.z);sync(c.b)}},
       Color:{g:c=>h2c(c.b.col),s:(c,v)=>{if(!v||v._t!=='c3')throw new Error('Color expects a Color3');c.b.col=c2h(v);sync(c.b)}},
       BrickColor:{g:()=>undefined,s:(c,v)=>{if(!v||v._t!=='bc')throw new Error('BrickColor expects a BrickColor');c.b.col=c2h(v.c);sync(c.b)}},
-      Anchored:{g:c=>!!c.b.anch,s:(c,v)=>{c.b.anch=!!v}},CanCollide:{g:c=>!c.b.ghost,s:(c,v)=>{c.b.ghost=!v;sync(c.b)}},
+      Anchored:{g:c=>!!c.b.anch,s:(c,v)=>{c.b.anch=!!v}},CanCollide:{g:c=>!c.b.ghost,s:(c,v)=>{c.b.ghost=!v;c.b._vis=1;sync(c.b)}},Transparency:{g:c=>c.b.tr||0,s:(c,v)=>{c.b.tr=Math.max(0,Math.min(1,num(v,0)));c.b._vis=1;sync(c.b)}},...Object.fromEntries(['Material','Reflectance','TopSurface','BottomSurface','LeftSurface','RightSurface','FrontSurface','BackSurface','CastShadow','Locked','Massless','CanTouch','Shape','Orientation','Rotation','Velocity','RotVelocity','AssemblyLinearVelocity','AssemblyAngularVelocity','CollisionGroupId','Archivable','CanQuery'].map(k=>[k,{g:c=>(c.misc||{})[k],s:(c,v)=>{(c.misc||(c.misc={}))[k]=v}}])),
       Parent:{g:c=>c.b._pend?null:WSH(),s:(c,v)=>{if(v===WSO)attach(c);else if(v==null)destroy(c);else throw new Error('Parent must be workspace or nil')}},
       Touched:{g:c=>{touch.add(c);return sigH(c.sig)}}},methods:{Destroy:c=>{destroy(c)},GetChildren:()=>[]}};
     const WSS={str:()=>'Workspace',props:{Name:{g:()=>'Workspace'},ClassName:{g:()=>'Workspace'}},
@@ -2801,7 +2813,8 @@ return {Sig,wrap,
       methods:{TakeDamage:(o,n)=>{if(!ffOn())HUM.TakeDamage(num(n,0))}}};
     const CP=['HumanoidRootPart','Head','Torso'],CHR={str:()=>meName,props:{Name:{g:()=>meName},ClassName:{g:()=>'Model'},Humanoid:{g:()=>E.wrap(HUM,HUMS)},HumanoidRootPart:{g:()=>bodyH('HumanoidRootPart')},Head:{g:()=>bodyH('Head')},Torso:{g:()=>bodyH('Torso')}},
       methods:{FindFirstChild:(o,n)=>n==='Humanoid'?E.wrap(HUM,HUMS):n==='ForceField'?(()=>{const f=[...ffs].find(x=>x.on);return f?E.wrap(f,FFS):null})():CP.includes(n)?bodyH(n):null,GetChildren:()=>[E.wrap(HUM,HUMS),...CP.map(bodyH)]}};
-    const BDY={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Part'},Parent:{g:()=>charH()},Position:{g:o=>v3(p.x,p.y+(o.n==='Head'?4.5:3),p.z)}}};
+    const tele=(o,v)=>{if(!v||v._t!=='v3')throw new Error('Position expects a Vector3');if(window.__dead)return;p.x=v.x;p.y=v.y-(o.n==='Head'?4.5:3);p.z=v.z;p.vy=0};
+    const BDY={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Part'},Parent:{g:()=>charH()},Position:{g:o=>v3(p.x,p.y+(o.n==='Head'?4.5:3),p.z),s:(o,v)=>tele(o,v)},CFrame:{g:o=>({_t:'cf',x:p.x,y:p.y+(o.n==='Head'?4.5:3),z:p.z}),s:(o,v)=>tele(o,v)},Velocity:{g:()=>v3(p.vx||0,p.vy||0,p.vz||0),s:(o,v)=>{if(!v||v._t!=='v3')throw new Error('Velocity expects a Vector3');p.vx=v.x;p.vy=v.y;p.vz=v.z}}}};
     const PLS={str:()=>'Players',props:{Name:{g:()=>'Players'},ClassName:{g:()=>'Players'},LocalPlayer:{g:()=>playerH(PL.me)},PlayerAdded:{g:()=>sigH(added)},PlayerRemoving:{g:()=>sigH(removing)},RespawnTime:{g:()=>window.__respawnT,s:(o,v)=>{window.__respawnT=Math.max(0,Math.min(60,num(v,3.5)))}}},
       methods:{GetPlayers:()=>joined?PlayersAPI.GetPlayers().map(playerH):[],FindFirstChild:(o,n)=>{const q=joined?getPlayer(n):null;return q?playerH(q):null},GetPlayerFromCharacter:(o,c)=>c===CHARO?playerH(PL.me):null}};
     const GAME={str:()=>'Game',props:{Name:{g:()=>'Game'},Players:{g:playersH},Workspace:{g:WSH}},methods:{GetService:(o,n)=>n==='Players'?playersH():n==='Workspace'?WSH():null}};
@@ -2998,6 +3011,62 @@ return {Sig,wrap,
   const _aa=authApply;authApply=function(u,f){_aa(u,f);setTimeout(frLoad,1800)};
   const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user)FR={friends:[],incoming:[],outgoing:[]}};
   setInterval(()=>{if(!document.hidden)frLoad()},20000);setTimeout(frLoad,2500);
+})();
+</script>
+<script>
+(function(){ // part31: Studio handles
+  const AX=[['x',new THREE.Vector3(1,0,0),0xff3030],['y',new THREE.Vector3(0,1,0),0x30dd30],['z',new THREE.Vector3(0,0,1),0x3060ff]],DIM={x:'sw',y:'sh',z:'sd'},KEYS=['x','y','z'],DK=['sw','sh','sd'];
+  const grp=new THREE.Group(),hs=[];grp.visible=false;scene.add(grp);
+  const mat=c=>new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,opacity:.95});
+  const Y=new THREE.Vector3(0,1,0);
+  for(const [ax,v,c] of AX)for(const sg of [1,-1]){
+    const dir=v.clone().multiplyScalar(sg);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.38,1.1,14),mat(c));cone.quaternion.setFromUnitVectors(Y,dir);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.3,14,10),mat(c));
+    for(const [m,kind] of [[cone,'move'],[ball,'scale']]){m.renderOrder=20;m.visible=false;m.userData={kind,ax,sg,dir:v};grp.add(m);hs.push(m)}}
+  for(const [ax,v,c] of AX){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.07,8,56),mat(c));r.renderOrder=20;r.visible=false;
+    if(ax==='x')r.rotation.y=Math.PI/2;else if(ax==='y')r.rotation.x=Math.PI/2;r.userData={kind:'rotate',ax,sg:1,dir:v};grp.add(r);hs.push(r)}
+  const ctr=()=>{const mn=new THREE.Vector3(1e9,1e9,1e9),mx=new THREE.Vector3(-1e9,-1e9,-1e9);
+    for(const b of S){mn.x=Math.min(mn.x,b.a);mx.x=Math.max(mx.x,b.b);mn.y=Math.min(mn.y,b.c);mx.y=Math.max(mx.y,b.d);mn.z=Math.min(mn.z,b.e);mx.z=Math.max(mx.z,b.f)}
+    return {c:mn.clone().add(mx).multiplyScalar(.5),h:mx.clone().sub(mn).multiplyScalar(.5)}};
+  const on=()=>studio&&S.length&&(tool==='move'||tool==='scale'||tool==='rotate');
+  function update(){
+    if(!on()){grp.visible=false;return}
+    grp.visible=true;const {c,h}=ctr(),k=Math.max(.25,camera.position.distanceTo(c)*.06),R=Math.max(h.x,h.y,h.z)+1.8*k;
+    for(const m of hs){const u=m.userData,show=u.kind===tool;m.visible=show;if(!show)continue;
+      if(u.kind==='rotate'){m.position.copy(c);m.scale.setScalar(R)}
+      else{const half=h[u.ax],off=u.kind==='move'?half+1.1*k:half;m.position.copy(c).addScaledVector(u.dir,u.sg*off);m.scale.setScalar(k)}}}
+  const _r=renderer.render;renderer.render=function(a,b){try{update()}catch(e){}return _r.call(this,a,b)};
+  // ray / axis-line closest parameter
+  function tAlong(ray,o,d){const r=ray.origin.clone().sub(o),a=ray.direction.dot(ray.direction),b=ray.direction.dot(d),c=d.dot(d),dd=ray.direction.dot(r),e=d.dot(r),den=a*c-b*b;return Math.abs(den)<1e-6?0:(a*e-b*dd)/den}
+  let hd=null;
+  const _pp=pickPart;pickPart=function(e){
+    if(on()){rc.setFromCamera(ndc(e),camera);const hit=rc.intersectObjects(hs.filter(m=>m.visible),false)[0];
+      if(hit){const u=hit.object.userData,{c}=ctr();hd={u,o:c.clone(),axis:u.dir.clone(),t0:tAlong(rc.ray,c,u.dir),applied:0,acc:0,prev:null,
+        st:S.map(q=>({q,x:q.x,y:q.y,z:q.z,sw:q.sw,sh:q.sh,sd:q.sd}))};moving=true;sel=S[0];return}}
+    _pp(e);if(tool==='scale'||tool==='rotate')moving=false};
+  const ang=(ax,v)=>{const i=KEYS.indexOf(ax),p=KEYS[(i+1)%3],q=KEYS[(i+2)%3];return Math.atan2(v[q],v[p])};
+  function rot(ax,dir,c){const i=KEYS.indexOf(ax),p=KEYS[(i+1)%3],q=KEYS[(i+2)%3],dp=DK[(i+1)%3],dq=DK[(i+2)%3];
+    for(const x of S){if(S.length>1){const rp=x[p]-c[p],rq=x[q]-c[q];if(dir>0){x[p]=c[p]-rq;x[q]=c[q]+rp}else{x[p]=c[p]+rq;x[q]=c[q]-rp}}
+      const t=x[dp];x[dp]=x[dq];x[dq]=t;refresh(x)}}
+  const _dm=dragMove;dragMove=function(e){
+    if(!hd)return _dm(e);
+    rc.setFromCamera(ndc(e),camera);const u=hd.u;
+    if(u.kind==='rotate'){const pl=new THREE.Plane(hd.axis,-hd.axis.dot(hd.o)),v=new THREE.Vector3();if(!rc.ray.intersectPlane(pl,v))return;
+      const a=ang(u.ax,v.sub(hd.o));if(hd.prev===null){hd.prev=a;return}
+      let d=a-hd.prev;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;hd.prev=a;hd.acc+=d;
+      const {c}=ctr();while(hd.acc>=Math.PI/4){rot(u.ax,1,c);hd.acc-=Math.PI/2}while(hd.acc<=-Math.PI/4){rot(u.ax,-1,c);hd.acc+=Math.PI/2}syncProps();return}
+    const t=tAlong(rc.ray,hd.o,hd.axis);
+    if(u.kind==='move'){const d=snapv(t-hd.t0);if(d===hd.applied)return;const inc=d-hd.applied;
+      if(coll&&u.ax!=='y'&&S.some(q=>collides(q,u.ax==='x'?inc:0,u.ax==='z'?inc:0)))return;
+      S.forEach(q=>{q[u.ax]+=inc;placePart(q)});hd.applied=d;syncProps();return}
+    const d=snapv((t-hd.t0)*u.sg);if(d===hd.applied)return;hd.applied=d;
+    for(const s0 of hd.st){const dim=DIM[u.ax],nd=Math.max(.2,s0[dim]+d),dl=nd-s0[dim];s0.q[dim]=nd;s0.q[u.ax]=s0[u.ax]+u.sg*dl/2;refresh(s0.q)}
+    syncProps()};
+  addEventListener('pointerup',()=>{hd=null});
+  // shortcuts 1-4
+  addEventListener('keydown',e=>{if(!studio||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName))return;
+    const t={Digit1:'sel',Digit2:'move',Digit3:'scale',Digit4:'rotate'}[e.code];if(!t)return;e.preventDefault();e.stopImmediatePropagation();setTool(t)},true);
 })();
 </script>
 
