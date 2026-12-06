@@ -2316,37 +2316,40 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const VB='<svg class="vb" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#ffc800"/><path d="M6.8 12.6l3.4 3.4 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const vc=new Map();let VCOL=null,vTimer=null;
   const isV=r=>!!(r&&(r.verified===true||r.is_verified===true));
+  const VA='<svg class="vb" viewBox="0 0 24 24" aria-label="Admin"><circle cx="12" cy="12" r="11" fill="#e5484d"/><path d="M12 4.8l5.2 2v4.6c0 3.2-2.2 5.6-5.2 7-3-1.4-5.2-3.8-5.2-7V6.8z" fill="#fff"/></svg>',
+    VO='<svg class="vb" viewBox="0 0 24 24" aria-label="Owner"><circle cx="12" cy="12" r="11" fill="#7c4dff"/><path d="M5.6 16.8L4.8 8.6l4.2 3.4L12 6.6l3 5.4 4.2-3.4-.8 8.2z" fill="#fff"/></svg>';
+  const bdg=r=>r?(r.role==='owner'?VO:r.role==='admin'?VA:isV(r)?VB:''):'';
   async function prof(ids,no){
     const r=await dbRpc('poliblocks_profiles',{p_ids:ids&&ids.length?ids:null,p_no:no==null?null:Number(no)});
     if(r.error||r.offline){console.warn('[PoliBlocks] poliblocks_profiles failed:',r.error&&r.error.message||'offline');return []}
     return Array.isArray(r.data)?r.data:[]}
   const strip=el=>el&&el.querySelectorAll('.vb').forEach(x=>x.remove());
   function decorSelf(){
-    const on=!!(acct.user&&acct.verified);
-    for(const id of ['hwho','hudName']){const el=document.getElementById(id);if(!el)continue;strip(el);if(on)el.insertAdjacentHTML('beforeend',VB)}}
+    const on=!!(acct.user&&acct.badge);
+    for(const id of ['hwho','hudName']){const el=document.getElementById(id);if(!el)continue;strip(el);if(on)el.insertAdjacentHTML('beforeend',acct.badge)}}
   async function profLoad(){
     if(!acct.user)return;const r=(await prof([acct.uid],null))[0];
-    acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);console.info('[PoliBlocks] profile row for',acct.uid,'->',r||'(no row found)','verified:',acct.verified);decorSelf()}
+    acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);acct.badge=bdg(r);console.info('[PoliBlocks] profile row for',acct.uid,'->',r||'(no row found)','verified:',acct.verified);decorSelf()}
   function queueV(uids){const m=uids.filter(u=>u&&!vc.has(u));if(!m.length)return;m.forEach(u=>vc.set(u,false));
-    clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await prof(m,null);rows.forEach(r=>vc.set(r.id,isV(r)));try{rebuildPlist()}catch(e){}},50)}
+    clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await prof(m,null);rows.forEach(r=>vc.set(r.id,bdg(r)));try{rebuildPlist()}catch(e){}},50)}
   // wrappers (function declarations in the main script are re-bound here)
   const _aa=authApply;authApply=function(u,f){_aa(u,f);acctSync().then(profLoad).catch(()=>{})};
-  const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user){acct.verified=false;acct.no=null}decorSelf()};
+  const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user){acct.verified=false;acct.badge='';acct.no=null}decorSelf()};
   const _sn=setNick;setNick=function(n){_sn(n);decorSelf()};
   const _rp=rebuildPlist;rebuildPlist=function(){_rp();try{
     const pl=document.getElementById('plist'),need=[];
-    for(const d of pl.children){let ok=false;
-      if(d.classList.contains('me'))ok=!!(acct.user&&acct.verified);
-      else if(d.dataset.mp){const r=remotes.get(d.dataset.mp);if(r&&r.uid){ok=vc.get(r.uid)===true;if(!vc.has(r.uid))need.push(r.uid)}}
-      if(ok&&d.firstChild&&!d.querySelector('.vb'))d.firstChild.insertAdjacentHTML('beforeend',VB)}
+    for(const d of pl.children){let ok='';
+      if(d.classList.contains('me'))ok=acct.user?(acct.badge||''):'';
+      else if(d.dataset.mp){const r=remotes.get(d.dataset.mp);if(r&&r.uid){ok=vc.get(r.uid)||'';if(!vc.has(r.uid))need.push(r.uid)}}
+      if(ok&&d.firstChild&&!d.querySelector('.vb'))d.firstChild.insertAdjacentHTML('beforeend',ok)}
     queueV(need)}catch(e){}};
   const _ac=addChat;addChat=function(n,t){_ac(n,t);try{
-    let ok=false;if(n===meName)ok=!!(acct.user&&acct.verified);else{const r=[...remotes.values()].find(x=>x.nick===n);if(r&&r.uid){ok=vc.get(r.uid)===true;queueV([r.uid])}}
-    const last=logEl.lastElementChild;if(ok&&last){const el=last.querySelector('.cn')||last.firstElementChild;if(el&&!el.querySelector('.vb'))el.insertAdjacentHTML('beforeend',VB)}}catch(e){}};
+    let ok='';if(n===meName)ok=acct.user?(acct.badge||''):'';else{const r=[...remotes.values()].find(x=>x.nick===n);if(r&&r.uid){ok=vc.get(r.uid)||'';queueV([r.uid])}}
+    const last=logEl.lastElementChild;if(ok&&last){const el=last.querySelector('.cn')||last.firstElementChild;if(el&&!el.querySelector('.vb'))el.insertAdjacentHTML('beforeend',ok)}}catch(e){}};
   const _rc=renderCommunity;renderCommunity=function(){_rc();try{
     const items=community.items.filter(w=>w&&w.owner_id);queueV(items.map(w=>w.owner_id));
-    setTimeout(()=>{for(const w of items){if(vc.get(w.owner_id)!==true||!w.owner_name)continue;
-      document.querySelectorAll('#hcomm .wb').forEach(b=>{if(b.textContent.includes(w.owner_name)&&!b.querySelector('.vb')){const t=b.querySelector('small')||b;t.insertAdjacentHTML('beforeend',VB)}})}},600)}catch(e){}};
+    setTimeout(()=>{for(const w of items){if(!vc.get(w.owner_id)||!w.owner_name)continue;
+      document.querySelectorAll('#hcomm .wb').forEach(b=>{if(b.textContent.includes(w.owner_name)&&!b.querySelector('.vb')){const t=b.querySelector('small')||b;t.insertAdjacentHTML('beforeend',vc.get(w.owner_id))}})}},600)}catch(e){}};
   async function showProfile(no){
     let rows;
     if(no==='me'||!no){if(!acct.user){showAuthModal('login');return}
@@ -2355,7 +2358,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     const r=rows[0];
     if(!r){modal('Profile','<p>'+(no==='me'||!no?'Profile unavailable (member data not set up yet).':'Member #'+esc(no)+' was not found.')+'</p>');return}
     const nm=r.nickname||(acct.user&&r.id===acct.uid?acct.user.name:'Player');
-    modal('Profile','<h3 style="margin:0 0 6px">'+esc(nm)+(isV(r)?VB:'')+'</h3><div>Member #'+esc(r.member_no==null?'-':r.member_no)+'</div>')}
+    modal('Profile','<h3 style="margin:0 0 6px">'+esc(nm)+bdg(r)+'</h3><div>Member #'+esc(r.member_no==null?'-':r.member_no)+'</div>')}
   // ---- hash routing ----
   let hsFlag=false;const setHash=h=>{if(location.hash!==h){hsFlag=true;location.hash=h}};
   const markNav=h=>document.querySelectorAll('#hnav a.hn').forEach(a=>a.classList.toggle('on',a.dataset.h===h));
