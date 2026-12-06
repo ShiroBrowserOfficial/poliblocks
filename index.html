@@ -437,7 +437,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 <script>window.SPS={HealthDisplayDistance:100,NameDisplayDistance:100,CameraMaxZoomDistance:400,CameraMinZoomDistance:0.5,CameraMode:'Classic',DevCameraOcclusionMode:'Zoom',DevComputerCameraMovementMode:'UserChoice',DevTouchCameraMovementMode:'UserChoice'};</script>
 <script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js" integrity="sha384-aqYZ5bBpWDOXcXQUTRXOLnaFjrqrMw1BiHjk/1cz75A3ytQtdNkW1QfTe7kTlLR6" crossorigin="anonymous"></script>
 <script src="filter_words.js" onerror="void 0"></script>
-<script>(function(){const q=new URLSearchParams(location.search),a=q.get('app'),h=document.documentElement.classList;if(a==='player'||a==='studio')h.add('app-'+a);if(q.get('launcher')==='electron'&&q.get('action')==='exit'){h.add('app-exit');try{window.close()}catch(e){}}})();</script>
+<script>window.__L0={s:location.search,h:location.hash};(function(){const q=new URLSearchParams(location.search),a=q.get('app'),h=document.documentElement.classList;if(a==='player'||a==='studio')h.add('app-'+a);if(q.get('launcher')==='electron'&&q.get('action')==='exit'){h.add('app-exit');try{window.close()}catch(e){}}})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -1708,7 +1708,7 @@ const WSCHEMAS=[
 let wSch=0,loadingWorld=false,curCustomId=null;
 const isColErr=e=>!!e&&(e.code==='42703'||e.code==='PGRST204'||e.code==='42501'||/column|does not exist|could not find/i.test(String(e.message||'')));
 function showLoading(on){const el=document.getElementById('loadov');if(el)el.style.display=on?'flex':'none'}
-function discardLoadedWorld(){pendingCustom=null;curCustomId=null}   // temporary map data lives only in memory; the DB row is never touched
+function discardLoadedWorld(){if(curCustomId)SCR=[];pendingCustom=null;curCustomId=null}   // temporary map data lives only in memory; the DB row is never touched
 addEventListener('pagehide',()=>{try{if(curCustomId)clearWorld();discardLoadedWorld()}catch(e){}});
 async function loadCommunity(){
   if(acct.banned)return;
@@ -1743,7 +1743,7 @@ async function playCommunity(w,btn){
     raw=r.data[sc.map];r.data=null;
     if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(e){throw new Error('bad')}}
     if(JSON.stringify(raw).length>700000)throw new Error('big');
-    clean=sanitizeWorld(raw);if(!clean)throw new Error('bad');
+    clean=sanitizeWorld(raw,true);if(!clean)throw new Error('bad');
     raw=null;
     startPlay('u:'+w.id,{custom:clean,title:w.title,owner:w.owner});
   }catch(e){commNote('⚠ このワールドを読み込めませんでした。時間をおいて再度お試しください。')}
@@ -2104,7 +2104,7 @@ function setMode(m){
   document.getElementById('home').style.display=m==='home'?'block':'none'}
 
 function showHome(){
-  mpLeave();discardLoadedWorld();buildWorld('meadow');
+  try{clearTimers()}catch(e){}mpLeave();discardLoadedWorld();buildWorld('meadow');
   toggleMenu(false);document.getElementById('modal').style.display='none';
   yaw=0.6;pitch=0.35;dist=18;setMode('home');
   document.getElementById('home').scrollTop=0;
@@ -2113,6 +2113,7 @@ function showHome(){
 
 function startPlay(id,opts){
   if(acct.banned)return;
+  try{clearTimers()}catch(e){}if(curCustomId)SCR=[];
   setNick(acct.user?acct.user.name:getGuestName());savePrefs();
   curCustomId=String(id).indexOf('u:')===0?id:null;
   if(curCustomId)pendingCustom=(opts&&opts.custom)||null;
@@ -2122,7 +2123,8 @@ function startPlay(id,opts){
   const ja=w?w.ja:String((opts&&opts.title)||'PoliBlocks'),en=w?w.en:(opts&&opts.owner?'by '+opts.owner:'');
   sys('ようこそ「'+ja+'」へ！ Welcome to PoliBlocks!');
   flashMsg(esc(ja)+'<br><span style="font-size:15px">'+esc(en)+'</span>',1800);
-  acctRecheck()}
+  acctRecheck();
+  if(curCustomId&&SCR.length){sys(window.LANG==='ja'?'このワールドにはスクリプト(Lua)が含まれています。':'This world contains Lua scripts.');runScripts()}}
 
 function startStudio(){
   if(acct.banned)return;
@@ -2367,7 +2369,10 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   function toHome(){if(appMode==='studio'){try{closeStudioState()}catch(e){}}if(appMode!=='home')showHome()}
   function applyHash(){
     const m=location.hash.replace(/^#\/?/,'').split('/'),r=m[0]||'home';
-    if(r==='games'&&WORLDS.some(w=>w.id===m[1])){if(appMode!=='play')startPlay(m[1]);return}
+    if(r==='games'){let gid='';try{gid=decodeURIComponent(m[1]||'')}catch(e){}
+      if(WORLDS.some(w=>w.id===gid)){if(appMode!=='play')startPlay(gid);return}
+      if(/^u:[0-9a-f-]{36}$/i.test(gid)){if(window.poliblocksLaunch&&appMode!=='play')window.poliblocksLaunch('#/games/'+gid);return}   // community world: loaded by the launch handler
+      return}
     if(r==='studio'){if(appMode==='home')startStudio();return}
     toHome();markNav(['profile','friends','settings','about'].includes(r)?r:'home');
     if(r==='settings')showSettings();
@@ -2763,7 +2768,7 @@ return {Sig,wrap,
   function start(F){
     E=PBLua(F,{out:(m,e)=>out(m,e?1:0),newInstance});
     const cells=new WeakMap(),touch=new Set(),BODY={},SERV={},WSO={},PSO={},GAMEO={},CHARO={};
-    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);
+    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false,made=0;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);
     const sigH=s=>E.wrap(s,SIG),SIG={methods:{Connect:(s,fn)=>{if(!fn||fn._fn===undefined)throw new Error('Connect expects a function');return E.wrap(s.connect(fn),CONN)}}},CONN={props:{Connected:{g:c=>c.on}},methods:{Disconnect:c=>{c.on=false}}};
     const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),sync=b=>{if(!b._pend)refresh(b)};
     function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;refresh(b);cells.set(b,c);c.b=b}
@@ -2808,7 +2813,7 @@ return {Sig,wrap,
     const SCRS={str:s=>s.n,props:{Name:{g:s=>s.n},ClassName:{g:s=>s.t==='L'?'LocalScript':'Script'},Parent:{g:parentOf}}};
     const FFS={str:()=>'ForceField',props:{Name:{g:()=>'ForceField'},ClassName:{g:()=>'ForceField'},Parent:{g:f=>f.on?charH():null,s:(f,v)=>{f.on=(v===CHARO)}}},methods:{Destroy:f=>{f.on=false;ffs.delete(f)}}};
     function newInstance(cls,parent){if(cls==='ForceField'){const f={on:false};ffs.add(f);return E.wrap(f,FFS)}
-      if(cls==='Part'){const o={_pend:true,nm:'Part',x:0,y:5,z:0,sw:4,sh:1,sd:2,col:'#a3a2a5',anch:false,ghost:false},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
+      if(cls==='Part'){if(++made>300)throw new Error('Part limit (300) reached');const o={_pend:true,nm:'Part',x:0,y:5,z:0,sw:4,sh:1,sd:2,col:'#a3a2a5',anch:false,ghost:false},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
       if(['Folder','IntValue','NumberValue'].includes(cls))return instH(InstanceAPI.new(cls,parent instanceof Inst?parent:null));
       throw new Error('Instance.new: unsupported class "'+cls+'" (Part, Folder, IntValue, NumberValue)')}
     E.setGlobal('game',E.wrap(GAMEO,GAME));E.setGlobal('workspace',WSH());
@@ -2870,7 +2875,7 @@ return {Sig,wrap,
     const a=document.createElement('a');a.href=url;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>{removeEventListener('blur',mark);document.removeEventListener('visibilitychange',vis);if(!left&&!document.hidden)fallback()},2500)}
   const local=f=>{window.__forceLocal=true;try{return f()}finally{window.__forceLocal=false}};
-  const viaApp=()=>!APP&&getMode()==='app'&&!window.__forceLocal;
+  const viaApp=()=>!APP&&getMode()==='app'&&!window.__forceLocal;window.__pbApp={tryApp,viaApp};
   const _sp=startPlay;startPlay=function(id,o){
     if(APP==='studio')return;
     if(viaApp()){tryApp('poliblocks://play?world='+encodeURIComponent(id)+'&lang='+LANG,()=>local(()=>_sp(id,o)));return}
@@ -2893,6 +2898,40 @@ return {Sig,wrap,
     const b=$('mdb');b.querySelectorAll('[data-launch]').forEach(x=>x.onclick=()=>{setMode(x.dataset.launch);showSettings()});
     b.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{setLang(x.dataset.lang);showSettings()})};
   if(A==='studio'&&!(q.get('launcher')==='electron'&&q.get('action')==='exit'))setTimeout(()=>local(()=>_ss()),0);
+})();
+</script>
+<script>
+(function(){ // part27
+  const q=new URLSearchParams(location.search),UUID=/^[0-9a-f-]{36}$/i;
+  const _pc=playCommunity;playCommunity=function(w,btn){
+    const A=window.__pbApp;
+    if(A&&A.viaApp()&&w&&UUID.test(String(w.id))){
+      A.tryApp('poliblocks://play?world='+encodeURIComponent('u:'+w.id)+'&title='+encodeURIComponent(String(w.title||'').slice(0,40))+'&owner='+encodeURIComponent(String(w.owner||'').slice(0,20))+'&lang='+LANG,
+        ()=>{window.__forceLocal=true;Promise.resolve(_pc(w,btn)).finally(()=>{window.__forceLocal=false})});return}
+    return _pc(w,btn)};
+  // ---- enter a world handed over by the app / a link ----
+  const KEYS=['world','id','map','game','place','w','gid','worldId','world_id'];
+  function parse(str,depth){
+    str=String(str==null?'':str);depth=depth||0;let m=/#\/games\/([^?#]+)/.exec(str);
+    if(m){const sp0=new URLSearchParams((str.split('?')[1]||'').split('#')[0]);return {id:decodeURIComponent(m[1]),title:sp0.get('title'),owner:sp0.get('owner')}}
+    const i=str.indexOf('?'),sp=new URLSearchParams(i>=0?str.slice(i+1).split('#')[0]:str.replace(/^[#?]/,''));
+    for(const k of KEYS){const v=sp.get(k);if(v)return {id:v,title:sp.get('title'),owner:sp.get('owner')}}
+    for(const k of ['launch','url']){const v=sp.get(k);if(v&&depth<2){const r=parse(v,depth+1);if(r)return r}}
+    return null}
+  let entering=false;
+  function enter(r){
+    if(!r||!r.id||entering)return;entering=true;let n=0;
+    const go=()=>{window.__forceLocal=true;try{
+      if(WORLDS.some(x=>x.id===r.id)){startPlay(r.id);return true}
+      const m=/^u:([0-9a-f-]{36})$/i.exec(r.id);
+      if(m&&sbClient&&!acct.banned){playCommunity({id:m[1],title:cleanPublic(r.title,40,'World'),owner:cleanPublic(r.owner,20,'')});return true}
+      return false}finally{setTimeout(()=>{window.__forceLocal=false},3000)}};
+    const t=setInterval(()=>{if(go()||++n>40){clearInterval(t);entering=false}},250)}
+  window.poliblocksLaunch=u=>enter(parse(u));
+  addEventListener('message',e=>{const d=e.data;if(d&&d.type==='poliblocks:launch'&&(e.source===window||e.source===window.parent))enter(parse(d.url))});
+  addEventListener('poliblocks:launch',e=>enter(parse(e.detail)));
+  const L0=window.__L0||{s:location.search,h:location.hash};
+  if(q.get('app')==='player'||/[?&](world|id|map|game|place|w|gid|worldId|world_id|launch|url)=/.test(L0.s)||/#\/games\//.test(L0.h)){const r=parse(L0.s)||parse(L0.h);if(r)enter(r)}
 })();
 </script>
 
