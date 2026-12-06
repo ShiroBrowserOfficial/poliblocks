@@ -353,7 +353,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 #sed{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #888;box-sizing:border-box}
 #sed-code{width:100%;height:100%;box-sizing:border-box;border:0;outline:0;resize:none;font:13px "Courier New",monospace;color:#111;background:#fff;padding:6px;tab-size:2}
 .vtab{display:inline-block;padding:1px 8px;margin-right:2px;cursor:pointer}.vtab b{color:#c00;margin-left:6px}
-#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}</style>
+#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
@@ -437,6 +437,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 <script>window.SPS={HealthDisplayDistance:100,NameDisplayDistance:100,CameraMaxZoomDistance:400,CameraMinZoomDistance:0.5,CameraMode:'Classic',DevCameraOcclusionMode:'Zoom',DevComputerCameraMovementMode:'UserChoice',DevTouchCameraMovementMode:'UserChoice'};</script>
 <script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js" integrity="sha384-aqYZ5bBpWDOXcXQUTRXOLnaFjrqrMw1BiHjk/1cz75A3ytQtdNkW1QfTe7kTlLR6" crossorigin="anonymous"></script>
 <script src="filter_words.js" onerror="void 0"></script>
+<script>(function(){const q=new URLSearchParams(location.search),a=q.get('app'),h=document.documentElement.classList;if(a==='player'||a==='studio')h.add('app-'+a);if(q.get('launcher')==='electron'&&q.get('action')==='exit'){h.add('app-exit');try{window.close()}catch(e){}}})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
@@ -1762,7 +1763,7 @@ function renderCommunity(){
     const t=document.createElement('b');t.textContent=w.title;
     const s=document.createElement('small');s.textContent='制作者: '+w.owner+(w.plays!=null?' ・ ▶ '+w.plays:'');
     b.append(t,s);d.appendChild(b);
-    const btn=document.createElement('button');btn.type='button';btn.className='btnp';btn.textContent='▶ Play';
+    const btn=document.createElement('button');btn.type='button';btn.className='btnp';btn.textContent='Play';
     btn.onclick=()=>playCommunity(w,btn);d.appendChild(btn);box.appendChild(d)})}
 document.getElementById('hcrefresh').onclick=()=>{commNote('');loadCommunity()};
 
@@ -2579,7 +2580,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     box.innerHTML=it.length?'<span>My Maps:</span>'+it.map(w=>{const t=cleanPublic(w.title,40,'Untitled');return '<button class="mbt" type="button" data-mid="'+esc(w.id)+'" data-t="'+esc(t)+'">'+esc(t)+'</button>'}).join(''):''}
     catch(e){}finally{busy=false}}
   if(box)box.addEventListener('click',async e=>{const b=e.target.closest('[data-mid]');if(!b)return;
-    b.disabled=true;startStudio();for(let i=0;i<30&&appMode!=='studio';i++)await new Promise(r=>setTimeout(r,50));
+    b.disabled=true;window.__forceLocal=true;startStudio();window.__forceLocal=false;for(let i=0;i<30&&appMode!=='studio';i++)await new Promise(r=>setTimeout(r,50));
     if(appMode==='studio'){await openMyWorld(b.dataset.mid,b.dataset.t,b);if(curName===b.dataset.t)saveLocal(b.dataset.t)}   // auto local save; Publish with the same title overwrites
     b.disabled=false});
   const _sh=showHome;showHome=function(){_sh();loadMine()};
@@ -2843,18 +2844,55 @@ return {Sig,wrap,
 </script>
 <script>
 (function(){ // part23: death -> wait -> respawn
-  window.__respawnT=3.5;window.__dead=false;let tm=null;
+  window.__respawnT=3.5;window.__dead=false;let tm=null,dp=null;
   function endDeath(){if(tm){clearTimeout(tm);tm=null}window.__dead=false;try{player.visible=!cam1p}catch(e){}}
   window.die=function(){
     if(window.__dead)return;
     if(studio){respawn();return}
-    window.__dead=true;try{sfx.oof()}catch(e){}HUM.Health=0;
+    window.__dead=true;dp={x:p.x,y:p.y,z:p.z};try{sfx.oof()}catch(e){}HUM.Health=0;
     try{player.visible=false}catch(e){}
     tm=setTimeout(()=>{tm=null;window.__dead=false;respawn();try{player.visible=!cam1p}catch(e){}},window.__respawnT*1000)};
   // frozen while dead (runs every frame inside the camera step)
-  const _cp=window.camPre;window.camPre=function(dt){if(window.__dead){p.vx=0;p.vz=0;if(p.vy>0)p.vy=0}if(_cp)_cp(dt)};
+  const _cp=window.camPre;window.camPre=function(dt){if(window.__dead&&dp){p.x=dp.x;p.y=dp.y;p.z=dp.z;p.vx=p.vy=p.vz=0}if(_cp)_cp(dt)};
   const _rs=resetStats;resetStats=function(){endDeath();_rs()};
   const _ct=clearTimers;clearTimers=function(){_ct();endDeath()};
+})();
+</script>
+<script>
+(function(){ // part25
+  const q=new URLSearchParams(location.search),A=q.get('app'),APP=(A==='player'||A==='studio')?A:null;
+  const getMode=()=>{try{return localStorage.getItem('poliblocks-launch')==='app'?'app':'browser'}catch(e){return 'browser'}};
+  const setMode=m=>{try{localStorage.setItem('poliblocks-launch',m)}catch(e){}};
+  // open the desktop app; if this page is still in front after 2.5 s the app did not start -> run the browser version
+  function tryApp(url,fallback){
+    let left=false;const mark=()=>{left=true},vis=()=>{if(document.hidden)mark()};
+    addEventListener('blur',mark,{once:true});document.addEventListener('visibilitychange',vis);
+    const a=document.createElement('a');a.href=url;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>{removeEventListener('blur',mark);document.removeEventListener('visibilitychange',vis);if(!left&&!document.hidden)fallback()},2500)}
+  const local=f=>{window.__forceLocal=true;try{return f()}finally{window.__forceLocal=false}};
+  const viaApp=()=>!APP&&getMode()==='app'&&!window.__forceLocal;
+  const _sp=startPlay;startPlay=function(id,o){
+    if(APP==='studio')return;
+    if(viaApp()){tryApp('poliblocks://play?world='+encodeURIComponent(id)+'&lang='+LANG,()=>local(()=>_sp(id,o)));return}
+    return _sp(id,o)};
+  const _ss=startStudio;startStudio=function(){
+    if(APP==='player')return;
+    if(viaApp()){tryApp('poliblocks-studio://open?new=1&lang='+LANG,()=>local(()=>_ss()));return}
+    return _ss()};
+  // Studio app: leaving Studio never draws Home, it closes the window
+  function exitApp(){try{window.close()}catch(e){}setTimeout(()=>{location.href=location.pathname+'?launcher=electron&action=exit'},150)}
+  const _sh=showHome;showHome=function(){if(APP==='studio'){exitApp();return}_sh()};
+  // Settings: launch mode + language
+  showSettings=function(){const ja=LANG==='ja',m=getMode();
+    const lb=(v,l)=>'<button class="mbt'+(LANG===v?' on':'')+'" data-lang="'+v+'" type="button">'+l+'</button>';
+    const mb=(v,l)=>'<button class="mbt'+(m===v?' on':'')+'" data-launch="'+v+'" type="button">'+l+'</button>';
+    modal(ja?'設定':'Settings',
+      (APP?'':'<div class="fh">'+(ja?'起動方法':'Launch mode')+'</div>'+mb('browser',ja?'ブラウザで開く':'Open in browser')+mb('app',ja?'アプリで起動':'Launch in app')+
+        '<div class="snote">'+(ja?'アプリが起動しない場合は2.5秒後にブラウザで開きます。':'If the app does not start, the browser version opens after 2.5 seconds.')+'</div>')+
+      '<div class="fh">'+(ja?'言語設定':'Language')+'</div>'+lb('ja','日本語')+lb('en','English'));
+    const b=$('mdb');b.querySelectorAll('[data-launch]').forEach(x=>x.onclick=()=>{setMode(x.dataset.launch);showSettings()});
+    b.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>{setLang(x.dataset.lang);showSettings()})};
+  if(A==='studio'&&!(q.get('launcher')==='electron'&&q.get('action')==='exit'))setTimeout(()=>local(()=>_ss()),0);
 })();
 </script>
 
