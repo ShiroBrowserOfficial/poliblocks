@@ -435,6 +435,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 </div>
 <script>try{for(const k of Object.keys(localStorage)){if(/^poliblocks/i.test(k)){const nk=k.replace(/^poliblocks/i,"poliblocks");if(localStorage.getItem(nk)===null)localStorage.setItem(nk,localStorage.getItem(k))}}}catch(e){}</script>
 <script>window.SPS={HealthDisplayDistance:100,NameDisplayDistance:100,CameraMaxZoomDistance:400,CameraMinZoomDistance:0.5,CameraMode:'Classic',DevCameraOcclusionMode:'Zoom',DevComputerCameraMovementMode:'UserChoice',DevTouchCameraMovementMode:'UserChoice'};</script>
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js" integrity="sha384-aqYZ5bBpWDOXcXQUTRXOLnaFjrqrMw1BiHjk/1cz75A3ytQtdNkW1QfTe7kTlLR6" crossorigin="anonymous"></script>
 <script src="filter_words.js" onerror="void 0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -1006,7 +1007,7 @@ const mlist=a=>'<div class="ml">'+a.map(x=>'<div>'+x+'</div>').join('')+'</div>'
 const recentHtml=()=>idxGet().map(n=>'<div class="mrow" data-go="ld:'+esc(n)+'">'+esc(n)+'</div>').join('')||'<div>(no saved files)</div>';
 // scripts
 const STN={S:'Script',L:'LocalScript',M:'ModuleScript'};
-function newScript(t){const n=SCR.filter(s=>s.t===t).length;SCR.push({n:STN[t]+(n?n+1:''),t,code:t==='M'?'// ModuleScript\n':"print('Hello world!')\n// every(2, () => print('tick'))\n// api: print, find(name), tp(x,y,z), chat(name,msg), every(sec,fn), after(sec,fn), parts, place(part)\n// leaderstats: setStat('me','Coins',0) / addStat('me','Coins',1) / getStat('me','Coins')\n// or: const f=Instance.new('Folder',player); f.Name='leaderstats'; const c=Instance.new('IntValue',f); c.Name='Coins'; c.Value=5\n"});OPEN.ServerScriptService=true;buildList();editScript(SCR.length-1);commit()}
+function newScript(t){const n=SCR.filter(s=>s.t===t).length;SCR.push({n:STN[t]+(n?n+1:''),t,code:t==='M'?'// ModuleScript\n':"print(\"Hello world!\")\n-- Lua: workspace, game.Players, Instance.new, Vector3, Color3, wait()\n-- game.Players.PlayerAdded:Connect(function(plr) print(plr.Name) end)\n"});OPEN.ServerScriptService=true;buildList();editScript(SCR.length-1);commit()}
 function editScript(i){const s=SCR[i];modal(s.n+' ('+STN[s.t]+')','<textarea id="scode" spellcheck="false">'+esc(s.code)+'</textarea><div><button class="mbt" data-go="ss:'+i+'">Save</button><button class="mbt" data-go="sd:'+i+'">Delete</button></div>')}
 function clearTimers(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[]}
 function runScripts(){clearTimers();const er0=(s,er)=>{lastErr=er;out(s.n+': '+(er instanceof EvalError?'scripts are blocked by this page':er.message),1)};
@@ -2446,7 +2447,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
 (function(){ // part11
   const CLS=['Part','Script','LocalScript','Model','Folder','SpawnLocation','Tool','IntValue','NumberValue','StringValue'];
   const ICON={Part:'▭',Model:'▣',Folder:'▤',SpawnLocation:'▭',Tool:'🎒',IntValue:'#',NumberValue:'#',StringValue:'A',Humanoid:'☺'};
-  const OBJ=[];let oid=0,uc=0,selObj=null,selPM=null,cloudF=false;
+  const OBJ=window.__OBJ=[];let oid=0,uc=0,selObj=null,selPM=null,cloudF=false;
   const ukey=b=>'b'+(b._u||(b._u=++uc)),KIDS=k=>OBJ.filter(o=>o.par===k),SKIDS=k=>SCR.map((x,i)=>[x,i]).filter(([x])=>(x.par||'ServerScriptService')===k);
   const HUM={Health:100,MaxHealth:100,HipHeight:0,AutoRotate:true,PlatformStand:false,Sit:false};
   Object.defineProperties(HUM,{WalkSpeed:{get:()=>SPEED,set:v=>{SPEED=Math.max(0,+v||0)},enumerable:true},JumpPower:{get:()=>JUMP,set:v=>{JUMP=Math.max(0,+v||0)},enumerable:true}});
@@ -2614,6 +2615,200 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
       const n='Guest '+String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem(GUEST_KEY,n)}catch(e){}
       setNick(n);r=await _db(fn,Object.assign({},args,{p_nick:meName}),ms)}
     return r};
+})();
+</script>
+<script>
+/* PoliBlocks Lua engine (fengari = Lua 5.3 VM with 5.1-style shims). Sandboxed: no os/io/debug/package/load/dofile. */
+(function(root){
+root.PBLua=function(F,host){
+const {lua,lauxlib,lualib,to_luastring:tl,to_jsstring:tj}=F;
+const L=lauxlib.luaL_newstate(),REG=lua.LUA_REGISTRYINDEX,SLICE=120;
+let alive=true,t0=performance.now(),killed=false;const timers=new Set(),H=new Map(),rev=new WeakMap(),refs={};let nid=0;
+for(const [n,f] of [['_G',lualib.luaopen_base],['coroutine',lualib.luaopen_coroutine],['table',lualib.luaopen_table],['string',lualib.luaopen_string],['math',lualib.luaopen_math],['utf8',lualib.luaopen_utf8]]){lauxlib.luaL_requiref(L,tl(n),f,1);lua.lua_pop(L,1)}
+const out=(m,e)=>{try{host.out(m,e)}catch(_){}};
+class Sig{constructor(){this.c=[]}connect(f){const c={f,on:true};this.c.push(c);return c}
+  fire(...a){for(const c of this.c.slice())if(c.on)runFn(c.f,a)}get n(){return this.c.filter(c=>c.on).length}}
+function wrap(o,s){let id=rev.get(o);if(id===undefined){id=++nid;rev.set(o,id)}H.set(id,{o,s});return {$h:id}}
+function pushJS(S,v){
+  if(v==null){lua.lua_pushnil(S);return}
+  switch(typeof v){case 'boolean':lua.lua_pushboolean(S,v);return;
+    case 'number':if(Number.isInteger(v)&&Math.abs(v)<9e15)lua.lua_pushinteger(S,v);else lua.lua_pushnumber(S,v);return;
+    case 'string':lua.lua_pushstring(S,tl(v));return}
+  if(v.$h){lua.lua_rawgeti(S,REG,refs.mkh);lua.lua_pushinteger(S,v.$h);lua.lua_call(S,1,1);return}
+  if(v._t==='v3'||v._t==='c3'){lua.lua_rawgeti(S,REG,v._t==='v3'?refs.v3:refs.c3);if(v._t==='v3'){lua.lua_pushnumber(S,v.x);lua.lua_pushnumber(S,v.y);lua.lua_pushnumber(S,v.z)}else{lua.lua_pushnumber(S,v.r);lua.lua_pushnumber(S,v.g);lua.lua_pushnumber(S,v.b)}lua.lua_call(S,3,1);return}
+  if(Array.isArray(v)){lua.lua_createtable(S,v.length,0);v.forEach((e,i)=>{pushJS(S,e);lua.lua_rawseti(S,-2,i+1)});return}
+  lua.lua_pushnil(S)}
+function raw(S,i,k){lua.lua_pushstring(S,tl(k));lua.lua_rawget(S,i);const t=lua.lua_type(S,-1);let r;
+  if(t===lua.LUA_TNUMBER)r=lua.lua_tonumber(S,-1);else if(t===lua.LUA_TSTRING)r=tj(lua.lua_tostring(S,-1));else if(t===lua.LUA_TTABLE)r=toJS(S,-1);lua.lua_pop(S,1);return r}
+function toJS(S,i){i=lua.lua_absindex(S,i);
+  switch(lua.lua_type(S,i)){
+    case lua.LUA_TBOOLEAN:return !!lua.lua_toboolean(S,i);case lua.LUA_TNUMBER:return lua.lua_tonumber(S,i);case lua.LUA_TSTRING:return tj(lua.lua_tostring(S,i));
+    case lua.LUA_TFUNCTION:lua.lua_pushvalue(S,i);return {_fn:lauxlib.luaL_ref(S,REG)};
+    case lua.LUA_TTABLE:{const h=raw(S,i,'__h');if(typeof h==='number'){const e=H.get(h);return e?e.o:undefined}
+      const x=raw(S,i,'X'),y=raw(S,i,'Y'),z=raw(S,i,'Z');if(typeof x==='number'&&typeof y==='number'&&typeof z==='number')return {_t:'v3',x,y,z};
+      const r=raw(S,i,'R'),g=raw(S,i,'G'),b=raw(S,i,'B');if(typeof r==='number'&&typeof g==='number'&&typeof b==='number')return {_t:'c3',r,g,b};
+      const c=raw(S,i,'Color'),n=raw(S,i,'Name');if(c&&c._t==='c3')return {_t:'bc',name:n,c};return undefined}}
+  return undefined}
+const guard=fn=>S=>{try{return fn(S)}catch(e){if(e&&e.constructor&&/LuaError|lua/i.test(e.constructor.name))throw e;lauxlib.luaL_error(S,tl(String(e&&e.message||e)))}};
+const cget=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2)),V=k=>{lua.lua_pushstring(S,tl(k))};
+  if(!h){V('v');lua.lua_pushnil(S);return 2}
+  if(key==='__tostring'){V('v');pushJS(S,h.s.str?h.s.str(h.o):'Instance');return 2}
+  const p=h.s.props&&h.s.props[key];if(p){V('v');pushJS(S,p.g(h.o));return 2}
+  if(h.s.methods&&h.s.methods[key]){V('m');lua.lua_pushnil(S);return 2}
+  const v=h.s.index?h.s.index(h.o,key):undefined;V('v');pushJS(S,v);return 2});
+const cset=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2));const p=h&&h.s.props&&h.s.props[key];
+  if(!p||!p.s)lauxlib.luaL_error(S,tl('cannot set property "'+key+'"'));p.s(h.o,toJS(S,3));return 0});
+const ccall=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2)),n=lua.lua_gettop(S),a=[];for(let i=3;i<=n;i++)a.push(toJS(S,i));
+  const m=h&&h.s.methods&&h.s.methods[key];if(!m)lauxlib.luaL_error(S,tl('"'+key+'" is not a method'));pushJS(S,m(h.o,...a));return 1});
+const cout=S=>{const n=lua.lua_gettop(S),a=[];for(let i=2;i<=n;i++)a.push(tj(lauxlib.luaL_tolstring(S,i))),lua.lua_pop(S,1);out(a.join('\t'),lua.lua_tointeger(S,1)===1);return 0};
+const cnew=guard(S=>{pushJS(S,host.newInstance(toJS(S,1),toJS(S,2)));return 1});
+const cspawn=S=>{const n=lua.lua_gettop(S),co=lua.lua_newthread(S);lua.lua_pop(S,1);lua.lua_xmove(S,co,n);defer(co,n-1,0);return 0};
+function defer(co,nargs,ms){const id=setTimeout(()=>{timers.delete(id);step(co,nargs)},ms);timers.add(id)}
+function step(co,nargs,el){if(!alive)return;t0=performance.now();killed=false;
+  if(el!==undefined){lua.lua_pushnumber(co,el);nargs=1}
+  const st=lua.lua_resume(co,L,nargs);
+  if(st===lua.LUA_YIELD){const top=lua.lua_gettop(co);
+    if(killed||top===0){out('Script stopped: it ran too long without wait() (infinite loop?)',true);return}
+    const s=Math.max(0.03,Math.min(3600,lua.lua_tonumber(co,top)||0));lua.lua_settop(co,0);
+    const id=setTimeout(()=>{timers.delete(id);step(co,0,s)},s*1000);timers.add(id)}
+  else if(st!==lua.LUA_OK){out(tj(lua.lua_tostring(co,-1)),true)}}
+function runFn(f,args){const co=lua.lua_newthread(L);lua.lua_pop(L,1);
+  lua.lua_rawgeti(L,REG,f._fn);args.forEach(a=>pushJS(L,a));lua.lua_xmove(L,co,1+args.length);defer(co,args.length,0)}
+lua.lua_sethook(L,(S,ar)=>{if(performance.now()-t0>SLICE){killed=true;lua.lua_yield(S,0)}},lua.LUA_MASKCOUNT,2000);
+const PRELUDE=`
+local pb=__pb;__pb=nil
+local get,set,call,out,spawn,new=pb.get,pb.set,pb.call,pb.out,pb.spawn,pb.new
+local load,ts,fl,sr,ty=load,tostring,math.floor,string.rep,type
+local fmt,all
+local cache=setmetatable({},{__mode='v'})
+local MT={}
+MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return call(h,k,...) end end return v end
+MT.__newindex=function(t,k,v) set(rawget(t,'__h'),k,v) end
+MT.__tostring=function(t) local _,v=get(rawget(t,'__h'),'__tostring') return v end
+local function mkh(id) local t=cache[id] if not t then t=setmetatable({__h=id},MT) cache[id]=t end return t end
+local V3={}
+V3.__index=function(t,k) local m=rawget(V3,k) if m then return m end if k=='Magnitude' then return math.sqrt(t.X*t.X+t.Y*t.Y+t.Z*t.Z) end if k=='Unit' then local l=math.sqrt(t.X*t.X+t.Y*t.Y+t.Z*t.Z) if l==0 then return t end return V3.new(t.X/l,t.Y/l,t.Z/l) end end
+function V3.new(x,y,z) return setmetatable({X=x or 0,Y=y or 0,Z=z or 0},V3) end
+V3.__add=function(a,b) return V3.new(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end
+V3.__sub=function(a,b) return V3.new(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
+V3.__mul=function(a,b) if type(a)=='number' then a,b=b,a end if type(b)=='number' then return V3.new(a.X*b,a.Y*b,a.Z*b) end return V3.new(a.X*b.X,a.Y*b.Y,a.Z*b.Z) end
+V3.__div=function(a,b) if type(b)=='number' then return V3.new(a.X/b,a.Y/b,a.Z/b) end return V3.new(a.X/b.X,a.Y/b.Y,a.Z/b.Z) end
+V3.__unm=function(a) return V3.new(-a.X,-a.Y,-a.Z) end
+V3.__eq=function(a,b) return a.X==b.X and a.Y==b.Y and a.Z==b.Z end
+V3.__tostring=function(a) return fmt(a.X)..', '..fmt(a.Y)..', '..fmt(a.Z) end
+Vector3={new=V3.new,zero=V3.new(0,0,0),one=V3.new(1,1,1)}
+local C3={} C3.__index=C3
+function C3.new(r,g,b) return setmetatable({R=r or 0,G=g or 0,B=b or 0},C3) end
+C3.__tostring=function(c) return fmt(c.R)..', '..fmt(c.G)..', '..fmt(c.B) end
+Color3={new=C3.new,fromRGB=function(r,g,b) return C3.new((r or 0)/255,(g or 0)/255,(b or 0)/255) end}
+local BC={['Bright red']={196,40,28},['Bright blue']={13,105,172},['Bright green']={75,151,75},['Bright yellow']={245,205,48},['White']={242,243,243},['Black']={27,42,53},['Medium stone grey']={163,162,165},['Really red']={255,0,0},['Really blue']={0,0,255},['Lime green']={0,255,0},['Hot pink']={255,102,204},['Bright orange']={218,133,65}}
+BrickColor={new=function(n) local c=BC[n] or BC['Medium stone grey'] return {Name=BC[n] and n or 'Medium stone grey',Color=Color3.fromRGB(c[1],c[2],c[3])} end}
+function fmt(v) if math.type(v)=='float' and v==fl(v) and math.abs(v)<1e15 then return string.format('%d',v) end return ts(v) end
+function all(...) local a={} for i=1,select('#',...) do a[i]=fmt((select(i,...))) end return table.concat(a,'\\t') end
+function print(...) out(0,all(...)) end
+function warn(...) out(1,all(...)) end
+tostring=fmt
+function typeof(v) local t=ty(v) if t=='table' then if rawget(v,'__h') then return 'Instance' elseif getmetatable(v)==V3 then return 'Vector3' elseif getmetatable(v)==C3 then return 'Color3' end end return t end
+function wait(t) return coroutine.yield(t or 0.03) end
+local task={wait=wait,spawn=function(f,...) spawn(f,...) end,defer=function(f,...) spawn(f,...) end}
+task.delay=function(t,f,...) local a=table.pack(...) spawn(function() wait(t) f(table.unpack(a,1,a.n)) end) end
+_G.task=task _G.spawn=function(f,...) spawn(f,...) end _G.delay=task.delay
+function tick() return os_clock() end function time() return os_clock() end
+Instance={new=function(c,p) return new(c,p) end}
+unpack=table.unpack table.getn=function(t) return #t end math.pow=function(a,b) return a^b end math.mod=math.fmod string.gfind=string.gmatch
+table.maxn=function(t) local m=0 for k in pairs(t) do if type(k)=='number' and k>m then m=k end end return m end
+local rep=string.rep string.rep=function(s,n,sep) if #s*(n>0 and n or 0)>1000000 then error('string.rep: result too large',2) end return rep(s,n,sep) end
+function loadstring(s,n) if type(s)~='string' then return nil,'string expected' end return load(s,n or '=loadstring','t',_G) end
+return {mkh=mkh,v3=V3.new,c3=C3.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
+`;
+// host clock (os is not exposed to scripts)
+lua.lua_pushjsfunction(L,S=>{lua.lua_pushnumber(S,performance.now()/1000);return 1});lua.lua_setglobal(L,tl('os_clock'));
+lua.lua_createtable(L,0,6);for(const [k,f] of [['get',cget],['set',cset],['call',ccall],['out',cout],['spawn',cspawn],['new',cnew]]){lua.lua_pushjsfunction(L,f);lua.lua_setfield(L,-2,tl(k))}lua.lua_setglobal(L,tl('__pb'));
+if(lauxlib.luaL_loadbuffer(L,tl(PRELUDE),PRELUDE.length,tl('=prelude'))!==lua.LUA_OK||lua.lua_pcall(L,0,1,0)!==lua.LUA_OK)throw new Error('Lua prelude failed: '+tj(lua.lua_tostring(L,-1)));
+for(const k of ['mkh','v3','c3','env']){lua.lua_getfield(L,-1,tl(k));refs[k]=lauxlib.luaL_ref(L,REG)}lua.lua_pop(L,1);
+for(const k of ['dofile','loadfile','load','collectgarbage','os_clock','rawequal']){lua.lua_pushnil(L);lua.lua_setglobal(L,tl(k))}
+return {Sig,wrap,
+  setGlobal(n,v){pushJS(L,v);lua.lua_setglobal(L,tl(n))},
+  run(code,name,scriptV){const co=lua.lua_newthread(L);lua.lua_pop(L,1);
+    if(String(code).charCodeAt(0)===27){out(name+': precompiled chunks are not allowed',true);return}
+    if(lauxlib.luaL_loadbufferx(co,tl(code),tl(code).length,tl('='+name),tl('t'))!==lua.LUA_OK){out(tj(lua.lua_tostring(co,-1)),true);return}
+    lua.lua_rawgeti(L,REG,refs.env);pushJS(L,scriptV);lua.lua_call(L,1,1);lua.lua_xmove(L,co,1);lua.lua_setupvalue(co,-2,1);defer(co,0,0)},
+  stop(){alive=false;timers.forEach(clearTimeout);timers.clear()},
+  get alive(){return alive}};
+};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){ // part19 host: connects the Lua VM to the PoliBlocks world
+  let E=null,poll=null,chatSigs=new Map();
+  const v3=(x,y,z)=>({_t:'v3',x,y,z}),num=(v,d)=>{v=+v;return isFinite(v)?v:d};
+  const h2c=h=>{const n=parseInt(String(h).replace('#',''),16)||0;return {_t:'c3',r:(n>>16&255)/255,g:(n>>8&255)/255,b:(n&255)/255}};
+  const c2h=c=>'#'+[c.r,c.g,c.b].map(v=>Math.round(Math.max(0,Math.min(1,+v||0))*255).toString(16).padStart(2,'0')).join('');
+  function stop(){if(poll){clearInterval(poll);poll=null}if(E){E.stop();E=null}chatSigs=new Map()}
+  function start(F){
+    E=PBLua(F,{out:(m,e)=>out(m,e?1:0),newInstance});
+    const cells=new WeakMap(),touch=new Set(),BODY={},SERV={},WSO={},PSO={},GAMEO={},CHARO={};
+    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();
+    const sigH=s=>E.wrap(s,SIG),SIG={methods:{Connect:(s,fn)=>{if(!fn||fn._fn===undefined)throw new Error('Connect expects a function');return E.wrap(s.connect(fn),CONN)}}},CONN={props:{Connected:{g:c=>c.on}},methods:{Disconnect:c=>{c.on=false}}};
+    const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),sync=b=>{if(!b._pend)refresh(b)};
+    function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;refresh(b);cells.set(b,c);c.b=b}
+    function destroy(c){const b=c.b;if(b._pend)return;scene.remove(b.m);const i=boxes.indexOf(b);if(i>0)boxes.splice(i,1);touch.delete(c);c.b={_pend:true,nm:b.nm,x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,anch:b.anch,ghost:b.ghost}}
+    const WSH=()=>E.wrap(WSO,WSS),charH=()=>E.wrap(CHARO,CHR),bodyH=n=>E.wrap(BODY[n]||(BODY[n]={n}),BDY),playersH=()=>E.wrap(PSO,PLS);
+    const byName=n=>boxes.find(x=>x.nm===n);
+    const PART={str:c=>c.b.nm,props:{
+      Name:{g:c=>c.b.nm,s:(c,v)=>{c.b.nm=String(v).slice(0,40)}},ClassName:{g:()=>'Part'},
+      Position:{g:c=>v3(c.b.x,c.b.y,c.b.z),s:(c,v)=>{if(!v||v._t!=='v3')throw new Error('Position expects a Vector3');Object.assign(c.b,{x:v.x,y:v.y,z:v.z});if(!c.b._pend)placePart(c.b)}},
+      Size:{g:c=>v3(c.b.sw,c.b.sh,c.b.sd),s:(c,v)=>{if(!v||v._t!=='v3')throw new Error('Size expects a Vector3');const k=n=>Math.max(.2,Math.min(2048,num(n,1)));c.b.sw=k(v.x);c.b.sh=k(v.y);c.b.sd=k(v.z);sync(c.b)}},
+      Color:{g:c=>h2c(c.b.col),s:(c,v)=>{if(!v||v._t!=='c3')throw new Error('Color expects a Color3');c.b.col=c2h(v);sync(c.b)}},
+      BrickColor:{g:()=>undefined,s:(c,v)=>{if(!v||v._t!=='bc')throw new Error('BrickColor expects a BrickColor');c.b.col=c2h(v.c);sync(c.b)}},
+      Anchored:{g:c=>!!c.b.anch,s:(c,v)=>{c.b.anch=!!v}},CanCollide:{g:c=>!c.b.ghost,s:(c,v)=>{c.b.ghost=!v;sync(c.b)}},
+      Parent:{g:c=>c.b._pend?null:WSH(),s:(c,v)=>{if(v===WSO)attach(c);else if(v==null)destroy(c);else throw new Error('Parent must be workspace or nil')}},
+      Touched:{g:c=>{touch.add(c);return sigH(c.sig)}}},methods:{Destroy:c=>{destroy(c)},GetChildren:()=>[]}};
+    const WSS={str:()=>'Workspace',props:{Name:{g:()=>'Workspace'},ClassName:{g:()=>'Workspace'}},
+      methods:{FindFirstChild:(o,n)=>{const b=byName(n);return b?partH(b):null},GetChildren:()=>boxes.slice(0,500).map(partH)},index:(o,k)=>{const b=byName(k);return b?partH(b):undefined}};
+    const isPl=q=>q===PL.me||Object.values(PL.bots).includes(q),playerH=q=>E.wrap(q,PLR),instH=q=>E.wrap(q,INST),pH=q=>q?(isPl(q)?playerH(q):instH(q)):null;
+    const chatSig=q=>{let s=chatSigs.get(q);if(!s){s=new E.Sig();chatSigs.set(q,s)}return s};
+    const kids={FindFirstChild:(o,n)=>{const c=o.FindFirstChild(n);return c?instH(c):null},GetChildren:o=>o.GetChildren().map(instH)};
+    const PLR={str:o=>o.Name,props:{Name:{g:o=>o.Name},DisplayName:{g:o=>o.Name},ClassName:{g:()=>'Player'},UserId:{g:()=>0},
+      Character:{g:o=>o===PL.me?charH():null},Chatted:{g:o=>sigH(chatSig(o))}},methods:kids,index:(o,k)=>{const c=o.FindFirstChild(k);return c?instH(c):undefined}};
+    const INST={str:o=>o.Name,props:{Name:{g:o=>o.Name,s:(o,v)=>{o.Name=v}},ClassName:{g:o=>o.ClassName},Value:{g:o=>o.Value,s:(o,v)=>{o.Value=v}},
+      Parent:{g:o=>pH(o.Parent),s:(o,v)=>{if(v==null)o.Parent=null;else if(v instanceof Inst)o.Parent=v;else throw new Error('Parent must be a Player or an Instance')}}},
+      methods:Object.assign({Destroy:o=>{o.Destroy()}},kids),index:(o,k)=>{const c=o.FindFirstChild(k);return c?instH(c):undefined}};
+    const HUMS={str:()=>'Humanoid',props:{Name:{g:()=>'Humanoid'},ClassName:{g:()=>'Humanoid'},Parent:{g:()=>charH()},HealthChanged:{g:()=>sigH(hsig)},Died:{g:()=>sigH(dsig)},
+      WalkSpeed:{g:()=>HUM.WalkSpeed,s:(o,v)=>{HUM.WalkSpeed=num(v,16)}},JumpPower:{g:()=>HUM.JumpPower,s:(o,v)=>{HUM.JumpPower=num(v,46)}},
+      Health:{g:()=>HUM.Health,s:(o,v)=>{HUM.Health=Math.min(num(v,0),HUM.MaxHealth)}},MaxHealth:{g:()=>HUM.MaxHealth,s:(o,v)=>{HUM.MaxHealth=Math.max(1,num(v,100));HUM.Health=Math.min(HUM.Health,HUM.MaxHealth)}},
+      HipHeight:{g:()=>HUM.HipHeight,s:(o,v)=>{HUM.HipHeight=num(v,0)}},AutoRotate:{g:()=>HUM.AutoRotate,s:(o,v)=>{HUM.AutoRotate=!!v}},PlatformStand:{g:()=>HUM.PlatformStand,s:(o,v)=>{HUM.PlatformStand=!!v}},Sit:{g:()=>HUM.Sit,s:(o,v)=>{HUM.Sit=!!v}}},
+      methods:{TakeDamage:(o,n)=>{HUM.TakeDamage(num(n,0))}}};
+    const CP=['HumanoidRootPart','Head','Torso'],CHR={str:()=>meName,props:{Name:{g:()=>meName},ClassName:{g:()=>'Model'},Humanoid:{g:()=>E.wrap(HUM,HUMS)},HumanoidRootPart:{g:()=>bodyH('HumanoidRootPart')},Head:{g:()=>bodyH('Head')},Torso:{g:()=>bodyH('Torso')}},
+      methods:{FindFirstChild:(o,n)=>n==='Humanoid'?E.wrap(HUM,HUMS):CP.includes(n)?bodyH(n):null,GetChildren:()=>[E.wrap(HUM,HUMS),...CP.map(bodyH)]}};
+    const BDY={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Part'},Parent:{g:()=>charH()},Position:{g:o=>v3(p.x,p.y+(o.n==='Head'?4.5:3),p.z)}}};
+    const PLS={str:()=>'Players',props:{Name:{g:()=>'Players'},ClassName:{g:()=>'Players'},LocalPlayer:{g:()=>playerH(PL.me)},PlayerAdded:{g:()=>sigH(added)},PlayerRemoving:{g:()=>sigH(removing)}},
+      methods:{GetPlayers:()=>PlayersAPI.GetPlayers().map(playerH),FindFirstChild:(o,n)=>{const q=getPlayer(n);return q?playerH(q):null},GetPlayerFromCharacter:(o,c)=>c===CHARO?playerH(PL.me):null}};
+    const GAME={str:()=>'Game',props:{Name:{g:()=>'Game'},Players:{g:playersH},Workspace:{g:WSH}},methods:{GetService:(o,n)=>n==='Players'?playersH():n==='Workspace'?WSH():null}};
+    const SVC={str:o=>o.n,props:{Name:{g:o=>o.n},ClassName:{g:()=>'Service'}}},OBJS={str:o=>o.nm,props:{Name:{g:o=>o.nm},ClassName:{g:o=>o.cls},Value:{g:o=>o.val}}};
+    function parentOf(s){const k=s.par||'ServerScriptService';if(k==='Workspace')return WSH();
+      if(k[0]==='b'){const b=boxes.find(x=>'b'+x._u===k);if(b)return partH(b)}
+      if(k[0]==='o'&&window.__OBJ){const o=window.__OBJ.find(x=>'o'+x.id===k);if(o)return E.wrap(o,OBJS)}
+      return E.wrap(SERV[k]||(SERV[k]={n:k}),SVC)}
+    const SCRS={str:s=>s.n,props:{Name:{g:s=>s.n},ClassName:{g:s=>s.t==='L'?'LocalScript':'Script'},Parent:{g:parentOf}}};
+    function newInstance(cls,parent){
+      if(cls==='Part'){const o={_pend:true,nm:'Part',x:0,y:5,z:0,sw:4,sh:1,sd:2,col:'#a3a2a5',anch:false,ghost:false},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
+      if(['Folder','IntValue','NumberValue'].includes(cls))return instH(InstanceAPI.new(cls,parent instanceof Inst?parent:null));
+      throw new Error('Instance.new: unsupported class "'+cls+'" (Part, Folder, IntValue, NumberValue)')}
+    E.setGlobal('game',E.wrap(GAMEO,GAME));E.setGlobal('workspace',WSH());
+    for(const s of SCR){if(s.t==='M')continue;E.run(s.code,s.n,E.wrap(s,SCRS))}
+    setTimeout(()=>{if(E)for(const q of PlayersAPI.GetPlayers())added.fire(playerH(q))},150);
+    let lh=HUM.Health;
+    poll=setInterval(()=>{try{const now=performance.now();
+      for(const c of touch){const b=c.b;if(b._pend||!c.sig.n)continue;
+        if(p.x+R>b.a-.05&&p.x-R<b.b+.05&&p.z+R>b.e-.05&&p.z-R<b.f+.05&&p.y<b.d+.25&&p.y+H>b.c-.05&&now-c.last>400){c.last=now;c.sig.fire(bodyH('HumanoidRootPart'))}}
+      if(HUM.Health!==lh){const was=lh;lh=HUM.Health;hsig.fire(lh);if(was>0&&lh<=0)dsig.fire()}}catch(e){}},100)}
+  const _ac=addChat;addChat=function(n,t){_ac(n,t);try{if(E&&E.alive){const q=getPlayer(n);const s=q&&chatSigs.get(q);if(s)s.fire(t)}}catch(e){}};
+  runScripts=function(){clearTimers();const F=window.fengari;
+    if(!F||!F.lua){out('Lua engine is not loaded (fengari-web could not be fetched)',1);return}
+    try{start(F)}catch(e){out('Lua engine error: '+e.message,1)}};
+  const _ct=clearTimers;clearTimers=function(){_ct();stop()};
 })();
 </script>
 
