@@ -1509,9 +1509,9 @@ async function acctSync(){
   if(!r.error&&!r.offline&&r.data&&typeof r.data==='object')return {ok:true,banned:!!r.data.banned};
   if(r.missing){   // fallback: direct table access (needs permissive RLS; see supabase_setup.sql)
     try{
-      const u=await withTimeout(sbClient.from('users').upsert({id:acct.uid,nickname:meName,device_hash:acct.hash},{onConflict:'id'}),7000);
+      const u=await withTimeout(sbClient.from('users').upsert({id:acct.uid,nickname:meName},{onConflict:'id'}),7000);
       if(u.error)return {ok:false,banned:false};
-      const q=await withTimeout(sbClient.from('users').select('id').eq('is_banned',true).or('id.eq.'+acct.uid+',device_hash.eq.'+acct.hash).limit(1),7000);
+      const q=await withTimeout(sbClient.from('users').select('id').eq('is_banned',true).eq('id',acct.uid).limit(1),7000);
       if(q.error)return {ok:false,banned:false};
       return {ok:true,banned:!!(q.data&&q.data.length)};
     }catch(e){}}
@@ -2394,10 +2394,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   // ---- local BAN: no device-wide hash; guests -> this browser, accounts -> that account id only ----
   const K='poliblocks-ban',rd=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}},wr=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
   Object.defineProperty(acct,'hash',{get(){return 'id:'+acct.uid},set(){},configurable:true});   // never shared between accounts / browsers
-  const _lb=lockBanned;lockBanned=function(){if(!acct.banned){const o=rd();if(acct.user)o.ids=[...new Set([...(o.ids||[]),acct.uid])].slice(-20);else o.dev=true;wr(o)}_lb()};
-  function localCheck(){if(acct.banned)return;const o=rd();if((!acct.user&&o.dev)||(acct.user&&(o.ids||[]).includes(acct.uid)))lockBanned()}
-  const _aa=authApply;authApply=function(u,f){_aa(u,f);localCheck()};
-  localCheck();setInterval(localCheck,3000);
+  try{localStorage.removeItem(K)}catch(e){}
 })();
 </script>
 <script>
@@ -2596,6 +2593,23 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
         try{const j=JSON.parse(await fl.text()),clean=sanitizeWorld(j&&j.map?j.map:j,true);if(!clean)throw new Error('bad');
           restore(clean);curName=cleanText(j&&j.name,40,fl.name.replace(/\.json$/i,'')||'Imported');commit();out('Imported '+curName+' ('+clean.sc.length+' scripts)')}
         catch(er){out('Not a valid PoliBlocks map file',1)}};inp.click()}},true);
+})();
+</script>
+<script>
+(function(){ // part13: reversible ban (state lives in the DB per account)
+  const _lb=lockBanned;lockBanned=function(){if(acct.banned)return;const sb=sbClient,id=acct.uid,nick=meName,hash=acct.hash;_lb();if(!sb)return;
+    const t=setInterval(async()=>{try{const r=await sb.rpc('poliblox_register',{p_id:id,p_nick:nick,p_hash:hash});
+      if(!r.error&&r.data&&r.data.banned===false){clearInterval(t);location.reload()}}catch(e){}},30000)};
+})();
+</script>
+<script>
+(function(){ // part14: name_taken handling (needs poliblocks_names_setup.sql)
+  const _db=dbRpc;dbRpc=async function(fn,args,ms){
+    let r=await _db(fn,args,ms);
+    if(fn==='poliblox_register'&&r&&r.data&&r.data.name_taken&&!acct.user){
+      const n='Guest '+String(1000+Math.floor(Math.random()*9000));try{localStorage.setItem(GUEST_KEY,n)}catch(e){}
+      setNick(n);r=await _db(fn,Object.assign({},args,{p_nick:meName}),ms)}
+    return r};
 })();
 </script>
 
