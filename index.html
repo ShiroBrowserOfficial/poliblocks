@@ -353,7 +353,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 #sed{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #888;box-sizing:border-box}
 #sed-code{width:100%;height:100%;box-sizing:border-box;border:0;outline:0;resize:none;font:13px "Courier New",monospace;color:#111;background:#fff;padding:6px;tab-size:2}
 .vtab{display:inline-block;padding:1px 8px;margin-right:2px;cursor:pointer}.vtab b{color:#c00;margin-left:6px}
-#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}</style>
+#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}#pmenu{position:fixed;z-index:600;background:#f4f4f4;color:#111;border:1px solid #888;font:13px Arial,sans-serif;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.4);display:none}#pmenu .ph2{padding:5px 12px;font-weight:700;background:#ddd}#pmenu .pi{padding:6px 12px;cursor:pointer}#pmenu .pi:hover{background:#cfe6ff}#pmenu .pi.dis{opacity:.5;cursor:default}#frpop{position:fixed;right:12px;bottom:96px;z-index:550;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.frc{background:rgba(31,31,31,.92);color:#fff;border:1px solid #888;padding:8px 10px;font:13px Arial,sans-serif;max-width:260px}.frc button,.frl button{margin:6px 6px 0 0;padding:3px 10px;cursor:pointer}.frl{display:flex;align-items:center;gap:6px;padding:3px 0}.frl span{flex:1}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
@@ -2082,7 +2082,7 @@ function rebuildPlist(){
     const d=document.createElement('div');if(cls)d.className=cls;
     const a=document.createElement('span');a.textContent=name;d.appendChild(a);
     
-    if(id){d.dataset.mp=id;d.title='クリックでミュート切替 / Click to mute';d.onclick=()=>mpToggleMute(id)}
+    if(id){d.dataset.mp=id;d.title='クリックでメニュー / Click for menu';d.onclick=e=>{if(window.pbMenu)pbMenu(id,e);else mpToggleMute(id)}}
     pl.appendChild(d)};
   if(false){const h=document.createElement('div');h.className='sh';h.appendChild(document.createElement('span'));cols.forEach(c=>h.appendChild(mk(c,'sv')));pl.appendChild(h)}   // column titles
   row(meName,'me',Object.fromEntries(meSt));
@@ -2377,7 +2377,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     toHome();markNav(['profile','friends','settings','about'].includes(r)?r:'home');
     if(r==='settings')showSettings();
     else if(r==='about')showAbout();
-    else if(r==='friends')modal('Friends','<p>Friends will be available soon.</p>');
+    else if(r==='friends'){if(window.showFriends)showFriends()}
     else if(r==='profile')showProfile(m[1]||'me');
     else if(r!=='home')setHash('#/home')}
   addEventListener('hashchange',()=>{if(hsFlag){hsFlag=false;return}applyHash()});
@@ -2388,7 +2388,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
     const h=a.dataset.h;
     if(h==='profile'){if(!acct.user){showAuthModal('login');return}setHash('#/profile/'+(acct.no||'me'))}else setHash('#/'+h);
     applyHash()});
-  if(acct.user)profLoad();
+  window.__pbProf={prof,showProfile,bdg};if(acct.user)profLoad();
   if(location.hash&&location.hash!=='#/home'&&location.hash!=='#')applyHash();
 })();
 </script>
@@ -2932,6 +2932,72 @@ return {Sig,wrap,
   addEventListener('poliblocks:launch',e=>enter(parse(e.detail)));
   const L0=window.__L0||{s:location.search,h:location.hash};
   if(q.get('app')==='player'||/[?&](world|id|map|game|place|w|gid|worldId|world_id|launch|url)=/.test(L0.s)||/#\/games\//.test(L0.h)){const r=parse(L0.s)||parse(L0.h);if(r)enter(r)}
+})();
+</script>
+<script>
+(function(){ // part30
+  const T=(ja,en)=>window.LANG==='ja'?ja:en,nm=v=>cleanPublic(v,20,'Player');
+  const BK='poliblocks-blocked',bRead=()=>{try{return JSON.parse(localStorage.getItem(BK))||{}}catch(e){return{}}},who=()=>acct.user?acct.uid:'guest';
+  const blocked=()=>bRead()[who()]||{},bWrite=m=>{const a=bRead();a[who()]=m;try{localStorage.setItem(BK,JSON.stringify(a))}catch(e){}};
+  let FR={friends:[],incoming:[],outgoing:[]};const shown=new Set();
+  async function frLoad(){
+    if(!acct.user||!sbClient||acct.banned){FR={friends:[],incoming:[],outgoing:[]};return}
+    const r=await dbRpc('poliblocks_friends',{p_me:acct.uid});if(r.error||r.offline||!r.data||r.data.error)return;
+    const f=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:nm(x.name)}));
+    FR={friends:f(r.data.friends),incoming:f(r.data.incoming),outgoing:f(r.data.outgoing)};
+    try{localStorage.setItem('poliblocks-friends:'+acct.uid,JSON.stringify(FR.friends))}catch(e){}
+    for(const e of FR.incoming)if(!shown.has(e.id)){shown.add(e.id);pop(e)}}
+  // ---- friend request popup (bottom right) ----
+  const popBox=document.createElement('div');popBox.id='frpop';document.body.appendChild(popBox);
+  function pop(e){const c=document.createElement('div');c.className='frc';
+    c.innerHTML='<div><b>'+esc(e.name)+'</b> '+esc(T('からフレンド申請が届きました','sent you a friend request'))+'</div><button data-y="1" type="button">'+T('承認','Accept')+'</button><button data-y="0" type="button">'+T('拒否','Decline')+'</button>';
+    c.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;c.remove();await respond(e.id,b.dataset.y==='1')};
+    popBox.appendChild(c);setTimeout(()=>c.remove(),25000)}
+  async function respond(id,yes){await dbRpc('poliblocks_friend_respond',{p_me:acct.uid,p_from:id,p_accept:yes});await frLoad()}
+  // ---- player menu ----
+  const menu=document.createElement('div');menu.id='pmenu';document.body.appendChild(menu);
+  addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.style.display='none'},true);
+  const FRMSG={ok:['フレンド申請を送りました。','Friend request sent.'],accepted:['フレンドになりました！','You are now friends!'],exists:['すでに申請済みです。','Request already sent.'],friends:['すでにフレンドです。','Already friends.'],guest:['ゲストにはフレンド申請できません。','Guests cannot receive friend requests.'],self:['自分には申請できません。','You cannot add yourself.'],limit:['申請中が多すぎます。','Too many pending requests.'],auth:['ログインしてください。','Please log in.']};
+  const say=k=>{const m=FRMSG[k]||['フレンド申請を送れませんでした。','Could not send the request.'];sys('👥 '+T(m[0],m[1]))};
+  async function profileOf(uid,name){const rows=await __pbProf.prof([uid],null),r=rows[0];
+    modal('Profile','<h3 style="margin:0 0 6px">'+esc(nm(name||(r&&r.nickname)))+__pbProf.bdg(r)+'</h3><div>Member #'+esc(r&&r.member_no!=null?r.member_no:'-')+'</div>')}
+  function setBlock(uid,name,on){const m=blocked();if(on)m[uid]=nm(name);else delete m[uid];bWrite(m);
+    for(const r of remotes.values())if(r.uid===uid&&mutedIds.has(r.id)!==on)mpToggleMute(r.id)}
+  window.pbMenu=function(id,e){const r=remotes.get(id);if(!r)return;if(e&&e.stopPropagation)e.stopPropagation();
+    const uid=r.uid,isF=FR.friends.some(f=>f.id===uid),isB=!!blocked()[uid],pend=FR.outgoing.some(f=>f.id===uid),can=!!(acct.user&&uid&&uid!==acct.uid);
+    const it=[['fr',isF?'Friends ✓':pend?'Request sent':'Send Friend Request',!can||isF||pend],['bl',isB?'Unblock':'Block',!uid],['rp','Report',!uid],['vp','View Profile',!uid]];
+    menu.innerHTML='<div class="ph2">'+esc(r.nick)+'</div>'+it.map(([k,l,d])=>'<div class="pi'+(d?' dis':'')+'" data-k="'+k+'">'+l+'</div>').join('');
+    menu.style.display='block';const x=e?e.clientX:20,y=e?e.clientY:20;menu.style.left=Math.max(4,Math.min(x,innerWidth-menu.offsetWidth-6))+'px';menu.style.top=Math.max(4,Math.min(y,innerHeight-menu.offsetHeight-6))+'px';
+    menu.onclick=async ev=>{const o=ev.target.closest('.pi');if(!o||o.classList.contains('dis'))return;const k=o.dataset.k;
+      if(k==='rp'){menu.innerHTML='<div class="ph2">Report</div>'+[['spam','Spam'],['harass','Harassment'],['cheat','Cheating'],['name','Inappropriate name']].map(([t,l])=>'<div class="pi" data-t="'+t+'">'+l+'</div>').join('');
+        menu.onclick=ev2=>{const q=ev2.target.closest('.pi');if(q){menu.style.display='none';submitReport(r,q.dataset.t)}};return}
+      menu.style.display='none';
+      if(k==='fr'){const res=await dbRpc('poliblocks_friend_request',{p_me:acct.uid,p_to:uid});say(res.error||res.offline?'err':String(res.data));frLoad()}
+      else if(k==='bl')setBlock(uid,r.nick,!isB);
+      else if(k==='vp')profileOf(uid,r.nick)}};
+  // blocked players that join later are muted automatically
+  const _rp=rebuildPlist;rebuildPlist=function(){try{const m=blocked();for(const r of remotes.values())if(r.uid&&m[r.uid]&&!mutedIds.has(r.id)){mutedIds.add(r.id);mutedNicks.add(r.nick)}}catch(e){}_rp()};
+  // ---- Friends tab ----
+  window.showFriends=async function(){
+    if(!acct.user){modal('Friends','<p>'+T('フレンド機能を使うにはログインしてください。','Log in to use friends.')+'</p>');return}
+    await frLoad();
+    const row=(e,btns)=>'<div class="frl"><span>'+esc(e.name)+'</span>'+btns.map(([a,l])=>'<button data-a="'+a+'" data-id="'+esc(e.id)+'" data-n="'+esc(e.name)+'" type="button">'+l+'</button>').join('')+'</div>';
+    const sec=(t,a)=>'<div class="fh">'+t+'</div>'+(a.length?a.join(''):'<div class="snote">-</div>');
+    const bl=Object.entries(blocked()).map(([id,n])=>({id,name:n}));
+    modal('Friends',
+      sec(T('受信リクエスト','Requests')+' ('+FR.incoming.length+')',FR.incoming.map(e=>row(e,[['acc',T('承認','Accept')],['dec',T('拒否','Decline')]])))+
+      sec(T('フレンド','Friends')+' ('+FR.friends.length+')',FR.friends.map(e=>row(e,[['prof','Profile'],['rm',T('解除','Remove')]])))+
+      sec(T('送信済み','Sent'),FR.outgoing.map(e=>row(e,[['rm',T('取消','Cancel')]])))+
+      sec(T('ブロック中','Blocked'),bl.map(e=>row(e,[['unb','Unblock']]))));
+    $('mdb').onclick=async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+      if(a==='acc')await respond(id,true);else if(a==='dec')await respond(id,false);
+      else if(a==='rm'){await dbRpc('poliblocks_friend_remove',{p_me:acct.uid,p_other:id});await frLoad()}
+      else if(a==='unb')setBlock(id,b.dataset.n,false);
+      else if(a==='prof'){profileOf(id,b.dataset.n);return}
+      showFriends()}};
+  const _aa=authApply;authApply=function(u,f){_aa(u,f);setTimeout(frLoad,1800)};
+  const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user)FR={friends:[],incoming:[],outgoing:[]}};
+  setInterval(()=>{if(!document.hidden)frLoad()},20000);setTimeout(frLoad,2500);
 })();
 </script>
 
