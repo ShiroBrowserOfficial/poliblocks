@@ -2235,7 +2235,7 @@ window.showSettings=()=>{const t=STR[LANG];
   modal(t.st,'<div class="fh">'+t.lang+'</div><button class="mbt" data-lang="ja" type="button">日本語 (JA)</button><button class="mbt" data-lang="en" type="button">English (EN)</button>');
   $('mdb').querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);showSettings()})};
 // discrete step zoom: distance snaps per notch; stepping in past 0.5 switches to first person
-const ZS=[0.5,5,8,12,16,20,28,36,50];let zi=4;
+const ZS=[0.5,5,8,12,16,20,28,36,50];let zi=4;window.__ZS={arr:ZS,get zi(){return zi},set zi(v){zi=v}};
 window.zoomStep=d=>{
   if(studio){dolly(-d*4);return}
   if(SPS.CameraMode==='LockFirstPerson')return;
@@ -2316,25 +2316,19 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const VB='<svg class="vb" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#ffc800"/><path d="M6.8 12.6l3.4 3.4 7-7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const vc=new Map();let VCOL=null,vTimer=null;
   const isV=r=>!!(r&&(r.verified===true||r.is_verified===true));
-  async function qUsers(base,f){
-    if(!sbClient)return [];
-    const cols=base.split(',').filter(c=>c!=='member_no').join(',');let rows=null;
-    for(const c of (VCOL?[VCOL]:['verified','is_verified'])){try{const r=await withTimeout(f(sbClient.from('users').select(cols+','+c)),7000);
-      if(!r.error){VCOL=c;rows=r.data||[];break}console.warn('[PoliBlocks] users.'+c+' query failed:',r.error.message)}catch(e){}}
-    if(!rows){try{const r=await withTimeout(f(sbClient.from('users').select(cols)),7000);if(!r.error)rows=r.data||[];else console.warn('[PoliBlocks] users query failed:',r.error.message)}catch(e){}}
-    rows=rows||[];
-    if(base.includes('member_no')&&rows.length){try{const r=await withTimeout(f(sbClient.from('users').select('id,member_no')),7000);
-      if(!r.error&&r.data){const m=new Map(r.data.map(x=>[x.id,x.member_no]));rows.forEach(x=>{x.member_no=m.get(x.id)})}else if(r.error)console.warn('[PoliBlocks] users.member_no query failed:',r.error.message)}catch(e){}}
-    return rows}
+  async function prof(ids,no){
+    const r=await dbRpc('poliblocks_profiles',{p_ids:ids&&ids.length?ids:null,p_no:no==null?null:Number(no)});
+    if(r.error||r.offline){console.warn('[PoliBlocks] poliblocks_profiles failed:',r.error&&r.error.message||'offline');return []}
+    return Array.isArray(r.data)?r.data:[]}
   const strip=el=>el&&el.querySelectorAll('.vb').forEach(x=>x.remove());
   function decorSelf(){
     const on=!!(acct.user&&acct.verified);
     for(const id of ['hwho','hudName']){const el=document.getElementById(id);if(!el)continue;strip(el);if(on)el.insertAdjacentHTML('beforeend',VB)}}
   async function profLoad(){
-    if(!acct.user)return;const r=(await qUsers('id,nickname,member_no',q=>q.eq('id',acct.uid).limit(1)))[0];
+    if(!acct.user)return;const r=(await prof([acct.uid],null))[0];
     acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);console.info('[PoliBlocks] profile row for',acct.uid,'->',r||'(no row found)','verified:',acct.verified);decorSelf()}
   function queueV(uids){const m=uids.filter(u=>u&&!vc.has(u));if(!m.length)return;m.forEach(u=>vc.set(u,false));
-    clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await qUsers('id',q=>q.in('id',m));rows.forEach(r=>vc.set(r.id,isV(r)));try{rebuildPlist()}catch(e){}},50)}
+    clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await prof(m,null);rows.forEach(r=>vc.set(r.id,isV(r)));try{rebuildPlist()}catch(e){}},50)}
   // wrappers (function declarations in the main script are re-bound here)
   const _aa=authApply;authApply=function(u,f){_aa(u,f);acctSync().then(profLoad).catch(()=>{})};
   const _ru=refreshAuthUI;refreshAuthUI=function(){_ru();if(!acct.user){acct.verified=false;acct.no=null}decorSelf()};
@@ -2356,8 +2350,8 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   async function showProfile(no){
     let rows;
     if(no==='me'||!no){if(!acct.user){showAuthModal('login');return}
-      rows=await qUsers('id,nickname,member_no',q=>q.eq('id',acct.uid).limit(1))}
-    else rows=await qUsers('id,nickname,member_no',q=>q.eq('member_no',Number(no)).limit(1));
+      rows=await prof([acct.uid],null)}
+    else rows=await prof(null,no);
     const r=rows[0];
     if(!r){modal('Profile','<p>'+(no==='me'||!no?'Profile unavailable (member data not set up yet).':'Member #'+esc(no)+' was not found.')+'</p>');return}
     const nm=r.nickname||(acct.user&&r.id===acct.uid?acct.user.name:'Player');
@@ -2405,13 +2399,14 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
 </script>
 <script>
 (function(){ // part10: StarterPlayer settings + camera
+  const ZS=window.__ZS.arr;
   const BASE=[0.5,5,8,12,16,20,28,36,50,75,100,150,200,300,400],crc=new THREE.Raycaster(),fades=new Map(),_t=new THREE.Vector3(),_d=new THREE.Vector3();
   function rebuildZS(){let a=BASE.filter(v=>v>=SPS.CameraMinZoomDistance&&v<=SPS.CameraMaxZoomDistance);
     if(!a.length)a=[Math.min(SPS.CameraMaxZoomDistance,Math.max(SPS.CameraMinZoomDistance,0.5))];
-    ZS.splice(0,ZS.length,...a);let b=0;for(let i=0;i<ZS.length;i++)if(Math.abs(ZS[i]-dist)<Math.abs(ZS[b]-dist))b=i;zi=b;if(!cam1p)dist=ZS[zi]}
+    ZS.splice(0,ZS.length,...a);let b=0;for(let i=0;i<ZS.length;i++)if(Math.abs(ZS[i]-dist)<Math.abs(ZS[b]-dist))b=i;__ZS.__ZS.zi=b;if(!cam1p)dist=ZS[b]}
   function applyMode(){if(SPS.CameraMode==='LockFirstPerson'){if(!cam1p){cam1p=true;player.visible=false}}
-    else if(cam1p&&SPS.CameraMinZoomDistance>0.5){cam1p=false;player.visible=true;zi=0;dist=ZS[0]}}
-  const num=(k,fn)=>[k,()=>SPS[k],v=>{SPS[k]=fn?fn(v):Math.max(0,v);rebuildZS();applyMode()}],en=(k,o)=>[k,()=>SPS[k],v=>{if(o.includes(v))SPS[k]=v;if(k==='CameraMode'){if(v==='Classic'&&cam1p){cam1p=false;player.visible=true;zi=0;dist=ZS[0]}applyMode()}},o];
+    else if(cam1p&&SPS.CameraMinZoomDistance>0.5){cam1p=false;player.visible=true;__ZS.zi=0;dist=ZS[0]}}
+  const num=(k,fn)=>[k,()=>SPS[k],v=>{SPS[k]=fn?fn(v):Math.max(0,v);rebuildZS();applyMode()}],en=(k,o)=>[k,()=>SPS[k],v=>{if(o.includes(v))SPS[k]=v;if(k==='CameraMode'){if(v==='Classic'&&cam1p){cam1p=false;player.visible=true;__ZS.zi=0;dist=ZS[0]}applyMode()}},o];
   SP.StarterPlayer.push(num('HealthDisplayDistance'),num('NameDisplayDistance'),
     num('CameraMaxZoomDistance',v=>Math.max(SPS.CameraMinZoomDistance,Math.min(1000,v))),
     num('CameraMinZoomDistance',v=>Math.max(0.5,Math.min(SPS.CameraMaxZoomDistance,v))),
