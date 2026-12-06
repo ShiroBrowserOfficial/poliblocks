@@ -1,5 +1,5 @@
 // filter_words.js（自由に追加・編集できるチャット規制ワードリスト）
-window.POLIBLOCKS_BAD_WORDS = [
+window.POLIBLOCKS_BADWORDS = [
   // 外部SNS・URL誘導
   "tiktok", "discord", "twitter", "youtube", "instagram", "line", "http", "https", ".com", ".jp",
   // 英語の暴言・卑猥語
