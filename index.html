@@ -2318,15 +2318,21 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const isV=r=>!!(r&&(r.verified===true||r.is_verified===true));
   async function qUsers(base,f){
     if(!sbClient)return [];
-    for(const c of (VCOL?[VCOL]:['verified','is_verified'])){try{const r=await withTimeout(f(sbClient.from('users').select(base+','+c)),7000);if(!r.error){VCOL=c;return r.data||[]}}catch(e){}}
-    try{const r=await withTimeout(f(sbClient.from('users').select(base)),7000);if(!r.error)return r.data||[]}catch(e){}return []}
+    const cols=base.split(',').filter(c=>c!=='member_no').join(',');let rows=null;
+    for(const c of (VCOL?[VCOL]:['verified','is_verified'])){try{const r=await withTimeout(f(sbClient.from('users').select(cols+','+c)),7000);
+      if(!r.error){VCOL=c;rows=r.data||[];break}console.warn('[PoliBlocks] users.'+c+' query failed:',r.error.message)}catch(e){}}
+    if(!rows){try{const r=await withTimeout(f(sbClient.from('users').select(cols)),7000);if(!r.error)rows=r.data||[];else console.warn('[PoliBlocks] users query failed:',r.error.message)}catch(e){}}
+    rows=rows||[];
+    if(base.includes('member_no')&&rows.length){try{const r=await withTimeout(f(sbClient.from('users').select('id,member_no')),7000);
+      if(!r.error&&r.data){const m=new Map(r.data.map(x=>[x.id,x.member_no]));rows.forEach(x=>{x.member_no=m.get(x.id)})}else if(r.error)console.warn('[PoliBlocks] users.member_no query failed:',r.error.message)}catch(e){}}
+    return rows}
   const strip=el=>el&&el.querySelectorAll('.vb').forEach(x=>x.remove());
   function decorSelf(){
     const on=!!(acct.user&&acct.verified);
     for(const id of ['hwho','hudName']){const el=document.getElementById(id);if(!el)continue;strip(el);if(on)el.insertAdjacentHTML('beforeend',VB)}}
   async function profLoad(){
     if(!acct.user)return;const r=(await qUsers('id,nickname,member_no',q=>q.eq('id',acct.uid).limit(1)))[0];
-    acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);decorSelf()}
+    acct.no=r&&r.member_no!=null?r.member_no:null;acct.verified=isV(r);console.info('[PoliBlocks] profile row for',acct.uid,'->',r||'(no row found)','verified:',acct.verified);decorSelf()}
   function queueV(uids){const m=uids.filter(u=>u&&!vc.has(u));if(!m.length)return;m.forEach(u=>vc.set(u,false));
     clearTimeout(vTimer);vTimer=setTimeout(async()=>{const rows=await qUsers('id',q=>q.in('id',m));rows.forEach(r=>vc.set(r.id,isV(r)));try{rebuildPlist()}catch(e){}},50)}
   // wrappers (function declarations in the main script are re-bound here)
