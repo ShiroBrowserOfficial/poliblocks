@@ -1172,7 +1172,7 @@ cv.addEventListener('pointerdown',e=>{inp.blur();
 cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'&&tpts.has(e.pointerId)){tpts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(tpts.size>=2){const d=pinchDist();if(pinchD>0&&d>0&&!studio)dist=Math.max(Math.max(5,SPS.CameraMinZoomDistance),Math.min(SPS.CameraMaxZoomDistance,dist*pinchD/d));pinchD=d;return}}   // pinch = zoom
-  if(moving){dragMove(e);return}if(!drag)return;const tk=e.pointerType==='touch'?1.25:1,pl=document.pointerLockElement===cv,ddx=pl?e.movementX:e.clientX-drag.x,ddy=pl?e.movementY:e.clientY-drag.y;yaw-=ddx*0.006*sens*tk;pitch=Math.max(studio?-1.4:-0.2,Math.min(1.3,pitch+ddy*0.005*sens));drag={x:e.clientX,y:e.clientY}});
+  if(moving){dragMove(e);return}if(!drag)return;const tk=e.pointerType==='touch'?1.25:1,pl=document.pointerLockElement===cv,ddx=pl?e.movementX:e.clientX-drag.x,ddy=pl?e.movementY:e.clientY-drag.y;yaw-=ddx*0.006*sens*tk;pitch=Math.max(-1.4,Math.min(1.3,pitch+ddy*0.005*sens));drag={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===2)rcEnd();tpts.delete(e.pointerId);if(e.pointerType==='touch'&&tpts.size>0){drag=null;pinchD=0;return}drag=null;if(moving){moving=false;endMove()}if(clickMove&&!studio&&dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5){rc.setFromCamera(ndc(e),camera);const v=new THREE.Vector3();if(rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-p.y),v))cmT={x:v.x,z:v.z}}else if(!studio&&dn&&equip!==null&&CLICKG.includes(GEAR[equip][3])&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)useGear(equip);dn=null});
 cv.addEventListener('wheel',e=>{if(studio){dolly(-e.deltaY*.05);return}zoomStep(e.deltaY>0?1:-1)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1693,6 +1693,7 @@ async function openMyWorld(id,title,btn){
     const r=await withTimeout(sbClient.from('worlds').select(sc.map).eq('id',id).maybeSingle(),20000);
     if(r.error||!r.data)throw new Error('load');
     let raw=r.data[sc.map];if(typeof raw==='string')raw=JSON.parse(raw);
+    if(raw&&typeof raw==='object'&&!(raw.sc&&raw.sc.length))raw.sc=await fetchScripts(id);
     const clean=sanitizeWorld(raw,true);if(!clean)throw new Error('bad');
     restore(clean);curName=title;commit();pubAdd(title);
     document.getElementById('modal').style.display='none';out('Opened published world: '+title)
@@ -1742,6 +1743,7 @@ async function playCommunity(w,btn){
     if(r.error||!r.data)throw new Error('load');
     raw=r.data[sc.map];r.data=null;
     if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(e){throw new Error('bad')}}
+    if(raw&&typeof raw==='object'&&!(raw.sc&&raw.sc.length))raw.sc=await fetchScripts(w.id);
     if(JSON.stringify(raw).length>700000)throw new Error('big');
     clean=sanitizeWorld(raw,true);if(!clean)throw new Error('bad');
     raw=null;
@@ -2309,7 +2311,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const el=document.createElement('div');el.id='fakecur';
   el.innerHTML='<svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 1v18l5-4.5 3.5 8 3-1.3-3.5-7.8H17z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   document.body.appendChild(el);let on=false;
-  window.rcStart=(x,y)=>{on=true;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+  window.rcStart=(x,y)=>{if(shiftLock)return;on=true;try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
   window.rcEnd=()=>{if(!on)return;on=false;el.style.display='none';try{if(document.pointerLockElement===cv)document.exitPointerLock()}catch(_){}};
   document.addEventListener('pointerlockchange',()=>{if(on&&document.pointerLockElement!==cv&&el.style.display==='block'){/* lock refused/ended: keep showing until button release */}});
   addEventListener('blur',()=>window.rcEnd());
@@ -2413,7 +2415,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const BASE=[0.5,5,8,12,16,20,28,36,50,75,100,150,200,300,400],crc=new THREE.Raycaster(),fades=new Map(),_t=new THREE.Vector3(),_d=new THREE.Vector3();
   function rebuildZS(){let a=BASE.filter(v=>v>=SPS.CameraMinZoomDistance&&v<=SPS.CameraMaxZoomDistance);
     if(!a.length)a=[Math.min(SPS.CameraMaxZoomDistance,Math.max(SPS.CameraMinZoomDistance,0.5))];
-    ZS.splice(0,ZS.length,...a);let b=0;for(let i=0;i<ZS.length;i++)if(Math.abs(ZS[i]-dist)<Math.abs(ZS[b]-dist))b=i;__ZS.__ZS.zi=b;if(!cam1p)dist=ZS[b]}
+    ZS.splice(0,ZS.length,...a);let b=0;for(let i=0;i<ZS.length;i++)if(Math.abs(ZS[i]-dist)<Math.abs(ZS[b]-dist))b=i;__ZS.zi=b;if(!cam1p)dist=ZS[b]}
   function applyMode(){if(SPS.CameraMode==='LockFirstPerson'){if(!cam1p){cam1p=true;player.visible=false}}
     else if(cam1p&&SPS.CameraMinZoomDistance>0.5){cam1p=false;player.visible=true;__ZS.zi=0;dist=ZS[0]}}
   const num=(k,fn)=>[k,()=>SPS[k],v=>{SPS[k]=fn?fn(v):Math.max(0,v);rebuildZS();applyMode()}],en=(k,o)=>[k,()=>SPS[k],v=>{if(o.includes(v))SPS[k]=v;if(k==='CameraMode'){if(v==='Classic'&&cam1p){cam1p=false;player.visible=true;__ZS.zi=0;dist=ZS[0]}applyMode()}},o];
@@ -3067,6 +3069,21 @@ return {Sig,wrap,
   // shortcuts 1-4
   addEventListener('keydown',e=>{if(!studio||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName))return;
     const t={Digit1:'sel',Digit2:'move',Digit3:'scale',Digit4:'rotate'}[e.code];if(!t)return;e.preventDefault();e.stopImmediatePropagation();setTool(t)},true);
+})();
+</script>
+<script>
+(function(){ // part39
+  window.fetchScripts=async function(id){
+    try{const r=await dbRpc('poliblocks_get_scripts',{p_id:String(id)});return (!r.error&&!r.offline&&Array.isArray(r.data))?r.data:[]}catch(e){return []}};
+  const _pw=publishWorld;publishWorld=async function(title,data){
+    const sc=data&&Array.isArray(data.sc)?data.sc:[],rest=Object.assign({},data);delete rest.sc;
+    const res=await _pw(title,rest);
+    if(res&&res.ok){let id=res.id;
+      if(!id){const r=await dbRpc('poliblox_my_worlds',{p_owner:acct.uid});const it=(!r.error&&Array.isArray(r.data))?r.data.find(w=>w&&w.title===title):null;id=it&&it.id}
+      let ok=false;
+      if(id){const r2=await dbRpc('poliblocks_set_scripts',{p_owner:acct.uid,p_id:String(id),p_sc:sc});ok=!r2.error&&!r2.offline&&!(r2.data&&r2.data.ok===false)}
+      if(!ok&&sc.length){res.scriptsFailed=true;out('The world was published, but its scripts could not be saved (run poliblocks_scripts_setup.sql in Supabase).',1)}}
+    return res};
 })();
 </script>
 
