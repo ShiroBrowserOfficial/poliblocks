@@ -1,3 +1,28 @@
 name = "poliblocks"
 main = "server.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# one Durable Object per roomId = one independent game server (SQLite-backed so it also works on the free plan)
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# SECRET (do not put it in this file): npx wrangler secret put SERVER_KEY   (or Dashboard > Worker > Settings > Variables and Secrets)
+# the same value must be stored in Supabase (see poliblocks_scripts_setup.sql); only this server can read ServerScripts with it
+[vars]
+# pages that may open a WebSocket to this server (comma separated). "null" origins (desktop app / file://) are allowed unless ALLOW_NULL_ORIGIN = "0"
+ALLOWED_ORIGINS = "https://shirobrowserofficial.github.io,http://localhost:8080,http://127.0.0.1:8080"
+ALLOW_NULL_ORIGIN = "1"
+# world data + scripts + account names are read from Supabase (publishable key = same one the web page already uses)
+SUPABASE_URL = "https://mmxarexmvxwbydhuouvh.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_8gDF1gkolaJWcrykWRrmvg_97IUWHmW"
+
+# fengari (pure-JS Lua) also ships Lua's io/os libraries, which pull in Node-only packages we never use -> replaced by an empty module
+[alias]
+"tmp" = "./stubs/empty.js"
+"readline-sync" = "./stubs/empty.js"
