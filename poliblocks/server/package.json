@@ -2,7 +2,17 @@
   "name": "poliblocks-server",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "description": "PoliBlocks game server: Cloudflare Workers + Durable Objects, server-side Lua (fengari)",
+  "main": "server.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
   "dependencies": {
-    "wasmoon": "^1.16.0"
+    "fengari": "0.1.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
