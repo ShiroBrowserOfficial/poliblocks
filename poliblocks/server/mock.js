@@ -1,1 +1,2 @@
-手st
+export const setDefaultOptions = () => {};
+export default { setDefaultOptions };
