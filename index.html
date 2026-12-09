@@ -490,7 +490,7 @@ const lastBox=()=>boxes[boxes.length-1];
 function rngS(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647}
 function xAdd(m){scene.add(m);extras.push(m);return m}
 function addNamed(x,y,z,w,h,d,color,nm,mt){addBox(x,y,z,w,h,d,color);const b=lastBox();b.nm=nm||'Part';if(mt&&mt!=='Plastic'){b.mat=mt;refresh(b)}return b}
-function buildBase(color){addBox(0,-1,0,2000,2,2000,color);boxes[0].nm='Baseplate';addBox(0,0.25,0,10,0.5,10,'#a3a2a5');boxes[1].nm='SpawnLocation'}
+function buildBase(color){addBox(0,-1,0,2000,2,2000,color);boxes[0].nm='Baseplate';addBox(0,0.25,0,10,0.5,10,'#a3a2a5');boxes[1].nm='SpawnLocation';boxes[1].spawn=1}
 function addTree(x,z,i){const y=terrainH(x,z);
   const tr=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,5,8),new THREE.MeshLambertMaterial({color:0x6b6560}));tr.position.set(x,y+2.5,z);tr.castShadow=true;xAdd(tr);
   const lf=new THREE.Mesh(new THREE.SphereGeometry(3.4,14,10),new THREE.MeshLambertMaterial({color:i%3?0x2f8f3a:0x6aa84a}));lf.position.set(x,y+7.2,z);lf.castShadow=true;xAdd(lf)}
@@ -779,6 +779,7 @@ const tMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshLambertMater
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1000,1000),new THREE.MeshLambertMaterial({color:0x2a7fd8,transparent:true,opacity:.55}));water.rotation.x=-Math.PI/2;water.visible=false;scene.add(water);
 const axes=new THREE.AxesHelper(12);axes.position.y=.1;axes.visible=false;scene.add(axes);
 let gridH=null;function rebuildGrid(){if(gridH)scene.remove(gridH);gridH=new THREE.GridHelper(256,256/gridSz,0x000000,0x000000);gridH.position.y=.06;gridH.material.transparent=true;gridH.material.opacity=.3;gridH.visible=gridOn;scene.add(gridH)}
+function floorH(x,z){if(!tMesh.visible)return -1e9;const fx=x/TC+64,fz=z/TC+64;if(fx<0||fz<0||fx>=TN-1||fz>=TN-1)return -1e9;return terrainH(x,z)}
 function terrainH(x,z){const fx=x/TC+64,fz=z/TC+64;if(fx<0||fz<0||fx>=TN-1||fz>=TN-1)return 0;const i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*TN+i;return TH[k]*(1-u)*(1-v)+TH[k+1]*u*(1-v)+TH[k+TN]*(1-u)*v+TH[k+TN+1]*u*v}
 function tBuild(){const pos=new Float32Array(TN*TN*3),col=new Float32Array(TN*TN*3),idx=[],cc=TM.map(m=>new THREE.Color(m[1]));
   for(let j=0;j<TN;j++)for(let i=0;i<TN;i++){const k=j*TN+i,c=cc[TP[k]],sh=.85+Math.min(.3,TH[k]*.01);pos[k*3]=(i-64)*TC;pos[k*3+1]=TH[k]+.02;pos[k*3+2]=(j-64)*TC;col[k*3]=c.r*sh;col[k*3+1]=c.g*sh;col[k*3+2]=c.b*sh}
@@ -809,10 +810,10 @@ function placePart(b){b.m.position.set(b.x,b.y,b.z);b.a=b.x-b.sw/2;b.b=b.x+b.sw/
 function mkMats(c,w,d,mt,sf,gh){const o0={wireframe:wire,transparent:!!gh,opacity:gh?.45:1},L=o=>mt==='Metal'?new THREE.MeshPhongMaterial(Object.assign({shininess:80,specular:0x888888},o0,o)):new THREE.MeshLambertMaterial(Object.assign({},o0,o));
   c=gh?'#ff3030':c;const em=mt==='Neon'?{emissive:new THREE.Color(c)}:{},side=L(Object.assign({color:c},em)),top=(mt==='Plastic'||mt==='Metal')&&sf!=='Smooth'?L({map:studTex(c,w,d)}):L(Object.assign({color:c},em));return[side,side,top,side,side,side]}
 function refresh(b){b.m.geometry.dispose();b.m.geometry=new THREE.BoxGeometry(b.sw,b.sh,b.sd);b.m.material=mkMats(b.col,b.sw,b.sd,b.mat,b.surf,b.ghost);placePart(b)}
-function groundAt(x,z,y){let gy=0;for(const b of boxes)if(x>b.a&&x<b.b&&z>b.e&&z<b.f&&b.d>gy&&b.d<=y)gy=b.d;return Math.max(gy,terrainH(x,z))}
+function groundAt(x,z,y){let gy=0;for(const b of boxes)if(x>b.a&&x<b.b&&z>b.e&&z<b.f&&b.d>gy&&b.d<=y)gy=b.d;return Math.max(gy,floorH(x,z))}
 function stepParts(dt){for(const b of boxes){if(b.anch)continue;b.vy-=G*dt;const ob=b.y-b.sh/2;let nb=ob+b.vy*dt;
   for(const o of boxes){if(o===b)continue;if(b.x+b.sw/2>o.a&&b.x-b.sw/2<o.b&&b.z+b.sd/2>o.e&&b.z-b.sd/2<o.f&&o.d<=ob+.01&&nb<o.d){nb=o.d;b.vy=0}}
-  const th=terrainH(b.x,b.z);if(nb<th){nb=th;b.vy=0}if(nb!==ob){b.y=nb+b.sh/2;placePart(b)}}}
+  const th=floorH(b.x,b.z);if(nb<th){nb=th;b.vy=0}if(nb!==ob){b.y=nb+b.sh/2;placePart(b)}}}
 // snapshots / undo
 const snap=()=>({p:boxes.map(b=>({x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,nm:b.nm,mat:b.mat,anch:b.anch,grp:b.grp,surf:b.surf,ghost:b.ghost,kill:b.kill,fx:b.fx,lk:b.lk,un:b.un,spawn:b.spawn,u:b._u})),th:TH.slice(),tp:TP.slice(),wy:waterY,sp:Object.assign({},spawnPt),sc:SCR.map(x=>Object.assign({},x)),st:STARTER.slice()});
 function restore(sn){while(boxes.length)scene.remove(boxes.pop().m);gid=0;
@@ -875,7 +876,8 @@ function pasteClip(){if(!clip)return out('Nothing to paste',1);const[x,z,gy]=fro
   S=n;sel=n[n.length-1];selSvc=null;updSel();syncProps();buildList();commit();out('Pasted '+n.length+' part(s)')}
 function dupSel(){if(!S.length)return;const map={},n=S.slice().map(b=>{addBox(b.x+sel.sw,b.y,b.z,b.sw,b.sh,b.sd,b.col);const q=boxes[boxes.length-1];Object.assign(q,{nm:b.nm,mat:b.mat,anch:b.anch,grp:b.grp?(map[b.grp]=map[b.grp]||++gid):0});if(q.mat!=='Plastic')refresh(q);return q});
   S=n;sel=n[n.length-1];updSel();syncProps();buildList();commit();out('Duplicated '+n.length+' part(s)')}
-function delSel(){const d=S.filter(b=>b!==boxes[0]);if(!d.length){if(S.length)out('Baseplate cannot be deleted',1);return}d.forEach(b=>{if(b._u)SCR=SCR.filter(x=>x.par!=='b'+b._u);scene.remove(b.m);boxes.splice(boxes.indexOf(b),1)});out('Deleted '+d.length+' part(s)');select(null);commit()}
+function isBaseplate(b){return !!b&&b.nm==='Baseplate'&&b.sw>=1000}
+function delSel(){const d=S.slice();if(!d.length)return;d.forEach(b=>{if(b._u)SCR=SCR.filter(x=>x.par!=='b'+b._u);scene.remove(b.m);boxes.splice(boxes.indexOf(b),1)});out('Deleted '+d.length+' part(s)');select(null);commit()}
 function rotSel(){if(!S.length)return;S.forEach(b=>{[b.sw,b.sd]=[b.sd,b.sw];refresh(b)});syncProps();commit()}
 function groupSel(){if(S.length<2)return out('Select 2+ parts (Shift+click)',1);const g=++gid;S.forEach(b=>b.grp=g);out('Grouped '+S.length+' parts');syncProps();commit()}
 function ungroupSel(){if(!S.length)return;S.forEach(b=>b.grp=0);out('Ungrouped');syncProps();commit()}
@@ -884,7 +886,7 @@ function matAct(){if(tool==='tpaint'||(curTab==='TERRAIN'&&!S.length)){pm=(pm+1)
   if(!S.length)return out('Select a part first',1);const m=MATS[(MATS.indexOf(sel.mat)+1)%MATS.length];S.forEach(b=>{b.mat=m;refresh(b)});out('Material: '+m);syncProps();commit()}
 const collides=(q,dx,dz)=>boxes.some(o=>!S.includes(o)&&q.a+dx<o.b-.001&&q.b+dx>o.a+.001&&q.c<o.d-.001&&q.d>o.c+.001&&q.e+dz<o.f-.001&&q.f+dz>o.e+.001);
 const touch=(q,o)=>q.a-.02<o.b&&q.b+.02>o.a&&q.c-.02<o.d&&q.d+.02>o.c&&q.e-.02<o.f&&q.f+.02>o.e;
-function doJoin(){const g=sel.grp||++gid;S.forEach(b=>b.grp=g);for(const o of boxes){if(o===boxes[0]||S.includes(o))continue;if(S.some(q=>touch(q,o))){if(o.grp)boxes.forEach(q=>{if(q.grp===o.grp)q.grp=g});else o.grp=g}}out('Joined surfaces')}
+function doJoin(){const g=sel.grp||++gid;S.forEach(b=>b.grp=g);for(const o of boxes){if(isBaseplate(o)||S.includes(o))continue;if(S.some(q=>touch(q,o))){if(o.grp)boxes.forEach(q=>{if(q.grp===o.grp)q.grp=g});else o.grp=g}}out('Joined surfaces')}
 function endMove(){if(!studio)return;if(join&&S.length&&!TT.includes(tool)&&tool!=='scale')doJoin();commit()}
 function setTool(t){tool=t;document.querySelectorAll('#rbody [data-a]').forEach(e=>{const a=e.dataset.a;if(a==='sel'||a==='move'||a==='scale'||a==='xform'||TT.includes(a))e.classList.toggle('on',a===t)})}
 function pickPart(e){if(TT.includes(tool)){brush(e,true);moving=true;return}
@@ -947,7 +949,7 @@ const ACT={paste:pasteClip,copy:copySel,cut:newCut,dup:dupSel,sel:()=>setTool('s
   lock:()=>{if(!S.length)return;const v=!sel.lk;S.forEach(b=>b.lk=v);out(v?'Locked '+S.length+' part(s)':'Unlocked');ckSync();commit()},
   s1:()=>{snapG=1;ckSync()},s02:()=>{snapG=.2;ckSync()},s0:()=>{snapG=0;ckSync()},
   surf:()=>{if(!S.length)return out('Select a part first',1);const v=sel.surf==='Smooth'?'Studs':'Smooth';S.forEach(b=>{b.surf=v;refresh(b)});out('Top surface: '+v);commit()},
-  union:()=>{if(S.length<2)return out('Select 2+ parts first',1);const L=S.slice();if(L.includes(boxes[0]))return out('Cannot union the Baseplate',1);const mn=k=>Math.min(...L.map(b=>b[k])),mx=k=>Math.max(...L.map(b=>b[k])),x0=mn('a'),x1=mx('b'),y0=mn('c'),y1=mx('d'),z0=mn('e'),z1=mx('f'),col=sel.col,un=L.map(b=>({x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,nm:b.nm,mat:b.mat}));
+  union:()=>{if(S.length<2)return out('Select 2+ parts first',1);const L=S.slice();if(L.some(isBaseplate))return out('Cannot union the Baseplate',1);const mn=k=>Math.min(...L.map(b=>b[k])),mx=k=>Math.max(...L.map(b=>b[k])),x0=mn('a'),x1=mx('b'),y0=mn('c'),y1=mx('d'),z0=mn('e'),z1=mx('f'),col=sel.col,un=L.map(b=>({x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,nm:b.nm,mat:b.mat}));
     L.forEach(b=>{scene.remove(b.m);boxes.splice(boxes.indexOf(b),1)});addBox((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,col);const u=boxes[boxes.length-1];u.nm='Union';u.un=un;select(u);out('Union created (bounding volume)');commit()},
   negate:()=>{if(!S.length)return out('Select a part first',1);const v=!sel.ghost;S.forEach(b=>{b.ghost=v;refresh(b)});out(v?'Negated: part is now a non-colliding ghost':'Un-negated');syncProps();commit()},
   sep:()=>{if(!sel||!sel.un)return out('Select a Union first',1);const u=sel,un=u.un;scene.remove(u.m);boxes.splice(boxes.indexOf(u),1);const n=un.map(q=>{addBox(q.x,q.y,q.z,q.sw,q.sh,q.sd,q.col);const b=boxes[boxes.length-1];b.nm=q.nm;b.mat=q.mat;if(q.mat!=='Plastic')refresh(b);return b});S=n;sel=n[n.length-1];selSvc=null;updSel();syncProps();buildList();commit();out('Separated into '+n.length+' parts')},
@@ -1201,12 +1203,12 @@ function loop(now){
   if(ctrl&&jet&&keys.Space&&!p.ground)p.vy=Math.max(p.vy,16);
   if(ctrl&&wat&&keys.Space)p.vy=Math.max(p.vy,9);
   p.vy-=G*dt;
-  const ox=p.x,oz=p.z;p.x+=p.vx*dt;if(terrainH(p.x,p.z)>p.y+2.2)p.x=ox;for(const b of boxes)if(hit(b)){p.x=p.vx>0?b.a-R-0.001:b.b+R+0.001}
-  p.z+=p.vz*dt;if(terrainH(p.x,p.z)>p.y+2.2)p.z=oz;for(const b of boxes)if(hit(b)){p.z=p.vz>0?b.e-R-0.001:b.f+R+0.001}
+  const ox=p.x,oz=p.z;p.x+=p.vx*dt;if(floorH(p.x,p.z)>p.y+2.2)p.x=ox;for(const b of boxes)if(hit(b)){p.x=p.vx>0?b.a-R-0.001:b.b+R+0.001}
+  p.z+=p.vz*dt;if(floorH(p.x,p.z)>p.y+2.2)p.z=oz;for(const b of boxes)if(hit(b)){p.z=p.vz>0?b.e-R-0.001:b.f+R+0.001}
   p.ground=false;p.y+=p.vy*dt;
   for(const b of boxes)if(hit(b)){if(p.vy<=0){p.y=b.d;p.ground=true}else p.y=b.c-H;p.vy=0}
-  {const th=terrainH(p.x,p.z);if(p.y<th){p.y=th;if(p.vy<0)p.vy=0;p.ground=true}}
-  if(p.y<-50)die()
+  {const th=floorH(p.x,p.z);if(p.y<th){p.y=th;if(p.vy<0)p.vy=0;p.ground=true}}
+  if(p.y<-30)die()
   // goal
   if(goal&&!won&&appMode!=='home'&&Math.hypot(p.x-goal.x,p.z-goal.z)<7&&p.y>=goal.y-0.5){
     if(collected>=goal.need){won=true;msg.style.display='block';msg.innerHTML=goal.title+'<br><span style="font-size:16px">タイム '+time.toFixed(1)+' 秒 ／ コイン '+collected+'/'+coinDefs.length+'<br>Rでスタートに戻る</span>'}
@@ -1228,12 +1230,12 @@ function loop(now){
   player.position.set(p.x,p.y,p.z);player.rotation.y=p.face;
   sun.target.position.set(p.x,p.y,p.z);sun.position.set(p.x+60,p.y+100,p.z+40);
   {let gy=-1e9;for(const b of boxes)if(p.x>b.a&&p.x<b.b&&p.z>b.e&&p.z<b.f&&b.d<=p.y+0.6&&b.d>gy)gy=b.d;
-  pBlob.position.set(p.x,Math.max(gy,terrainH(p.x,p.z))+0.03,p.z);const bs=Math.max(.4,1-(p.y-gy)*.05);pBlob.scale.set(bs,bs,bs)}
+  pBlob.position.set(p.x,Math.max(gy,floorH(p.x,p.z))+0.03,p.z);const bs=Math.max(.4,1-(p.y-gy)*.05);pBlob.scale.set(bs,bs,bs)}
   // camera
   window.camPre&&camPre(dt);slBlend+=((shiftLock?1:0)-slBlend)*Math.min(1,dt*10);
   const so=cam1p?0:slBlend*2.4,tx=p.x+Math.cos(yaw)*so,ty=p.y+4.5,tz=p.z-Math.sin(yaw)*so;   // over-the-shoulder offset
   const D=cam1p?.3:dist;camera.position.set(tx+Math.sin(yaw)*Math.cos(pitch)*D,ty+Math.sin(pitch)*D,tz+Math.cos(yaw)*Math.cos(pitch)*D);
-  if(camera.position.y<0.5)camera.position.y=0.5;
+  
   window.camPost&&camPost(tx,ty,tz,D);
   camera.lookAt(tx,ty,tz);
   if(studio)flyCam(dt);
@@ -1621,9 +1623,9 @@ function sanitizeWorld(d){
     if(q.fx==='Fire'||q.fx==='Sparkles')o.fx=q.fx;
     if(q.ghost)o.ghost=true;if(q.kill)o.kill=true;if(q.lk)o.lk=true;if(q.spawn)o.spawn=true;{const uu=Math.floor(num(q.u,1,1e9,0));if(uu)o.u=uu}
     p.push(o)}
-  if(!p.length){
+  if(!p.length&&!Array.isArray(d.p)){
     p.push({x:0,y:-1,z:0,sw:2000,sh:2,sd:2000,col:'#2f9a4e',nm:'Baseplate',mat:'Plastic',anch:true,grp:0});
-    p.push({x:0,y:.25,z:0,sw:10,sh:.5,sd:10,col:'#a3a2a5',nm:'SpawnLocation',mat:'Plastic',anch:true,grp:0})}
+    p.push({x:0,y:.25,z:0,sw:10,sh:.5,sd:10,col:'#a3a2a5',nm:'SpawnLocation',mat:'Plastic',anch:true,grp:0,spawn:true})}
   const N=TN*TN,th=rleDec(d.th,N,10,60),tpf=rleDec(d.tp,N,1,TM.length-1),tp=new Uint8Array(N);
   for(let i=0;i<N;i++)tp[i]=Math.round(tpf[i]);
   const sp0=d.sp&&typeof d.sp==='object'?d.sp:{};
@@ -1693,7 +1695,7 @@ async function openMyWorld(id,title,btn){
     const r=await withTimeout(sbClient.from('worlds').select(sc.map).eq('id',id).maybeSingle(),20000);
     if(r.error||!r.data)throw new Error('load');
     let raw=r.data[sc.map];if(typeof raw==='string')raw=JSON.parse(raw);
-    if(raw&&typeof raw==='object'&&!(raw.sc&&raw.sc.length))raw.sc=await fetchScripts(id);
+    if(raw&&typeof raw==='object'&&!(raw.sc&&raw.sc.length))raw.sc=await fetchScripts(id,true);
     const clean=sanitizeWorld(raw,true);if(!clean)throw new Error('bad');
     restore(clean);curName=title;commit();pubAdd(title);
     document.getElementById('modal').style.display='none';out('Opened published world: '+title)
@@ -1832,7 +1834,7 @@ const PL={me:null,bots:{}};let stTimer=null,stNodes=0;
 function statsDirty(){if(stTimer)return;stTimer=setTimeout(()=>{stTimer=null;try{rebuildPlist()}catch(e){}},80)}
 
 class Inst{
-  constructor(c){this.ClassName=c;this._n=c;this._p=null;this._ch=[];this._v=0}
+  constructor(c){this.ClassName=c;this._n=c;this._p=null;this._ch=[];this._v=c==='StringValue'?'':c==='BoolValue'?false:0}
   get Name(){return this._n}
   set Name(v){this._n=String(v==null?'':v).slice(0,20);statsDirty()}
   get Parent(){return this._p}
@@ -1846,7 +1848,7 @@ class Inst{
     statsDirty()}
   get Value(){return this._v}
   set Value(v){
-    if(this.ClassName!=='IntValue'&&this.ClassName!=='NumberValue')return;
+    if(this.ClassName==='StringValue'){this._v=String(v==null?'':v).slice(0,200);statsDirty();return}if(this.ClassName==='BoolValue'){this._v=!!v;statsDirty();return}if(this.ClassName!=='IntValue'&&this.ClassName!=='NumberValue')return;
     let n=+v;if(!isFinite(n))n=0;n=Math.max(-1e9,Math.min(1e9,n));
     this._v=this.ClassName==='IntValue'?Math.trunc(n):Math.round(n*100)/100;statsDirty()}
   FindFirstChild(n){return this._ch.find(c=>c._n===n)||null}
@@ -1857,7 +1859,7 @@ class Inst{
 const InstHandler={get(t,k,r){if(typeof k==='string'&&!(k in t)){const c=t._ch.find(x=>x._n===k);if(c)return c}return Reflect.get(t,k,r)}};
 const mkInst=cls=>new Proxy(new Inst(cls),InstHandler);
 const InstanceAPI={new(cls,parent){
-  if(!['Folder','IntValue','NumberValue'].includes(cls))throw new Error('Instance.new: unsupported class "'+cls+'" (use Folder, IntValue or NumberValue)');
+  if(!['Folder','IntValue','NumberValue','StringValue','BoolValue'].includes(cls))throw new Error('Instance.new: unsupported class "'+cls+'" (use Folder, IntValue or NumberValue)');
   if(++stNodes>200)throw new Error('Too many instances');
   const o=mkInst(cls);if(parent)o.Parent=parent;return o}};
 
@@ -2126,7 +2128,7 @@ function startPlay(id,opts){
   sys('ようこそ「'+ja+'」へ！ Welcome to PoliBlocks!');
   flashMsg(esc(ja)+'<br><span style="font-size:15px">'+esc(en)+'</span>',1800);
   acctRecheck();
-  if(curCustomId&&SCR.length){sys(window.LANG==='ja'?'このワールドにはスクリプト(Lua)が含まれています。':'This world contains Lua scripts.');runScripts()}}
+  if(curCustomId){if(window.pbStartWorld)pbStartWorld();else if(SCR.length)runScripts()}}
 
 function startStudio(){
   if(acct.banned)return;
@@ -2512,7 +2514,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
   const hide=()=>{cm.style.display='none'};addEventListener('pointerdown',e=>{if(!cm.contains(e.target))hide()},true);
   function drop(o){for(const c of KIDS('o'+o.id))drop(c);for(let i=SCR.length-1;i>=0;i--)if(SCR[i].par==='o'+o.id)SCR.splice(i,1);const i=OBJ.indexOf(o);if(i>=0)OBJ.splice(i,1)}
   function insert(cls,key){
-    if(cls==='Part'||cls==='SpawnLocation'){if(cls==='Part')insertPart();else insertPart(4,1,4,'#a3a2a5','SpawnLocation');OPEN.Workspace=true;
+    if(cls==='Part'||cls==='SpawnLocation'){if(cls==='Part')insertPart();else{insertPart(4,1,4,'#a3a2a5','SpawnLocation');const sb=boxes[boxes.length-1];if(sb){sb.spawn=1;commit()}}OPEN.Workspace=true;
       if(key!=='Workspace'&&!/^Workspace$/.test(key))out('Parts are always placed in Workspace',1)}
     else if(cls==='Script'||cls==='LocalScript'){newScript(cls==='Script'?'S':'L');SCR[SCR.length-1].par=key;OPEN[key]=true}
     else{const o={id:++oid,cls,nm:cls,par:key};if(cls==='IntValue'||cls==='NumberValue')o.val=0;if(cls==='StringValue')o.val='';OBJ.push(o);OPEN[key]=true;selObj=o.id}
@@ -2631,7 +2633,7 @@ const u=()=>{t.textContent=window.LANG==='ja'?'ゲームから退出':'Leave Gam
 root.PBLua=function(F,host){
 const {lua,lauxlib,lualib,to_luastring:tl,to_jsstring:tj}=F;
 const L=lauxlib.luaL_newstate(),REG=lua.LUA_REGISTRYINDEX,SLICE=120;
-let alive=true,t0=performance.now(),killed=false;const timers=new Set(),H=new Map(),rev=new WeakMap(),refs={};let nid=0;
+let alive=true,t0=performance.now(),killed=false,hk=0;const timers=new Set(),H=new Map(),rev=new WeakMap(),refs={};let nid=0;
 for(const [n,f] of [['_G',lualib.luaopen_base],['coroutine',lualib.luaopen_coroutine],['table',lualib.luaopen_table],['string',lualib.luaopen_string],['math',lualib.luaopen_math],['utf8',lualib.luaopen_utf8],['debug',lualib.luaopen_debug]]){lauxlib.luaL_requiref(L,tl(n),f,1);lua.lua_pop(L,1)}
 const out=(m,e)=>{try{host.out(m,e)}catch(_){}};
 class Sig{constructor(){this.c=[]}connect(f){const c={f,on:true};this.c.push(c);return c}
@@ -2643,6 +2645,7 @@ function pushJS(S,v){
     case 'number':if(Number.isInteger(v)&&Math.abs(v)<9e15)lua.lua_pushinteger(S,v);else lua.lua_pushnumber(S,v);return;
     case 'string':lua.lua_pushstring(S,tl(v));return}
   if(v.$h){lua.lua_rawgeti(S,REG,refs.mkh);lua.lua_pushinteger(S,v.$h);lua.lua_call(S,1,1);return}
+  if(v._t==='u2'){lua.lua_rawgeti(S,REG,refs.u2);lua.lua_pushnumber(S,v.xs);lua.lua_pushnumber(S,v.xo);lua.lua_pushnumber(S,v.ys);lua.lua_pushnumber(S,v.yo);lua.lua_call(S,4,1);return}
   if(v._t==='cf'){lua.lua_rawgeti(S,REG,refs.cf);lua.lua_pushnumber(S,v.x);lua.lua_pushnumber(S,v.y);lua.lua_pushnumber(S,v.z);lua.lua_call(S,3,1);return}
   if(v._t==='v3'||v._t==='c3'){lua.lua_rawgeti(S,REG,v._t==='v3'?refs.v3:refs.c3);if(v._t==='v3'){lua.lua_pushnumber(S,v.x);lua.lua_pushnumber(S,v.y);lua.lua_pushnumber(S,v.z)}else{lua.lua_pushnumber(S,v.r);lua.lua_pushnumber(S,v.g);lua.lua_pushnumber(S,v.b)}lua.lua_call(S,3,1);return}
   if(Array.isArray(v)){lua.lua_createtable(S,v.length,0);v.forEach((e,i)=>{pushJS(S,e);lua.lua_rawseti(S,-2,i+1)});return}
@@ -2654,6 +2657,8 @@ function toJS(S,i){i=lua.lua_absindex(S,i);
     case lua.LUA_TBOOLEAN:return !!lua.lua_toboolean(S,i);case lua.LUA_TNUMBER:return lua.lua_tonumber(S,i);case lua.LUA_TSTRING:return tj(lua.lua_tostring(S,i));
     case lua.LUA_TFUNCTION:lua.lua_pushvalue(S,i);return {_fn:lauxlib.luaL_ref(S,REG)};
     case lua.LUA_TTABLE:{const h=raw(S,i,'__h');if(typeof h==='number'){const e=H.get(h);return e?e.o:undefined}
+      const sub=k=>{lua.lua_pushstring(S,tl(k));lua.lua_rawget(S,i);let r=null;if(lua.lua_type(S,-1)===lua.LUA_TTABLE){const a=raw(S,lua.lua_gettop(S),'Scale'),b=raw(S,lua.lua_gettop(S),'Offset');if(typeof a==='number'&&typeof b==='number')r=[a,b]}lua.lua_pop(S,1);return r};
+      const ux=sub('X'),uy=sub('Y');if(ux&&uy)return {_t:'u2',xs:ux[0],xo:ux[1],ys:uy[0],yo:uy[1]};
       const x=raw(S,i,'X'),y=raw(S,i,'Y'),z=raw(S,i,'Z');if(typeof x==='number'&&typeof y==='number'&&typeof z==='number')return {_t:'v3',x,y,z};
       const r=raw(S,i,'R'),g=raw(S,i,'G'),b=raw(S,i,'B');if(typeof r==='number'&&typeof g==='number'&&typeof b==='number')return {_t:'c3',r,g,b};
       const c=raw(S,i,'Color'),n=raw(S,i,'Name');if(c&&c._t==='c3')return {_t:'bc',name:n,c};return undefined}}
@@ -2669,11 +2674,12 @@ const cset=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostri
   if(!p||!p.s)throw new Error('cannot set property "'+key+'"'+(h&&h.s&&h.s.str?' of '+h.s.str(h.o):''));p.s(h.o,toJS(S,3));return 0});
 const ccall=guard(S=>{const h=H.get(lua.lua_tointeger(S,1)),key=tj(lua.lua_tostring(S,2)),n=lua.lua_gettop(S),a=[];for(let i=3;i<=n;i++)a.push(toJS(S,i));
   const m=h&&h.s.methods&&h.s.methods[key];if(!m)throw new Error('"'+key+'" is not a method');pushJS(S,m(h.o,...a));return 1});
+const cnow=S=>{lua.lua_pushnumber(S,host.now?host.now(lua.lua_tointeger(S,1)):(lua.lua_tointeger(S,1)?performance.now()/1000:Date.now()/1000));return 1};
 const cout=S=>{const n=lua.lua_gettop(S),a=[];for(let i=2;i<=n;i++)a.push(tj(lauxlib.luaL_tolstring(S,i))),lua.lua_pop(S,1);out(a.join('\t'),lua.lua_tointeger(S,1)===1);return 0};
 const cnew=guard(S=>{pushJS(S,host.newInstance(toJS(S,1),toJS(S,2)));return 1});
 const cspawn=S=>{const n=lua.lua_gettop(S),co=lua.lua_newthread(S);lua.lua_pop(S,1);lua.lua_xmove(S,co,n);defer(co,n-1,0);return 0};
 function defer(co,nargs,ms){const id=setTimeout(()=>{timers.delete(id);step(co,nargs)},ms);timers.add(id)}
-function step(co,nargs,el){if(!alive)return;t0=performance.now();killed=false;
+function step(co,nargs,el){if(!alive)return;t0=performance.now();killed=false;hk=0;
   if(el!==undefined){lua.lua_pushnumber(co,el);nargs=1}
   const st=lua.lua_resume(co,L,nargs);
   if(st===lua.LUA_YIELD){const top=lua.lua_gettop(co);
@@ -2683,17 +2689,18 @@ function step(co,nargs,el){if(!alive)return;t0=performance.now();killed=false;
   else if(st!==lua.LUA_OK){out(tj(lua.lua_tostring(co,-1)),true)}}
 function runFn(f,args){const co=lua.lua_newthread(L);lua.lua_pop(L,1);
   lua.lua_rawgeti(L,REG,f._fn);args.forEach(a=>pushJS(L,a));lua.lua_xmove(L,co,1+args.length);defer(co,args.length,0)}
-lua.lua_sethook(L,(S,ar)=>{if(performance.now()-t0>SLICE){killed=true;lua.lua_yield(S,0)}},lua.LUA_MASKCOUNT,2000);
+lua.lua_sethook(L,(S,ar)=>{if(host.budget?(++hk>host.budget):(performance.now()-t0>SLICE)){killed=true;lua.lua_yield(S,0)}},lua.LUA_MASKCOUNT,2000);
 const PRELUDE=`
 local pb=__pb;__pb=nil
-local get,set,call,out,spawn,new=pb.get,pb.set,pb.call,pb.out,pb.spawn,pb.new
+local get,set,call,out,spawn,new,now=pb.get,pb.set,pb.call,pb.out,pb.spawn,pb.new,pb.now
 local load,ts,fl,sr,ty=load,tostring,math.floor,string.rep,type
 local fmt,all
 local function unwrap(ok,...) if ok then return ... end local e=... if type(e)=='string' then e=e:gsub('^prelude:%d+: ','') end error(e,3) end
 local cache=setmetatable({},{__mode='v'})
 local MT={}
 local AL={remove='Destroy',Remove='Destroy',children='GetChildren',getChildren='GetChildren'}
-MT.__index=function(t,k) local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return unwrap(pcall(call,h,k,...)) end end
+local function waitForChild(self,name,limit) limit=limit or 5 local waited=0 while true do local c=self:FindFirstChild(name) if c then return c end if waited>=limit then return nil end wait(0.05) waited=waited+0.05 end end
+MT.__index=function(t,k) if k=='WaitForChild' then return waitForChild end local h=rawget(t,'__h') local kind,v=get(h,k) if kind=='m' then return function(_,...) return unwrap(pcall(call,h,k,...)) end end
   if v==nil and type(k)=='string' then local k2=AL[k] or (k:sub(1,1):upper()..k:sub(2)) if k2~=k then kind,v=get(h,k2) if kind=='m' then return function(_,...) return unwrap(pcall(call,h,k2,...)) end end end end
   return v end
 MT.__newindex=function(t,k,v) unwrap(pcall(set,rawget(t,'__h'),k,v)) end
@@ -2714,6 +2721,12 @@ local C3={} C3.__index=C3
 function C3.new(r,g,b) return setmetatable({R=r or 0,G=g or 0,B=b or 0},C3) end
 C3.__tostring=function(c) return fmt(c.R)..', '..fmt(c.G)..', '..fmt(c.B) end
 Color3={new=C3.new,fromRGB=function(r,g,b) return C3.new((r or 0)/255,(g or 0)/255,(b or 0)/255) end}
+UDim2={}
+UDim2.__index=UDim2
+UDim2.new=function(xs,xo,ys,yo) return setmetatable({X={Scale=xs or 0,Offset=xo or 0},Y={Scale=ys or 0,Offset=yo or 0}},UDim2) end
+UDim2.fromOffset=function(x,y) return UDim2.new(0,x,0,y) end
+UDim2.fromScale=function(x,y) return UDim2.new(x,0,y,0) end
+UDim2.__tostring=function(u) return '{'..u.X.Scale..', '..u.X.Offset..'}, {'..u.Y.Scale..', '..u.Y.Offset..'}' end
 local CF={}
 CF.__index=function(t,k) local m=rawget(CF,k) if m then return m end if k=='Position' or k=='p' then return V3.new(t.X,t.Y,t.Z) end end
 function CF.new(x,y,z) if type(x)=='table' then return setmetatable({X=x.X or 0,Y=x.Y or 0,Z=x.Z or 0},CF) end return setmetatable({X=x or 0,Y=y or 0,Z=z or 0},CF) end
@@ -2723,7 +2736,7 @@ CF.__sub=function(a,b) return CF.new(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
 CF.__eq=function(a,b) return a.X==b.X and a.Y==b.Y and a.Z==b.Z end
 CF.__tostring=function(a) return fmt(a.X)..', '..fmt(a.Y)..', '..fmt(a.Z) end
 CFrame={new=CF.new,Angles=function() return CF.new(0,0,0) end,identity=CF.new(0,0,0)}
-local BC={['Bright red']={196,40,28},['Bright blue']={13,105,172},['Bright green']={75,151,75},['Bright yellow']={245,205,48},['White']={242,243,243},['Black']={27,42,53},['Medium stone grey']={163,162,165},['Really red']={255,0,0},['Really blue']={0,0,255},['Lime green']={0,255,0},['Hot pink']={255,102,204},['Bright orange']={218,133,65},['Institutional white']={248,248,248},['Really black']={17,17,17},['Dark stone grey']={99,95,98},['Light stone grey']={229,228,223},['Deep blue']={33,84,185},['Navy blue']={0,32,96},['Earth green']={39,70,45},['Reddish brown']={105,64,40},['Brown']={124,92,70},['Bright violet']={107,50,124},['Pastel blue']={128,187,219},['Teal']={18,238,212},['Magenta']={170,0,170},['Bright yellow']={245,205,48},['Cyan']={4,175,236},['Sand red']={149,121,119},['Bright bluish green']={0,143,156}}
+local BC={['Bright red']={196,40,28},['Bright blue']={13,105,172},['Bright green']={75,151,75},['Bright yellow']={245,205,48},['White']={242,243,243},['Black']={27,42,53},['Medium stone grey']={163,162,165},['Really red']={255,0,0},['Really blue']={0,0,255},['Lime green']={0,255,0},['Hot pink']={255,102,204},['Bright orange']={218,133,65}}
 BrickColor={new=function(n) local c=BC[n] or BC['Medium stone grey'] return {Name=BC[n] and n or 'Medium stone grey',Color=Color3.fromRGB(c[1],c[2],c[3])} end}
 function fmt(v) if math.type(v)=='float' and v==fl(v) and math.abs(v)<1e15 then return string.format('%d',v) end return ts(v) end
 function all(...) local a={} for i=1,select('#',...) do a[i]=fmt((select(i,...))) end return table.concat(a,'\\t') end
@@ -2735,7 +2748,7 @@ function wait(t) return coroutine.yield(t or 0.03) end
 local task={wait=wait,spawn=function(f,...) spawn(f,...) end,defer=function(f,...) spawn(f,...) end}
 task.delay=function(t,f,...) local a=table.pack(...) spawn(function() wait(t) f(table.unpack(a,1,a.n)) end) end
 _G.task=task _G.spawn=function(f,...) spawn(f,...) end _G.delay=task.delay
-function tick() return os_clock() end function time() return os_clock() end
+function tick() return now(0) end function time() return now(1) end
 Instance={new=function(c,p) return unwrap(pcall(new,c,p)) end}
 unpack=table.unpack table.getn=function(t) return #t end math.pow=function(a,b) return a^b end math.mod=math.fmod string.gfind=string.gmatch
 table.maxn=function(t) local m=0 for k in pairs(t) do if type(k)=='number' and k>m then m=k end end return m end
@@ -2751,13 +2764,12 @@ string.format=function(f,...) local a=table.pack(...) local n=0
   for sp in tostring(f):gmatch('%%[^%a%%]*([%a%%])') do if sp~='%' then n=n+1 if (sp=='d' or sp=='i' or sp=='o' or sp=='x' or sp=='X' or sp=='c') and math.type(a[n])=='float' then local x=a[n] a[n]=x>=0 and fl(x) or -fl(-x) end end end
   return sf(f,table.unpack(a,1,a.n)) end
 debug=nil
-return {mkh=mkh,v3=V3.new,c3=C3.new,cf=CF.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
+return {mkh=mkh,v3=V3.new,c3=C3.new,cf=CF.new,u2=UDim2.new,env=function(s) return setmetatable({script=s},{__index=_G}) end}
 `;
 // host clock (os is not exposed to scripts)
-lua.lua_pushjsfunction(L,S=>{lua.lua_pushnumber(S,performance.now()/1000);return 1});lua.lua_setglobal(L,tl('os_clock'));
-lua.lua_createtable(L,0,6);for(const [k,f] of [['get',cget],['set',cset],['call',ccall],['out',cout],['spawn',cspawn],['new',cnew]]){lua.lua_pushjsfunction(L,f);lua.lua_setfield(L,-2,tl(k))}lua.lua_setglobal(L,tl('__pb'));
+lua.lua_createtable(L,0,6);for(const [k,f] of [['get',cget],['set',cset],['call',ccall],['out',cout],['spawn',cspawn],['new',cnew],['now',cnow]]){lua.lua_pushjsfunction(L,f);lua.lua_setfield(L,-2,tl(k))}lua.lua_setglobal(L,tl('__pb'));
 if(lauxlib.luaL_loadbuffer(L,tl(PRELUDE),PRELUDE.length,tl('=prelude'))!==lua.LUA_OK||lua.lua_pcall(L,0,1,0)!==lua.LUA_OK)throw new Error('Lua prelude failed: '+tj(lua.lua_tostring(L,-1)));
-for(const k of ['mkh','v3','c3','cf','env']){lua.lua_getfield(L,-1,tl(k));refs[k]=lauxlib.luaL_ref(L,REG)}lua.lua_pop(L,1);
+for(const k of ['mkh','v3','c3','cf','u2','env']){lua.lua_getfield(L,-1,tl(k));refs[k]=lauxlib.luaL_ref(L,REG)}lua.lua_pop(L,1);
 for(const k of ['dofile','loadfile','load','collectgarbage','os_clock','rawequal']){lua.lua_pushnil(L);lua.lua_setglobal(L,tl(k))}
 return {Sig,wrap,
   setGlobal(n,v){pushJS(L,v);lua.lua_setglobal(L,tl(n))},
@@ -2777,15 +2789,15 @@ return {Sig,wrap,
   const v3=(x,y,z)=>({_t:'v3',x,y,z}),num=(v,d)=>{v=+v;return isFinite(v)?v:d};
   const h2c=h=>{const n=parseInt(String(h).replace('#',''),16)||0;return {_t:'c3',r:(n>>16&255)/255,g:(n>>8&255)/255,b:(n&255)/255}};
   const c2h=c=>'#'+[c.r,c.g,c.b].map(v=>Math.round(Math.max(0,Math.min(1,+v||0))*255).toString(16).padStart(2,'0')).join('');
-  function stop(){if(poll){clearInterval(poll);poll=null}if(E){E.stop();E=null}chatSigs=new Map()}
+  function stop(){if(poll){clearInterval(poll);poll=null}if(E){E.stop();E=null}chatSigs=new Map();window.__pbFire=null;if(window.__pbGuiClear)__pbGuiClear()}
   function start(F){
-    E=PBLua(F,{out:(m,e)=>out(m,e?1:0),newInstance});
+    E=PBLua(F,{out:(m,e)=>out(m,e?1:0),newInstance,now:k=>window.pbNow?pbNow(k):(k?performance.now()/1000:Date.now()/1000)});
     const cells=new WeakMap(),touch=new Set(),BODY={},SERV={},WSO={},PSO={},GAMEO={},CHARO={};
-    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false,made=0;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);
+    const added=new E.Sig(),removing=new E.Sig(),hsig=new E.Sig(),dsig=new E.Sig();let joined=false,made=0;const ffs=new Set(),ffOn=()=>[...ffs].some(f=>f.on);const charSig=new E.Sig();let known=null,tk=0;window.__pbFire={char:()=>{if(E&&E.alive)charSig.fire(charH())}};
     const sigH=s=>E.wrap(s,SIG),SIG={methods:{Connect:(s,fn)=>{if(!fn||fn._fn===undefined)throw new Error('Connect expects a function');return E.wrap(s.connect(fn),CONN)}}},CONN={props:{Connected:{g:c=>c.on}},methods:{Disconnect:c=>{c.on=false}}};
     const cellOf=b=>{let c=cells.get(b);if(!c){c={b,sig:new E.Sig(),last:0};cells.set(b,c)}return c},partH=b=>E.wrap(cellOf(b),PART),look=b=>{b.m.material=mkMats(b.col,b.sw,b.sd,b.mat,b.surf,false);const op=1-Math.max(0,Math.min(1,b.tr||0));for(const m of b.m.material){m.opacity=op;m.transparent=op<1}},sync=b=>{if(b._pend)return;refresh(b);if(b._vis)look(b)};
-    function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;b.tr=o.tr;b._vis=o._vis;refresh(b);if(b._vis)look(b);cells.set(b,c);c.b=b}
-    function destroy(c){const b=c.b;if(b._pend)return;scene.remove(b.m);const i=boxes.indexOf(b);if(i>0)boxes.splice(i,1);touch.delete(c);c.b={_pend:true,nm:b.nm,x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,anch:b.anch,ghost:b.ghost}}
+    function attach(c){if(!c.b._pend)return;const o=c.b;addBox(o.x,o.y,o.z,o.sw,o.sh,o.sd,o.col);const b=boxes[boxes.length-1];b.nm=o.nm;b.anch=o.anch;b.ghost=o.ghost;b.spawn=o.spawn;b.tr=o.tr;b._vis=o._vis;refresh(b);if(b._vis)look(b);cells.set(b,c);c.b=b}
+    function destroy(c){const b=c.b;if(b._pend)return;scene.remove(b.m);const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);touch.delete(c);c.b={_pend:true,nm:b.nm,x:b.x,y:b.y,z:b.z,sw:b.sw,sh:b.sh,sd:b.sd,col:b.col,anch:b.anch,ghost:b.ghost}}
     const WSH=()=>E.wrap(WSO,WSS),charH=()=>E.wrap(CHARO,CHR),bodyH=n=>E.wrap(BODY[n]||(BODY[n]={n}),BDY),playersH=()=>E.wrap(PSO,PLS);
     const byName=n=>boxes.find(x=>x.nm===n);
     const PART={str:c=>c.b.nm,props:{
@@ -2797,14 +2809,14 @@ return {Sig,wrap,
       BrickColor:{g:()=>undefined,s:(c,v)=>{if(!v||v._t!=='bc')throw new Error('BrickColor expects a BrickColor');c.b.col=c2h(v.c);sync(c.b)}},
       Anchored:{g:c=>!!c.b.anch,s:(c,v)=>{c.b.anch=!!v}},CanCollide:{g:c=>!c.b.ghost,s:(c,v)=>{c.b.ghost=!v;c.b._vis=1;sync(c.b)}},Transparency:{g:c=>c.b.tr||0,s:(c,v)=>{c.b.tr=Math.max(0,Math.min(1,num(v,0)));c.b._vis=1;sync(c.b)}},...Object.fromEntries(['Material','Reflectance','TopSurface','BottomSurface','LeftSurface','RightSurface','FrontSurface','BackSurface','CastShadow','Locked','Massless','CanTouch','Shape','Orientation','Rotation','Velocity','RotVelocity','AssemblyLinearVelocity','AssemblyAngularVelocity','CollisionGroupId','Archivable','CanQuery'].map(k=>[k,{g:c=>(c.misc||{})[k],s:(c,v)=>{(c.misc||(c.misc={}))[k]=v}}])),
       Parent:{g:c=>c.b._pend?null:WSH(),s:(c,v)=>{if(v===WSO)attach(c);else if(v==null)destroy(c);else throw new Error('Parent must be workspace or nil')}},
-      Touched:{g:c=>{touch.add(c);return sigH(c.sig)}}},methods:{Destroy:c=>{destroy(c)},GetChildren:()=>[]}};
-    const WSS={str:()=>'Workspace',props:{Name:{g:()=>'Workspace'},ClassName:{g:()=>'Workspace'}},
+      Touched:{g:c=>{touch.add(c);return sigH(c.sig)}}},methods:{Destroy:c=>{destroy(c)},GetChildren:()=>[],FindFirstChild:()=>null}};
+    const WSS={str:()=>'Workspace',props:{Name:{g:()=>'Workspace'},ClassName:{g:()=>'Workspace'},DistributedGameTime:{g:()=>pbNow(1)}},
       methods:{FindFirstChild:(o,n)=>{const b=byName(n);return b?partH(b):null},GetChildren:()=>boxes.slice(0,500).map(partH)},index:(o,k)=>{const b=byName(k);return b?partH(b):undefined}};
     const isPl=q=>q===PL.me||Object.values(PL.bots).includes(q),playerH=q=>E.wrap(q,PLR),instH=q=>E.wrap(q,INST),pH=q=>q?(isPl(q)?playerH(q):instH(q)):null;
     const chatSig=q=>{let s=chatSigs.get(q);if(!s){s=new E.Sig();chatSigs.set(q,s)}return s};
     const kids={FindFirstChild:(o,n)=>{const c=o.FindFirstChild(n);return c?instH(c):null},GetChildren:o=>o.GetChildren().map(instH)};
     const PLR={str:o=>o.Name,props:{Name:{g:o=>o.Name},DisplayName:{g:o=>o.Name},ClassName:{g:()=>'Player'},UserId:{g:()=>0},
-      Character:{g:o=>o===PL.me?charH():null},Chatted:{g:o=>sigH(chatSig(o))}},methods:kids,index:(o,k)=>{const c=o.FindFirstChild(k);return c?instH(c):undefined}};
+      Character:{g:o=>o===PL.me?charH():null},Chatted:{g:o=>sigH(chatSig(o))},CharacterAdded:{g:o=>o===PL.me?sigH(charSig):sigH(new E.Sig())},PlayerGui:{g:o=>o===PL.me?E.wrap(GUIROOT,GUIS):undefined}},methods:Object.assign({LoadCharacter:o=>{if(o===PL.me)respawn()}},kids),index:(o,k)=>{const c=o.FindFirstChild(k);return c?instH(c):undefined}};
     const INST={str:o=>o.Name,props:{Name:{g:o=>o.Name,s:(o,v)=>{o.Name=v}},ClassName:{g:o=>o.ClassName},Value:{g:o=>o.Value,s:(o,v)=>{o.Value=v}},
       Parent:{g:o=>pH(o.Parent),s:(o,v)=>{if(v==null)o.Parent=null;else if(v instanceof Inst)o.Parent=v;else throw new Error('Parent must be a Player or an Instance')}}},
       methods:Object.assign({Destroy:o=>{o.Destroy()}},kids),index:(o,k)=>{const c=o.FindFirstChild(k);return c?instH(c):undefined}};
@@ -2826,16 +2838,65 @@ return {Sig,wrap,
       if(k[0]==='o'&&window.__OBJ){const o=window.__OBJ.find(x=>'o'+x.id===k);if(o)return E.wrap(o,OBJS)}
       return E.wrap(SERV[k]||(SERV[k]={n:k}),SVC)}
     const SCRS={str:s=>s.n,props:{Name:{g:s=>s.n},ClassName:{g:s=>s.t==='L'?'LocalScript':'Script'},Parent:{g:parentOf}}};
+        // ---- client-only: GUI (ScreenGui / TextLabel / TextButton / Frame) and Sound
+    const GUICLS=['ScreenGui','TextLabel','TextButton','Frame'],GUIROOT={kids:[]},gcount={n:0},sounds=[];let guiEl=null;
+    const groot=()=>{if(!guiEl){guiEl=document.getElementById('pbgui');if(!guiEl){guiEl=document.createElement('div');guiEl.id='pbgui';guiEl.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:320;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:Arial,sans-serif';document.body.appendChild(guiEl)}}return guiEl};
+    const guiH=g=>E.wrap(g,GUI),rgba=(c,a)=>'rgba('+Math.round(c.r*255)+','+Math.round(c.g*255)+','+Math.round(c.b*255)+','+(1-a)+')';
+    const u2css=(u,k)=>'calc('+(num(k==='x'?u.xs:u.ys,0)*100)+'% + '+Math.max(-5000,Math.min(5000,num(k==='x'?u.xo:u.yo,0)))+'px)';
+    function paint(g){const s=g.el.style;s.background=rgba(g.bg,g.bgt);if(g.cls!=='ScreenGui'){s.color=rgba(g.fg,g.fgt);s.fontSize=g.ts+'px';s.display=g.vis?(g.cls==='TextButton'?'flex':'flex'):'none'}else s.display=g.vis?'block':'none'}
+    function guiNew(cls,parent){
+      if(gcount.n>=100)throw new Error('Too many GUI objects (max 100)');gcount.n++;
+      const el=document.createElement(cls==='TextButton'?'button':'div'),g={cls,nm:cls,el,par:null,kids:[],vis:true,bg:cls==='ScreenGui'?{r:0,g:0,b:0}:{r:1,g:1,b:1},bgt:cls==='ScreenGui'?1:0,fg:{r:0,g:0,b:0},fgt:0,ts:14,sig:cls==='TextButton'?new E.Sig():null};
+      el.style.cssText='position:absolute;box-sizing:border-box;margin:0;padding:2px 4px;border:0;overflow:hidden;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap;font-family:Arial,sans-serif;'+(cls==='ScreenGui'?'left:0;top:0;width:100%;height:100%;pointer-events:none;':'width:100px;height:100px;left:0;top:0;pointer-events:'+(cls==='TextButton'?'auto;cursor:pointer;':'none;'));
+      if(cls==='TextButton')el.onclick=()=>{if(g.sig)g.sig.fire()};
+      paint(g);if(parent!==undefined&&parent!==null)setGuiParent(g,parent);return guiH(g)}
+    function setGuiParent(g,v){
+      if(g.par){const L=g.par===GUIROOT?GUIROOT.kids:g.par.kids,i=L.indexOf(g);if(i>=0)L.splice(i,1);g.el.remove();g.par=null}
+      if(v==null)return;
+      if(v===GUIROOT){if(g.cls!=='ScreenGui')throw new Error('only a ScreenGui can be parented to PlayerGui');GUIROOT.kids.push(g);g.par=GUIROOT;groot().appendChild(g.el)}
+      else if(v&&v.el){for(let a=v;a&&a!==GUIROOT;a=a.par)if(a===g)throw new Error('Parent would create a cycle');if(g.cls==='ScreenGui')throw new Error('a ScreenGui cannot be inside another GUI object');v.kids.push(g);g.par=v;v.el.appendChild(g.el)}
+      else throw new Error('invalid Parent for a GUI object')}
+    const GUI={str:g=>g.nm,props:{
+      Name:{g:g=>g.nm,s:(g,v)=>{g.nm=String(v).slice(0,40)}},ClassName:{g:g=>g.cls},
+      Parent:{g:g=>g.par===GUIROOT?E.wrap(GUIROOT,GUIS):g.par?guiH(g.par):null,s:(g,v)=>setGuiParent(g,v)},
+      Visible:{g:g=>g.vis,s:(g,v)=>{g.vis=!!v;paint(g)}},Enabled:{g:g=>g.vis,s:(g,v)=>{g.vis=!!v;paint(g)}},
+      Text:{g:g=>g.el.textContent,s:(g,v)=>{if(g.cls!=='ScreenGui')g.el.textContent=String(v==null?'':v).slice(0,300)}},
+      TextColor3:{g:g=>h2c(c2h(g.fg)),s:(g,v)=>{if(!v||v._t!=='c3')throw new Error('TextColor3 expects a Color3');g.fg=v;paint(g)}},
+      TextTransparency:{g:g=>g.fgt,s:(g,v)=>{g.fgt=Math.max(0,Math.min(1,num(v,0)));paint(g)}},
+      TextSize:{g:g=>g.ts,s:(g,v)=>{g.ts=Math.max(8,Math.min(72,Math.round(num(v,14))));paint(g)}},
+      BackgroundColor3:{g:g=>h2c(c2h(g.bg)),s:(g,v)=>{if(!v||v._t!=='c3')throw new Error('BackgroundColor3 expects a Color3');g.bg=v;paint(g)}},
+      BackgroundTransparency:{g:g=>g.bgt,s:(g,v)=>{g.bgt=Math.max(0,Math.min(1,num(v,0)));paint(g)}},
+      Size:{g:g=>({_t:'u2',xs:0,xo:0,ys:0,yo:0}),s:(g,v)=>{if(!v||v._t!=='u2')throw new Error('Size expects a UDim2');g.el.style.width=u2css(v,'x');g.el.style.height=u2css(v,'y')}},
+      Position:{g:g=>({_t:'u2',xs:0,xo:0,ys:0,yo:0}),s:(g,v)=>{if(!v||v._t!=='u2')throw new Error('Position expects a UDim2');g.el.style.left=u2css(v,'x');g.el.style.top=u2css(v,'y')}},
+      MouseButton1Click:{g:g=>{if(!g.sig)throw new Error('only a TextButton has MouseButton1Click');return sigH(g.sig)}},Activated:{g:g=>{if(!g.sig)throw new Error('only a TextButton has Activated');return sigH(g.sig)}}},
+      methods:{Destroy:g=>{setGuiParent(g,null);gcount.n=Math.max(0,gcount.n-1)},GetChildren:g=>g.kids.map(guiH),FindFirstChild:(g,n)=>{const c=g.kids.find(k=>k.nm===n);return c?guiH(c):null}},
+      index:(g,k)=>{const c=g.kids.find(x=>x.nm===k);return c?guiH(c):undefined}};
+    const GUIS={str:()=>'PlayerGui',props:{Name:{g:()=>'PlayerGui'},ClassName:{g:()=>'PlayerGui'}},methods:{GetChildren:()=>GUIROOT.kids.map(guiH),FindFirstChild:(o,n)=>{const c=GUIROOT.kids.find(k=>k.nm===n);return c?guiH(c):null}},index:(o,k)=>{const c=GUIROOT.kids.find(x=>x.nm===k);return c?guiH(c):undefined}};
+    const okSrc=u=>/^https:\/\/[^\s]{3,500}$/i.test(u)||/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(u);
+    function soundNew(parent){
+      if(sounds.length>=20)throw new Error('Too many Sound objects (max 20)');
+      const a=new Audio();a.preload='none';const sd={cls:'Sound',nm:'Sound',audio:a,id:'',ended:new E.Sig(),warned:false};a.addEventListener('ended',()=>sd.ended.fire());sounds.push(a);return E.wrap(sd,SND)}
+    const SND={str:s=>s.nm,props:{
+      Name:{g:s=>s.nm,s:(s,v)=>{s.nm=String(v).slice(0,40)}},ClassName:{g:()=>'Sound'},
+      SoundId:{g:s=>s.id,s:(s,v)=>{s.id=String(v==null?'':v).slice(0,500);if(okSrc(s.id))s.audio.src=s.id;else if(s.id&&!s.warned){s.warned=true;out('Sound: only https:// URLs (or data:audio) can be played here, "'+s.id.slice(0,40)+'" is not supported',1)}}},
+      Volume:{g:s=>s.audio.volume,s:(s,v)=>{s.audio.volume=Math.max(0,Math.min(1,num(v,1)))}},Looped:{g:s=>s.audio.loop,s:(s,v)=>{s.audio.loop=!!v}},
+      PlaybackSpeed:{g:s=>s.audio.playbackRate,s:(s,v)=>{s.audio.playbackRate=Math.max(.25,Math.min(4,num(v,1)))}},
+      Playing:{g:s=>!s.audio.paused,s:(s,v)=>{if(v)s.audio.play().catch(()=>{});else s.audio.pause()}},
+      TimePosition:{g:s=>s.audio.currentTime||0,s:(s,v)=>{try{s.audio.currentTime=Math.max(0,num(v,0))}catch(e){}}},TimeLength:{g:s=>isFinite(s.audio.duration)?s.audio.duration:0},
+      Parent:{g:()=>null,s:()=>{}},Ended:{g:s=>sigH(s.ended)}},
+      methods:{Play:s=>{if(!s.audio.src)throw new Error('Sound has no playable SoundId (https URL)');s.audio.play().catch(()=>{})},Stop:s=>{s.audio.pause();try{s.audio.currentTime=0}catch(e){}},Pause:s=>{s.audio.pause()},Resume:s=>{s.audio.play().catch(()=>{})},Destroy:s=>{s.audio.pause()}}};
+    window.__pbGuiClear=()=>{if(guiEl)guiEl.innerHTML='';GUIROOT.kids.length=0;gcount.n=0;for(const a of sounds){try{a.pause()}catch(e){}}sounds.length=0};
     const FFS={str:()=>'ForceField',props:{Name:{g:()=>'ForceField'},ClassName:{g:()=>'ForceField'},Parent:{g:f=>f.on?charH():null,s:(f,v)=>{f.on=(v===CHARO)}}},methods:{Destroy:f=>{f.on=false;ffs.delete(f)}}};
     function newInstance(cls,parent){if(cls==='ForceField'){const f={on:false};ffs.add(f);return E.wrap(f,FFS)}
-      if(cls==='Part'){if(++made>300)throw new Error('Part limit (300) reached');const o={_pend:true,nm:'Part',x:0,y:5,z:0,sw:4,sh:1,sd:2,col:'#a3a2a5',anch:false,ghost:false},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
-      if(['Folder','IntValue','NumberValue'].includes(cls))return instH(InstanceAPI.new(cls,parent instanceof Inst?parent:null));
-      throw new Error('Instance.new: unsupported class "'+cls+'" (Part, Folder, IntValue, NumberValue)')}
+      if(cls==='Part'||cls==='SpawnLocation'){if(++made>300)throw new Error('Part limit (300) reached');const sl=cls==='SpawnLocation',o={_pend:true,nm:cls,x:0,y:5,z:0,sw:sl?6:4,sh:1,sd:sl?6:2,col:'#a3a2a5',anch:sl,ghost:false,spawn:sl?1:undefined},c=cellOf(o);if(parent===WSO)attach(c);return E.wrap(c,PART)}
+      if(GUICLS.includes(cls))return guiNew(cls,parent);if(cls==='Sound')return soundNew(parent);if(['Folder','IntValue','NumberValue','StringValue','BoolValue'].includes(cls))return instH(InstanceAPI.new(cls,parent instanceof Inst?parent:null));
+      throw new Error('Instance.new: unsupported class "'+cls+'" (Part, SpawnLocation, Folder, IntValue, NumberValue, StringValue, BoolValue, ScreenGui, Frame, TextLabel, TextButton, Sound)')}
     E.setGlobal('game',E.wrap(GAMEO,GAME));E.setGlobal('workspace',WSH());
-    for(const s of SCR){if(s.t==='M')continue;E.run(s.code,s.n,E.wrap(s,SCRS))}
-    setTimeout(()=>{if(E){joined=true;for(const q of PlayersAPI.GetPlayers())added.fire(playerH(q))}},150);
+    for(const s of SCR){if(s.t==='M')continue;if(window.__scriptMode==='local'&&s.t!=='L')continue;E.run(s.code,s.n,E.wrap(s,SCRS))}
+    setTimeout(()=>{if(E){joined=true;for(const q of PlayersAPI.GetPlayers())added.fire(playerH(q));known=PlayersAPI.GetPlayers()}},150);
     let lh=HUM.Health;
     poll=setInterval(()=>{try{const now=performance.now();
+      if(++tk%5===0&&joined&&known){const cur=PlayersAPI.GetPlayers();for(const q of cur)if(!known.includes(q))added.fire(playerH(q));for(const q of known)if(!cur.includes(q))removing.fire(playerH(q));known=cur}
       for(const c of touch){const b=c.b;if(b._pend||!c.sig.n)continue;
         if(p.x+R>b.a-.05&&p.x-R<b.b+.05&&p.z+R>b.e-.05&&p.z-R<b.f+.05&&p.y<b.d+.25&&p.y+H>b.c-.05&&now-c.last>400){c.last=now;c.sig.fire(bodyH('HumanoidRootPart'))}}
       if(HUM.Health!==lh){const was=lh;lh=HUM.Health;hsig.fire(lh);if(was>0&&lh<=0)dsig.fire()}}catch(e){}},100)}
@@ -3073,8 +3134,8 @@ return {Sig,wrap,
 </script>
 <script>
 (function(){ // part39
-  window.fetchScripts=async function(id){
-    try{const r=await dbRpc('poliblocks_get_scripts',{p_id:String(id)});return (!r.error&&!r.offline&&Array.isArray(r.data))?r.data:[]}catch(e){return []}};
+  window.fetchScripts=async function(id,mine){
+    try{const r=await (mine?dbRpc('poliblocks_get_my_scripts',{p_owner:acct.uid,p_id:String(id)}):dbRpc('poliblocks_get_scripts',{p_id:String(id)}));return (!r.error&&!r.offline&&Array.isArray(r.data))?r.data:[]}catch(e){return []}};
   const _pw=publishWorld;publishWorld=async function(title,data){
     const sc=data&&Array.isArray(data.sc)?data.sc:[],rest=Object.assign({},data);delete rest.sc;
     const res=await _pw(title,rest);
@@ -3086,6 +3147,110 @@ return {Sig,wrap,
     return res};
 })();
 </script>
+<script>
+(function(){ // part40: respawn at a SpawnLocation part
+  const _r=respawn;respawn=function(){_r();
+    const sp=boxes.filter(b=>b.spawn&&!b._pend);if(!sp.length)return;
+    const b=sp[Math.floor(Math.random()*sp.length)];p.x=b.x;p.z=b.z;p.y=b.d+0.05;p.vx=p.vy=p.vz=0};
+})();
+</script>
+<script>
+(function(){ // part43: connection to the PoliBlocks game server (Cloudflare Workers)
+  const q=new URLSearchParams(location.search),DEFAULT='wss://poliblocks.shiromaku89865.workers.dev/';
+  const want=q.get('server')||'',URL_=(['localhost','127.0.0.1',''].includes(location.hostname)&&/^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(want))?want:DEFAULT;   // override only for local testing
+  const N={ws:null,on:false,id:0,gen:0,parts:new Map(),loc:new Map(),insts:new Map(),off:0,up:0,upAt:0,lastPos:null,lastSend:0,lastHum:''};
+  const ja=()=>window.LANG==='ja';
+  window.pbNow=k=>k?(N.on?N.up+(performance.now()-N.upAt)/1000:performance.now()/1000):Date.now()/1000+N.off/1000;
+  window.pbNet=()=>({on:N.on,id:N.id,parts:N.parts.size,url:URL_});
+  const send=o=>{if(N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify(o))};
+  // ---- world changes from the server -> Three.js scene
+  const hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v),n3=(a,d)=>Array.isArray(a)&&a.length===3&&a.every(x=>typeof x==='number'&&isFinite(x))?a:d;
+  function look(b){try{b.m.material=mkMats(b.col,b.sw,b.sd,b.mat,b.surf,false);const op=1-Math.max(0,Math.min(1,b.tr||0));for(const m of (Array.isArray(b.m.material)?b.m.material:[b.m.material])){m.opacity=op;m.transparent=op<1}}catch(e){}}
+  const partOf=k=>{if(N.parts.has(k))return N.parts.get(k);const n=+String(k).slice(1);if(k[0]==='b')return boxes.find(b=>b._u===n);if(k[0]==='i')return boxes[n];return undefined};
+  function applyPart(b,p){
+    let moved=false,styled=false;
+    if(p.Position){const a=n3(p.Position,null);if(a){b.x=a[0];b.y=a[1];b.z=a[2];moved=true}}
+    if(p.Size){const a=n3(p.Size,null);if(a){b.sw=Math.max(.2,Math.min(2048,a[0]));b.sh=Math.max(.2,Math.min(2048,a[1]));b.sd=Math.max(.2,Math.min(2048,a[2]));styled=true}}
+    if(hexOk(p.Color)){b.col=p.Color.toLowerCase();styled=true}
+    if(typeof p.Transparency==='number'){b.tr=Math.max(0,Math.min(1,p.Transparency));styled=true}
+    if(typeof p.CanCollide==='boolean'){b.ghost=!p.CanCollide;styled=true}
+    if(typeof p.Anchored==='boolean')b.anch=p.Anchored;
+    if(typeof p.Name==='string')b.nm=p.Name.slice(0,40);
+    if(styled){b._vis=1;refresh(b);look(b)}else if(moved)placePart(b)}
+  function createPart(k,p,cls){
+    if(N.parts.has(k)||boxes.length>1600)return;
+    const pos=n3(p&&p.Position,[0,5,0]),sz=n3(p&&p.Size,[4,1,2]);
+    addBox(pos[0],pos[1],pos[2],sz[0],sz[1],sz[2],hexOk(p&&p.Color)?p.Color:'#a3a2a5');
+    const b=boxes[boxes.length-1];if(cls==='SpawnLocation')b.spawn=1;N.parts.set(k,b);applyPart(b,p||{})}
+  function delPart(k){const b=partOf(k);if(!b)return;scene.remove(b.m);const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);N.parts.delete(k)}
+  // instances (leaderstats ...): only those under MY player are mirrored into the local player (they feed the top bar)
+  const mine=par=>{if(!par)return null;if(par.k==='plr')return par.id===N.id?PL.me:null;if(par.k==='inst')return N.loc.get(par.id)||null;return null};
+  function instOp(o){
+    if(o.op==='new'){N.insts.set(o.id,o);const par=mine(o.par);
+      if(par&&/^(Folder|IntValue|NumberValue|StringValue|BoolValue)$/.test(o.cls)){try{const i=InstanceAPI.new(o.cls,par);i.Name=String(o.nm||o.cls);if(o.v!==undefined)i.Value=o.v;N.loc.set(o.id,i)}catch(e){}}}
+    else if(o.op==='set'){const i=N.loc.get(o.id);if(i)i.Value=o.v}
+    else if(o.op==='name'){const i=N.loc.get(o.id);if(i)i.Name=String(o.nm||'')}
+    else if(o.op==='del'){const i=N.loc.get(o.id);if(i){i.Parent=null;N.loc.delete(o.id)}N.insts.delete(o.id)}
+    else if(o.op==='part')createPart(o.k,o.p||{},o.cls);
+    else if(o.op==='delpart')delPart(o.k)}
+  function applyDiff(m){for(const e of m.parts||[]){const b=partOf(e.k);if(b&&e.p)applyPart(b,e.p)}for(const o of m.insts||[])instOp(o)}
+  function applyState(st){
+    if(!st)return;
+    for(const k of st.deleted||[])delPart(k);
+    for(const c of st.created||[])createPart(c.k,c.p||{},c.cls);
+    for(const k in st.parts||{}){const b=partOf(k);if(b)applyPart(b,st.parts[k])}
+    for(const o of st.insts||[])instOp(o)}
+  function plrOp(m){
+    if(m.op==='tp'){if(!window.__dead){p.x=+m.x;p.y=+m.y;p.z=+m.z;p.vy=0}}
+    else if(m.op==='hum'){const v=+m.value;if(!isFinite(v))return;
+      if(m.prop==='Health')HUM.Health=Math.min(Math.max(0,v),HUM.MaxHealth);else if(m.prop==='MaxHealth'){HUM.MaxHealth=Math.max(1,v);HUM.Health=Math.min(HUM.Health,HUM.MaxHealth)}
+      else if(m.prop==='WalkSpeed'||m.prop==='JumpPower')HUM[m.prop]=Math.max(0,Math.min(1000,v))}
+    else if(m.op==='load'){respawn()}}
+  function onMsg(m){
+    if(!m||typeof m.t!=='string')return;
+    if(m.t==='diff')applyDiff(m);else if(m.t==='plr')plrOp(m);
+    else if(m.t==='pong'){const rtt=Date.now()-m.c;N.off=m.s-(m.c+rtt/2);N.up=m.u+rtt/2000;N.upAt=performance.now()}
+    else if(m.t==='error'){if(m.reason==='kicked')sys((ja()?'サーバーから切断されました：':'Kicked by the server: ')+(m.message||''))}}
+  function close(){N.gen++;N.on=false;if(N.ws){try{N.ws.close()}catch(e){}N.ws=null}N.parts.clear();N.loc.clear();N.insts.clear();N.id=0;N.lastPos=null;N.lastHum='';window.__scriptMode='all'}
+  function connect(world,gen){
+    return new Promise(async res=>{
+      let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+      let token=null;try{if(acct.user&&sbClient){const s=await sbClient.auth.getSession();token=(s&&s.data&&s.data.session&&s.data.session.access_token)||null}}catch(e){}
+      let ws;try{ws=new WebSocket(URL_+(URL_.includes('?')?'&':'?')+'room='+encodeURIComponent(world))}catch(e){fin(false);return}
+      N.ws=ws;const to=setTimeout(()=>{fin(false);try{ws.close()}catch(e){}},5000);
+      ws.onopen=()=>ws.send(JSON.stringify({t:'hello',world,name:meName,token}));
+      ws.onmessage=ev=>{
+        if(gen!==N.gen){try{ws.close()}catch(e){}return}
+        let m;try{m=JSON.parse(ev.data)}catch(e){return}
+        if(m.t==='welcome'){clearTimeout(to);N.on=true;N.id=m.id;N.off=m.serverTime-Date.now();N.up=m.uptime;N.upAt=performance.now();applyState(m.state);send({t:'ping',c:Date.now()});fin(true);return}
+        if(N.on)onMsg(m);else if(m.t==='error')fin(false)};
+      ws.onclose=()=>{clearTimeout(to);const was=N.on&&gen===N.gen;if(gen===N.gen)N.on=false;fin(false);if(was)sys(ja()?'サーバーとの接続が切れました。ワールドを入り直してください。':'Lost the connection to the server. Please rejoin the world.')};
+      ws.onerror=()=>{}})}
+  // ---- entering a world: scripts run on the server (ServerScript) and here (LocalScript); if the server cannot be reached, everything runs here
+  window.pbStartWorld=async function(){
+    close();const world=curCustomId;
+    if(!world||!/^u:[0-9a-f-]{36}$/i.test(world))return;                       // official worlds have no scripts
+    const gen=N.gen;window.__scriptMode='pending';
+    const ok=await connect(world,gen);if(gen!==N.gen)return;
+    if(ok){window.__scriptMode='local';SCR=SCR.filter(s=>s.t!=='S');sys(ja()?'ゲームサーバーに接続しました。':'Connected to the game server.')}
+    else{window.__scriptMode='all';if(SCR.length)sys(ja()?'ゲームサーバーに接続できないため、スクリプトをこの端末で実行します。':'The game server is unreachable: running the scripts on this device.')}
+    runScripts()};
+  // ---- character events: first entry (after scripts started) and every respawn
+  window.pbCharAdded=function(){if(window.__pbFire)window.__pbFire.char();send({t:'char',x:p.x,y:p.y,z:p.z,hp:HUM.Health,max:HUM.MaxHealth,ws:HUM.WalkSpeed,jp:HUM.JumpPower})};
+  const _rs=respawn;respawn=function(){_rs();if(window.__pbReady)pbCharAdded()};
+  const _run=runScripts;runScripts=function(l){_run(l);window.__pbReady=false;setTimeout(()=>{window.__pbReady=true;pbCharAdded()},300)};
+  const _ct=clearTimers;clearTimers=function(){_ct();window.__pbReady=false};
+  const _ml=mpLeave;mpLeave=function(){close();return _ml.apply(this,arguments)};
+  const _ac=addChat;addChat=function(n,t){_ac(n,t);if(N.on&&n===meName)send({t:'chat',text:String(t).slice(0,200)})};
+  setInterval(()=>{
+    if(!N.on)return;const now=performance.now();
+    const moved=!N.lastPos||Math.abs(p.x-N.lastPos[0])+Math.abs(p.y-N.lastPos[1])+Math.abs(p.z-N.lastPos[2])>0.05;
+    if(moved||now-N.lastSend>1000){send({t:'pos',x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2)});N.lastPos=[p.x,p.y,p.z];N.lastSend=now}
+    const h=HUM.Health+'|'+HUM.MaxHealth;if(h!==N.lastHum){N.lastHum=h;send({t:'hum',hp:HUM.Health,max:HUM.MaxHealth})}},100);
+  setInterval(()=>{if(N.on)send({t:'ping',c:Date.now()})},30000);
+})();
+</script>
+
 
 
 </body>
