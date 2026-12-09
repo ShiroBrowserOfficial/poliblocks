@@ -282,7 +282,7 @@ export class Room {
     this.broadcast({ t: 'join', id: P.id, name: P.name, badge: P.badge }, P);
     const first = !this.engine;
     if (first) this.startEngine();
-    setTimeout(() => { if (this.engine && this.players.get(P.id) === P) this.engine.sigs.added.fire(this.engine.playerH(P)); }, first ? 80 : 0);
+    setTimeout(() => { if (this.engine && this.players.get(P.id) === P) { P.announced = true; this.engine.sigs.added.fire(this.engine.playerH(P)); } }, first ? 80 : 0);
   }
   leave(P) {
     if (!P.joined) return; P.joined = false;
@@ -474,7 +474,7 @@ export class Room {
       Position: { g: b => v3(b.P.pos.x, b.P.pos.y + (b.n === 'Head' ? 4.5 : 3), b.P.pos.z), s: (b, v) => { need(v, 'v3'); tp(b.P, v.x, v.y - (b.n === 'Head' ? 4.5 : 3), v.z); } },
       CFrame: { g: b => ({ _t: 'cf', x: b.P.pos.x, y: b.P.pos.y + (b.n === 'Head' ? 4.5 : 3), z: b.P.pos.z }), s: (b, v) => { need(v, 'v3'); tp(b.P, v.x, v.y - (b.n === 'Head' ? 4.5 : 3), v.z); } } } };
     const PLS = { str: () => 'Players', props: { Name: { g: () => 'Players' }, ClassName: { g: () => 'Players' }, PlayerAdded: { g: () => sigH(sigs.added) }, PlayerRemoving: { g: () => sigH(sigs.removing) } },
-      methods: { GetPlayers: () => [...room.players.values()].map(playerH), FindFirstChild: (o, n) => { for (const P of room.players.values()) if (P.name === n) return playerH(P); return null; },
+      methods: { GetPlayers: () => [...room.players.values()].filter(P => P.announced).map(playerH), FindFirstChild: (o, n) => { for (const P of room.players.values()) if (P.announced && P.name === n) return playerH(P); return null; },
         GetPlayerFromCharacter: (o, c) => c && c.P && room.players.get(c.P.id) === c.P ? playerH(c.P) : null } };
     const GAME = { str: () => 'Game', props: { Name: { g: () => 'Game' }, Players: { g: () => E.wrap(PSO, PLS) }, Workspace: { g: WSH } }, methods: { GetService: (o, n) => n === 'Players' ? E.wrap(PSO, PLS) : n === 'Workspace' ? WSH() : null } };
     const SVC = { str: o => o.n, props: { Name: { g: o => o.n }, ClassName: { g: () => 'Service' } } };
