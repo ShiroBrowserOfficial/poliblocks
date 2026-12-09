@@ -22,7 +22,8 @@ ALLOW_NULL_ORIGIN = "1"
 SUPABASE_URL = "https://mmxarexmvxwbydhuouvh.supabase.co"
 SUPABASE_ANON_KEY = "sb_publishable_8gDF1gkolaJWcrykWRrmvg_97IUWHmW"
 
-# fengari (pure-JS Lua) also ships Lua's io/os libraries, which pull in Node-only packages we never use -> replaced by an empty module
+# fengari (pure-JS Lua) also ships Lua's io / os libraries, which import Node-only packages that are never used here.
+# They are pointed at a tiny file that always exists after "npm install" (no extra file to add to the repository).
 [alias]
-"tmp" = "./stubs/empty.js"
-"readline-sync" = "./stubs/empty.js"
+"tmp" = "./node_modules/fengari/package.json"
+"readline-sync" = "./node_modules/fengari/package.json"
