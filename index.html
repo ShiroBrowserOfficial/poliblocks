@@ -2,6 +2,19 @@
 <!-- PoliBlocks — original indie browser game. ※PoliBlocksは、2010年代中頃のクラシックな3Dブロックサンドボックスゲームにインスパイアされて個人制作されたオリジナルのインディー作品です。いかなる既存ゲーム企業・公式プラットフォームとも一切関係ありません。 -->
 <html lang="ja">
 <head>
+<script>/*__PB_LOADER__*/(function(){
+  if(window.__LEGACY){
+    if(!window.Proxy||!window.WeakMap){document.write('<div style="font:16px Arial,sans-serif;padding:24px;color:#222;background:#fff">\u3053\u306e\u30d6\u30e9\u30a6\u30b6\u306b\u306f\u5bfe\u5fdc\u3057\u3066\u3044\u307e\u305b\u3093\uff08Internet Explorer \u975e\u5bfe\u5fdc\uff09\u3002Safari / Chrome / Edge / Firefox \u306e\u65b0\u3057\u3044\u30d0\u30fc\u30b8\u30e7\u30f3\u3092\u304a\u4f7f\u3044\u304f\u3060\u3055\u3044\u3002<br>This browser is not supported (Internet Explorer is not supported). Please use a recent Safari, Chrome, Edge or Firefox.</div>')}
+    return}
+  var want=false;try{want=window.localStorage.getItem('poliblocks-legacy')==='1'}catch(e){}
+  if(/[?&]nolegacy=1/.test(location.search))return;
+  var modern=true;
+  try{new Function('async function f(){}var o={...{}};class A{}return typeof Proxy')}catch(e){modern=false}
+  if(!(window.Promise&&window.fetch&&window.URLSearchParams&&window.WeakMap&&window.Proxy&&window.PointerEvent))modern=false;
+  if(modern&&!want)return;
+  location.replace('legacy.html'+location.search+location.hash);
+})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PoliBlocks（ポリブロックス）</title>
@@ -353,7 +366,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 #sed{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #888;box-sizing:border-box}
 #sed-code{width:100%;height:100%;box-sizing:border-box;border:0;outline:0;resize:none;font:13px "Courier New",monospace;color:#111;background:#fff;padding:6px;tab-size:2}
 .vtab{display:inline-block;padding:1px 8px;margin-right:2px;cursor:pointer}.vtab b{color:#c00;margin-left:6px}
-#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}#pmenu{position:fixed;z-index:600;background:#f4f4f4;color:#111;border:1px solid #888;font:13px Arial,sans-serif;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.4);display:none}#pmenu .ph2{padding:5px 12px;font-weight:700;background:#ddd}#pmenu .pi{padding:6px 12px;cursor:pointer}#pmenu .pi:hover{background:#cfe6ff}#pmenu .pi.dis{opacity:.5;cursor:default}#frpop{position:fixed;right:12px;bottom:96px;z-index:550;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.frc{background:rgba(31,31,31,.92);color:#fff;border:1px solid #888;padding:8px 10px;font:13px Arial,sans-serif;max-width:260px}.frc button,.frl button{margin:6px 6px 0 0;padding:3px 10px;cursor:pointer}.frl{display:flex;align-items:center;gap:6px;padding:3px 0}.frl span{flex:1}</style>
+#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}#pmenu{position:fixed;z-index:600;background:#f4f4f4;color:#111;border:1px solid #888;font:13px Arial,sans-serif;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.4);display:none}#pmenu .ph2{padding:5px 12px;font-weight:700;background:#ddd}#pmenu .pi{padding:6px 12px;cursor:pointer}#pmenu .pi:hover{background:#cfe6ff}#pmenu .pi.dis{opacity:.5;cursor:default}#frpop{position:fixed;right:12px;bottom:96px;z-index:550;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.frc{background:rgba(31,31,31,.92);color:#fff;border:1px solid #888;padding:8px 10px;font:13px Arial,sans-serif;max-width:260px}.frc button,.frl button{margin:6px 6px 0 0;padding:3px 10px;cursor:pointer}.frl{display:flex;align-items:center;gap:6px;padding:3px 0}.frl span{flex:1}.acc-age{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:13px;cursor:pointer}.acc-age input{margin-top:3px;flex:none}.acc-age small{display:block;opacity:.75;font-size:11px}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
@@ -1997,15 +2010,17 @@ function showAuthModal(startMode){
     '<input id="aid" type="text" maxlength="16" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">'+
     '<label for="apw">パスワード <small>（6文字以上）</small></label>'+
     '<input id="apw" type="password" maxlength="72" autocomplete="current-password">'+
+    '<label id="aagew" class="acc-age"><input type="checkbox" id="aage"> <span>私は13歳以上です。<small>（13歳未満の方はアカウントを作成できません。チェックしない場合は、ゲストとして遊べます）</small></span></label>'+
     '<div id="aerr" role="alert"></div>'+
     '<button type="button" id="ago" class="acc-go">ログイン</button>'+
     '<p class="acc-note">これは <b>PoliBlocks</b> 専用のアカウントです。メールアドレスは不要です。<br>※メールアドレスを登録しないため、<b>パスワードを忘れると復旧できません</b>。他のサービスと同じパスワードは使わないでください。</p>'+
     '</div>');
   const $a=id=>document.getElementById(id),err=t=>{$a('aerr').textContent=t||''};
+  const syncGo=()=>{$a('ago').disabled=busy||(mode==='signup'&&!$a('aage').checked)};
   const setMode=m=>{mode=m;err('');document.querySelectorAll('.acc-tabs [data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===m));
-    $a('ago').textContent=m==='signup'?'アカウントを作成':'ログイン';$a('apw').autocomplete=m==='signup'?'new-password':'current-password'};
+    $a('ago').textContent=m==='signup'?'アカウントを作成':'ログイン';$a('aagew').style.display=m==='signup'?'flex':'none';syncGo();$a('apw').autocomplete=m==='signup'?'new-password':'current-password'};
   document.querySelectorAll('.acc-tabs [data-a]').forEach(b=>b.onclick=()=>setMode(b.dataset.a));
-  setMode(mode);
+  setMode(mode);$a('aage').onchange=syncGo;
   const go=async()=>{
     if(busy)return;err('');
     const id=$a('aid').value.trim(),pw=$a('apw').value;
@@ -2013,12 +2028,13 @@ function showAuthModal(startMode){
     if(pw.length<6)return err('パスワードは6文字以上で入力してください');
     if(!sbClient||!sbClient.auth)return err('オフラインのためアカウント機能を利用できません');
     if(mode==='signup'&&(/^guest/i.test(id)||CF.check(id,[]).bad))return err('このユーザーIDは使用できません');
+    if(mode==='signup'&&!$a('aage').checked)return err('13歳以上の方のみアカウントを作成できます。13歳未満の方は、ゲストとして遊べます。');
     busy=true;$a('ago').disabled=true;err('通信中…');
     try{
       let r;
       if(mode==='signup'){
-        r=await withTimeout(sbClient.auth.signUp({email:idToEmail(id),password:pw,options:{data:{username:id,look:{head:look.head,torso:look.torso,legs:look.legs,face:look.face||':)'}}}}),15000);
-        if(r.error){err(authErr(r.error,'signup'));return}
+        r=await withTimeout(sbClient.auth.signUp({email:idToEmail(id),password:pw,options:{data:{username:id,age13:true,look:{head:look.head,torso:look.torso,legs:look.legs,face:look.face||':)'}}}}),15000);
+        if(r.error){err(/age_13/.test(String(r.error.message||''))?'13歳以上の方のみアカウントを作成できます。13歳未満の方は、ゲストとして遊べます。':authErr(r.error,'signup'));return}
         const u=r.data&&r.data.user;
         if(u&&Array.isArray(u.identities)&&u.identities.length===0){err('このユーザーIDはすでに使用されています');return}
         if(!(r.data&&r.data.session)){   // no session: try to sign in (works when e-mail confirmation is off)
@@ -3248,6 +3264,27 @@ return {Sig,wrap,
     if(moved||now-N.lastSend>1000){send({t:'pos',x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2)});N.lastPos=[p.x,p.y,p.z];N.lastSend=now}
     const h=HUM.Health+'|'+HUM.MaxHealth;if(h!==N.lastHum){N.lastHum=h;send({t:'hum',hp:HUM.Health,max:HUM.MaxHealth})}},100);
   setInterval(()=>{if(N.on)send({t:'ping',c:Date.now()})},30000);
+})();
+</script>
+<script>
+(function(){ // part45: legacy mode switch (Settings) + low-spec tweaks inside legacy.html
+  const T=(ja,en)=>window.LANG==='ja'?ja:en,legacy=!!window.__LEGACY;
+  const _ss=showSettings;showSettings=function(){
+    _ss();const b=$('mdb');if(!b)return;
+    b.insertAdjacentHTML('beforeend','<div class="fh">'+T('レガシーモード（古い端末・ブラウザ向け）','Legacy mode (old devices / browsers)')+'</div>'+
+      '<button class="mbt'+(legacy?' on':'')+'" data-leg="1" type="button">ON</button><button class="mbt'+(legacy?'':' on')+'" data-leg="0" type="button">OFF</button>'+
+      '<div class="snote">'+T('古い iOS(10 など)や古いブラウザ用の互換ページで動かします。画質は最低になります。切り替えるとページが読み込み直されます。','Runs the compatibility page for old iOS (10 etc.) and old browsers at the lowest graphics quality. The page reloads when you switch.')+'</div>');
+    b.querySelectorAll('[data-leg]').forEach(x=>x.onclick=()=>{
+      const on=x.dataset.leg==='1';try{localStorage.setItem('poliblocks-legacy',on?'1':'0')}catch(e){}
+      if(on&&!legacy)location.href='legacy.html'+location.search+location.hash;
+      else if(!on&&legacy)location.href='./'+(location.search?location.search+'&':'?')+'nolegacy=1'+location.hash;
+      else showSettings()})};
+  if(legacy){
+    document.documentElement.className+=' legacy';
+    try{applyGQ(1)}catch(e){}                                              // lowest quality: 0.75 pixel ratio, no shadows
+    // iOS 10 has no Pointer Events: PEP (bundled in legacy.html) supplies them and needs this attribute where touch must not scroll the page
+    const _sm=setMode;setMode=function(m){_sm(m);document.body.setAttribute('touch-action',m==='home'?'auto':'none')};
+    document.body.setAttribute('touch-action','auto')}
 })();
 </script>
 
