@@ -16,7 +16,14 @@
 })();</script>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PoliBlocks">
+<meta name="theme-color" content="#1a2634">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>PoliBlocks（ポリブロックス）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='18,2 32,10 18,18 4,10' fill='%238fdcff' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='4,10 18,18 18,34 4,26' fill='%231f78e6' stroke='%230b3f86' stroke-width='1.4'/%3E%3Cpolygon points='18,18 32,10 32,26 18,34' fill='%231558b8' stroke='%230b3f86' stroke-width='1.4'/%3E%3Ctext transform='translate(11 22) skewY(30)' y='5' font-size='14' font-weight='800' fill='white' text-anchor='middle' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
 <style>
@@ -366,7 +373,7 @@ input,textarea,#olog,#olog *,#cmd,#cin,#sed-code{-webkit-user-select:text;user-s
 #sed{position:fixed;z-index:60;display:none;background:#fff;border:1px solid #888;box-sizing:border-box}
 #sed-code{width:100%;height:100%;box-sizing:border-box;border:0;outline:0;resize:none;font:13px "Courier New",monospace;color:#111;background:#fff;padding:6px;tab-size:2}
 .vtab{display:inline-block;padding:1px 8px;margin-right:2px;cursor:pointer}.vtab b{color:#c00;margin-left:6px}
-#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}#pmenu{position:fixed;z-index:600;background:#f4f4f4;color:#111;border:1px solid #888;font:13px Arial,sans-serif;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.4);display:none}#pmenu .ph2{padding:5px 12px;font-weight:700;background:#ddd}#pmenu .pi{padding:6px 12px;cursor:pointer}#pmenu .pi:hover{background:#cfe6ff}#pmenu .pi.dis{opacity:.5;cursor:default}#frpop{position:fixed;right:12px;bottom:96px;z-index:550;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.frc{background:rgba(31,31,31,.92);color:#fff;border:1px solid #888;padding:8px 10px;font:13px Arial,sans-serif;max-width:260px}.frc button,.frl button{margin:6px 6px 0 0;padding:3px 10px;cursor:pointer}.frl{display:flex;align-items:center;gap:6px;padding:3px 0}.frl span{flex:1}.acc-age{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:13px;cursor:pointer}.acc-age input{margin-top:3px;flex:none}.acc-age small{display:block;opacity:.75;font-size:11px}</style>
+#hmine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}#hmine span{font-size:12px;opacity:.8}html.app-exit body{display:none!important}html.app-studio #home{display:none!important}html.app-player #hstudio,html.app-player #hmine,html.app-player a.hn[data-h="studio"]{display:none!important}.mbt.on{outline:2px solid #00a2ff}.snote{font-size:12px;opacity:.75;margin:4px 0 8px}#pmenu{position:fixed;z-index:600;background:#f4f4f4;color:#111;border:1px solid #888;font:13px Arial,sans-serif;min-width:170px;box-shadow:2px 2px 6px rgba(0,0,0,.4);display:none}#pmenu .ph2{padding:5px 12px;font-weight:700;background:#ddd}#pmenu .pi{padding:6px 12px;cursor:pointer}#pmenu .pi:hover{background:#cfe6ff}#pmenu .pi.dis{opacity:.5;cursor:default}#frpop{position:fixed;right:12px;bottom:96px;z-index:550;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.frc{background:rgba(31,31,31,.92);color:#fff;border:1px solid #888;padding:8px 10px;font:13px Arial,sans-serif;max-width:260px}.frc button,.frl button{margin:6px 6px 0 0;padding:3px 10px;cursor:pointer}.frl{display:flex;align-items:center;gap:6px;padding:3px 0}.frl span{flex:1}.acc-age{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:13px;cursor:pointer}.acc-age input{margin-top:3px;flex:none}.acc-age small{display:block;opacity:.75;font-size:11px}html,body{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;overflow:hidden}</style>
 </head>
 <body>
 <div id="bar"><button class="ib" id="mbtn"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><button class="ib on" id="cbtn"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></button><button class="ib" id="bpbtn"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="13" rx="3"/><path d="M9 8V5a3 3 0 0 1 6 0v3M9 15h6"/></svg></button>
@@ -3285,6 +3292,37 @@ return {Sig,wrap,
     // iOS 10 has no Pointer Events: PEP (bundled in legacy.html) supplies them and needs this attribute where touch must not scroll the page
     const _sm=setMode;setMode=function(m){_sm(m);document.body.setAttribute('touch-action',m==='home'?'auto':'none')};
     document.body.setAttribute('touch-action','auto')}
+})();
+</script>
+<script>
+(function(){ // part46
+  const T=(ja,en)=>window.LANG==='ja'?ja:en,cv=renderer.domElement;
+  // keep the canvas exactly as big as what the user can see
+  const _fv=fitView;fitView=function(){_fv();if(!DEV[dev]){const c=cv.style;c.position='fixed';c.left='0';c.top='0'}};
+  const refit=()=>{try{window.scrollTo(0,0)}catch(e){}fitView()};
+  ['resize','orientationchange','pageshow','focus'].forEach(ev=>addEventListener(ev,()=>{refit();setTimeout(refit,150);setTimeout(refit,500)}));
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',refit);
+  addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});
+  setInterval(()=>{if(DEV[dev])return;const h=parseFloat(cv.style.height),w=parseFloat(cv.style.width);if(!(Math.abs(h-innerHeight)<2&&Math.abs(w-innerWidth)<2))refit()},500);   // safety net for missed resize events
+  refit();
+  // while playing / editing the page must not move under the finger (old iOS ignores touch-action:none); lists and inputs keep their own scrolling
+  document.addEventListener('touchmove',e=>{
+    if(document.body.classList.contains('home'))return;
+    if(e.target&&e.target.closest&&e.target.closest('#log,#bpk,#modal,#ex,#props,#fpane,#out,#mdb,textarea,input,select,.scr'))return;
+    e.preventDefault()},{passive:false});
+  // Settings > fullscreen
+  const _ss=showSettings;showSettings=function(){
+    _ss();const b=$('mdb');if(!b)return;
+    const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen,
+      fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),
+      standalone=!!(window.navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)));
+    let h='<div class="fh">'+T('全画面（アドレスバーを消す）','Fullscreen (hide the address bar)')+'</div>';
+    if(standalone)h+='<div class="snote">'+T('すでに全画面のアプリとして動いています。','Already running as a full-screen app.')+'</div>';
+    else{
+      if(req)h+='<button class="mbt" data-fs="1" type="button">'+T('全画面にする / 戻す','Toggle fullscreen')+'</button>';
+      h+='<div class="snote">'+T('iPhone / iPad の Safari は、アドレスバーを自動では消せません。共有ボタン（□に↑）→「ホーム画面に追加」で追加し、ホーム画面のアイコンから開くと、アドレスバーなしの全画面で遊べます。（Android の Chrome は、メニュー →「ホーム画面に追加」）','Safari on iPhone/iPad cannot hide its address bar by itself. Tap Share (square with arrow) > "Add to Home Screen" and open the game from that icon to play full screen without the bar. (Android Chrome: menu > "Add to Home screen")')+'</div>'}
+    b.insertAdjacentHTML('beforeend',h);
+    const fb=b.querySelector('[data-fs]');if(fb)fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else req.call(el)}catch(e){}}};
 })();
 </script>
 
