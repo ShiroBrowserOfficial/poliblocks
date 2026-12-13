@@ -3325,6 +3325,21 @@ return {Sig,wrap,
     const fb=b.querySelector('[data-fs]');if(fb)fb.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else req.call(el)}catch(e){}}};
 })();
 </script>
+<script>
+(function(){ // part47
+  if(!(window.__LEGACY&&window.__nativePE===false))return;                 // only where Pointer Events are polyfilled (old iOS)
+  const jmp=document.getElementById('jump');
+  joyEl.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(joyId!==null)return;const t=e.changedTouches[0];joyId=t.identifier;joyUpd(t)},{passive:false});
+  joyEl.addEventListener('touchmove',e=>{e.stopPropagation();for(let i=0;i<e.changedTouches.length;i++){const t=e.changedTouches[i];if(t.identifier===joyId){e.preventDefault();joyUpd(t)}}},{passive:false});
+  const joyUp=e=>{e.stopPropagation();for(let i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===joyId){joyEnd({pointerId:joyId});break}};
+  joyEl.addEventListener('touchend',joyUp);joyEl.addEventListener('touchcancel',joyUp);
+  let jt=null;
+  jmp.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(jt===null){jt=e.changedTouches[0].identifier;keys.Space=true}},{passive:false});
+  jmp.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
+  const jUp=e=>{e.stopPropagation();for(let i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===jt){jt=null;keys.Space=false}};
+  jmp.addEventListener('touchend',jUp);jmp.addEventListener('touchcancel',jUp);
+})();
+</script>
 
 
 
