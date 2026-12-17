@@ -3340,6 +3340,24 @@ return {Sig,wrap,
   jmp.addEventListener('touchend',jUp);jmp.addEventListener('touchcancel',jUp);
 })();
 </script>
+<script>
+(function(){ // part48
+  const cv=renderer.domElement,seen=new Map();let onCv=0;
+  const reset=()=>{tpts.clear();pinchD=0;drag=null};
+  // how many fingers are physically on the picture (touch events come before PEP's synthetic pointerdown; native browsers may be the other way round, the other guards cover that)
+  addEventListener('touchstart',e=>{let n=0;for(let i=0;i<e.touches.length;i++)if(e.touches[i].target===cv)n++;onCv=n},true);
+  addEventListener('pointermove',e=>{if(e.pointerType==='touch')seen.set(e.pointerId,performance.now())},true);
+  addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||e.target!==cv)return;const now=performance.now();
+    if(onCv>0&&tpts.size>onCv-1){tpts.clear();pinchD=0}                       // more fingers listed than really there
+    for(const id of Array.from(tpts.keys()))if(id!==e.pointerId&&now-(seen.get(id)||0)>3000)tpts.delete(id);   // a finger that vanished without pointerup
+    seen.set(e.pointerId,now)},true);
+  ['pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerType==='touch'){tpts.delete(e.pointerId);if(!tpts.size){pinchD=0;if(t==='pointercancel')drag=null}}}));
+  const none=e=>{if(!(e.touches&&e.touches.length))reset()};
+  addEventListener('touchend',none,true);addEventListener('touchcancel',none,true);
+  addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+})();
+</script>
 
 
 
